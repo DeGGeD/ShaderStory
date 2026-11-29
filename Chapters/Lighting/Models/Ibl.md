@@ -6,9 +6,7 @@
 
 Instead of computing lighting only from light sources, IBL samples a cubemap texture representing the surrounding environment, capturing diffuse and specular reflections from it.
 
-IBL is a foundational technique for modern physically based rendering (PBR) pipelines and is often **combined with Blinn-Phong** or **GGX specular** terms for more control.
-
-Perfect for **metals**, **glossy plastics**, **lookdev**.
+IBL is a foundational technique for modern physically based rendering (PBR) pipelines and is often **combined with Blinn-Phong** or **GGX specular** terms for more control; it is the technique of choice for **metals**, **glossy plastics** and **lookdev**.
 
 ---
 

@@ -3,7 +3,7 @@
 ## Derivatives Sample: Silhouette
 
 > In this sample, screen-space derivatives (ddx, ddy) are used to estimate changes in surface normals and depth across neighboring pixels.
-> These values help detect edges or silhouettes by highlighting areas where geometry orientation or depth changes rapidly.
+> These values detect edges or silhouettes: orientation and depth change rapidly there.
 > This technique is useful for **stylized outlines**, **non-photorealistic rendering (NPR)**, and **post-process edge detection effects**.
 
 ```hlsl
@@ -14,15 +14,20 @@ half depthDiff = length(float2(ddx(depth), ddy(depth)));
 ---
 
 ### Visual demo
-This shader highlights geometry edges and silhouettes by measuring changes in surface normals and depth across the screen.
+This shader flags geometry edges and silhouettes by measuring changes in surface normals and depth across the screen.
 The stronger the difference, the brighter the output, making silhouettes pop naturally from the background.
 
 <p align="center">
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Derivatives/DA_Derivatives_Silhouette_Demo_01.gif" alt="Shader Story: Derivatives - Silhouette" title="Shader Story: Derivatives - Silhouette">
 </p>
 
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Derivatives/DA_Derivatives_Silhouette_Schematic_01.png" alt="Shader Story: Derivatives - Silhouette" title="Shader Story: Derivatives - Silhouette">
+</p>
+
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -96,14 +101,6 @@ Shader "DecompiledArt/Derivatives/Silhouette/Silhouette"
 }
 
 ```
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Derivatives/DA_Derivatives_Silhouette_Graph_01.png" alt="Shader Story: Derivatives - Silhouette" title="Shader Story: Derivatives - Silhouette">
-</p>
-
----
-
 ## 🔗 Related Functions
 
 [Length](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Length.md) • [Normalize](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Normalize.md) • [Smoothstep](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Smoothstep.md)
@@ -112,7 +109,7 @@ Shader "DecompiledArt/Derivatives/Silhouette/Silhouette"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -123,4 +120,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

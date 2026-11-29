@@ -19,8 +19,13 @@ This shader creates a smooth vertical transition along the UV Y-axis. The fwidth
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Derivatives/DA_Derivatives_EdgeTransition_Demo_01.gif" alt="Shader Story: Derivatives - EdgeTransition" title="Shader Story: Derivatives - EdgeTransition">
 </p>
 
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Derivatives/DA_Derivatives_EdgeTransition_Schematic_01.png" alt="Shader Story: Derivatives - EdgeTransition" title="Shader Story: Derivatives - EdgeTransition">
+</p>
+
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -90,14 +95,6 @@ Shader "DecompiledArt/Derivatives/EdgeTransition/EdgeTransition"
 }
 
 ```
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Derivatives/DA_Derivatives_EdgeTransition_Graph_01.png" alt="Shader Story: Derivatives - EdgeTransition" title="Shader Story: Derivatives - EdgeTransition">
-</p>
-
----
-
 ## 🔗 Related Functions
 
 [Smoothstep](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Smoothstep.md) • [Lerp](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Lerp.md) • [Step](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Step.md)
@@ -106,7 +103,7 @@ Shader "DecompiledArt/Derivatives/EdgeTransition/EdgeTransition"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -117,4 +114,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.
