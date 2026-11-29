@@ -16,7 +16,7 @@ positionWS += _DisplaceDirectionWS * _Amplitude * mask;
 
 A sphere is the cheapest "field" that reads as intent: one center, one radius, one falloff. Because it's a distance test, it composes naturally with anything that exists in world space: a player, an impact point, a gust origin; *every object in the scene samples the same field*, so everything in range reacts in agreement.
 
-The space rule bites here, exactly as in [Coordinate Spaces](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/CoordinateSpaces.md): if the mask center is world-space, the position used for the test *must* be world-space too. Mismatch the spaces and the mask silently fails; no error, just "nothing reacts".
+The space rule bites here, exactly as in [Coordinate Spaces](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/CoordinateSpaces.md): if the mask center is world space, the position used for the test *must* be world space too. Mismatch the spaces and the mask silently fails; no error, just "nothing reacts".
 
 Two practical limits:
 
@@ -201,7 +201,7 @@ void Update()
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -212,4 +212,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

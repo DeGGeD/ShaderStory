@@ -18,8 +18,8 @@ half mask = gradientMask * noiseMask;  // structure × breakup
 
 A gradient alone is structured but uniform; the whole cross-section moves together. Noise alone is varied but unstructured; no readable "planted base". The production pairing multiplies them:
 
-- **Gradient**: a remap of position (object-space height, or a UV channel) through `smoothstep`, so the falloff is soft and tunable via `_MaskMin` / `_MaskMax`.
-- **Noise**: a cheap 2D gradient noise, scaled and slowly scrolled. It scatters the phase and amplitude so neighbors don't move in perfect agreement.
+- Gradient: a remap of position (object-space height, or a UV channel) through `smoothstep`, so the falloff is soft and tunable via `_MaskMin` / `_MaskMax`.
+- Noise: a cheap 2D gradient noise, scaled and slowly scrolled. It scatters the phase and amplitude so neighbors don't move in perfect agreement.
 
 Two rules that come from the mask being *procedural*:
 
@@ -298,7 +298,7 @@ Shader "DecompiledArt/VertexAnimation/Masks/ProceduralMasks/ProceduralMasks"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -309,4 +309,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.
