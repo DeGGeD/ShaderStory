@@ -48,7 +48,7 @@ Same displaced Gerstner geometry, four repair strategies on one switch. The orig
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 One Gerstner surface, four methods, one honest comparison, same waves, same light, only the repair strategy changes. The final blend keeps the artistic control.
 
 ```hlsl

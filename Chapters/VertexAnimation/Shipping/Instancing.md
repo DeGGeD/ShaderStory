@@ -45,7 +45,7 @@ Per-instance phase offsets: each plant runs a slightly different phase, so the w
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 One wind function, three variation sources: a stable identity hash, an explicit per-instance buffer, and a narrow artist band, all multiplicative, all batch-safe.
 
 ```hlsl

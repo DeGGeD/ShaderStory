@@ -37,7 +37,7 @@ Watch the mask stack up: no mask, the whole surface moves as one; add the gradie
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 One traveling wave plus a mask mode enum, None / Gradient / Noise / GradientNoise, with the noise space switchable between object and world, and a debug output that shows the mask before any displacement is applied.
 
 ```hlsl

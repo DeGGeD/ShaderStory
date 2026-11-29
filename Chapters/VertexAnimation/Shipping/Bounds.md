@@ -42,7 +42,7 @@ Push the motion until displaced vertices leave the original bounds: the object p
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 A wind deformation plus the bounds-risk visualizer: the shader measures the animated position against a bounds box (original extents + padding) and flags the vertices that would be culled.
 
 ```hlsl

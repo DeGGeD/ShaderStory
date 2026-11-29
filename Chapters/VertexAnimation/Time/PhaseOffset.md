@@ -12,13 +12,13 @@ float phase = frac(_Time.y * _Speed + _PhaseOffset) * TWO_PI;
 
 ### Why sync is so visible to the eye
 
-The eye tracks *relative* timing. Two leaves that bend at exactly the same instant are read as "same object, copied"; the brain knows nothing in nature is phase-locked. The fix is not more amplitude; it's **controlled irregularity**: the same wave, the same speed, different *starts*.
+The eye tracks *relative* timing. Two leaves that bend at exactly the same instant are read as "same object, copied"; the brain knows nothing in nature is phase locked. The fix is not more amplitude; it's **controlled irregularity**: the same wave, the same speed, different *starts*.
 
 Where the offset comes from, smallest to largest scope:
 
-- **Constant**: one `_PhaseOffset` property per material. Breaks sync against other materials, costs nothing.
-- **Per-vertex**: derived from position (e.g. `dot(positionOS, axis) * scale`) or baked into a stream. Spreads the phase *across* the mesh so it forms a traveling wave instead of a rigid pulse.
-- **Per-instance**: a stable hash of the object's world position, or an explicit `[PerRendererData]` value. Breaks sync *between* objects while keeping one shared material.
+- Constant: one `_PhaseOffset` property per material. Breaks sync against other materials, costs nothing.
+- Per-vertex: derived from position (e.g. `dot(positionOS, axis) * scale`) or baked into a stream. Spreads the phase *across* the mesh so it forms a traveling wave instead of a rigid pulse.
+- Per-instance: a stable hash of the object's world position, or an explicit `[PerRendererData]` value. Breaks sync *between* objects while keeping one shared material.
 
 The offset must be **stable**. A phase re-rolled every frame is not variation; it's shimmer. Derive it from identity (position, a hash, baked data), never from per-frame randomness.
 
@@ -39,7 +39,7 @@ The same setup from one asset to a field of them. Each object runs the same wave
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 Three levels of offset in one shader: a constant property, a per-vertex spatial spread, and a stable per-instance hash, so you can see exactly which scope each one affects.
 
 ```hlsl
@@ -167,7 +167,7 @@ Shader "DecompiledArt/VertexAnimation/Time/PhaseOffset/PhaseOffset"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -178,4 +178,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

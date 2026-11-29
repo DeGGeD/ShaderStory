@@ -40,7 +40,7 @@ Repetition made visible: a field running on one shared phase moves as one organi
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 One wave, three desync levers exposed: per-vertex noise jitter, a per-instance band of speeds, and a masked secondary flutter. Turn the levers in order and watch the "machine" dissolve.
 
 ```hlsl

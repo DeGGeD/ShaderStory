@@ -40,7 +40,7 @@ A forest LOD ladder with motion simplified by distance: full near-field detail u
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 Distance-based motion LOD: three wind layers, each with its own per-LOD strength, all driven by one distance step.
 
 ```hlsl

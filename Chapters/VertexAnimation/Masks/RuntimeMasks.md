@@ -34,7 +34,7 @@ A live field, moved through a surface: only the vertices inside the radius respo
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 The sphere mask as a complete URP shader. The field parameters live in the material CBUFFER, so a single `MaterialPropertyBlock` from C# drives the whole population without splitting batches.
 
 ```hlsl

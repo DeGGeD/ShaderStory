@@ -35,7 +35,7 @@ The same deformed mesh under different normal strategies: original, bent, and re
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 A bending mesh with the full decision: a wind deformation that also bends the normal (the cheap "bias" answer), a finite-difference reconstruction, and the blend between them, the one knob that ships most assets.
 
 ```hlsl

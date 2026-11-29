@@ -37,7 +37,7 @@ The current frame looks right, but TAA ghosts and smears the foliage: the motion
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 A `MotionVectors` pass with both states: broken (zero vectors, on purpose) and fixed (same deformation evaluated at current and previous time).
 
 ```hlsl

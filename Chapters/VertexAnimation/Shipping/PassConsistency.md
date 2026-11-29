@@ -52,7 +52,7 @@ The leaves move, but the shadow doesn't: the forward pass is deformed while the 
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 The structural fix as a minimal shader: one deformation function in `HLSLINCLUDE`, three passes, two live toggles. Untoggle the shadow fix and watch the shadow detach; untoggle the depth fix and the depth buffer lies.
 
 ```hlsl

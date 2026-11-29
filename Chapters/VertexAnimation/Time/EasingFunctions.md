@@ -20,12 +20,12 @@ half eased = EaseInOutSine(tpp);  // shape the acceleration
 
 The family, and what each one *feels* like:
 
-- **Linear**: constant rate. Reads as a machine.
-- **In Sine / In Quad / In Cubic**: start slow, accelerate. Reads as *anticipation, charge-up*.
-- **Out Sine / Out Quad / Out Cubic**: start fast, settle. Reads as *recovery, landing*.
-- **In-Out Sine / In-Out Quad / In-Out Cubic**: soft, controlled. Often the best default for organic motion.
-- **Out Bounce**: hits the target, drops, settles. Stylized landing.
-- **In-Out Back / Out Elastic**: overshoot and secondary response. Great for stylized impacts and recoil; easy to overuse.
+- Linear: constant rate. Reads as a machine.
+- In Sine / In Quad / In Cubic: start slow, accelerate. Reads as *anticipation, charge-up*.
+- Out Sine / Out Quad / Out Cubic: start fast, settle. Reads as *recovery, landing*.
+- In-Out Sine / In-Out Quad / In-Out Cubic: soft, controlled. Often the best default for organic motion.
+- Out Bounce: hits the target, drops, settles. Stylized landing.
+- In-Out Back / Out Elastic: overshoot and secondary response. Great for stylized impacts and recoil; easy to overuse.
 
 <p align="center">
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/VertexAnimation/Time/EasingFunctions/DA_VertexAnim_EasingFunctions_Figure_01.png" alt="Shader Story: Vertex Animation - Easing Functions" title="Shader Story: Vertex Animation - Easing Functions">
@@ -54,7 +54,7 @@ One object, one distance, seven curves. Flip through the modes: identical endpoi
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 A short, readable demo enum: the full easing library lives in the shared include, exactly as it should in a real project.
 
 ```hlsl
@@ -278,7 +278,7 @@ Shader "DecompiledArt/VertexAnimation/Time/EasingFunctions/EasingFunctions"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -289,4 +289,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

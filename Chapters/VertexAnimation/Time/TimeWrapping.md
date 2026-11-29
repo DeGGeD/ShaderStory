@@ -44,7 +44,7 @@ Same motion, two time sources. The direct-time version runs on unbounded `_Time.
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 One traveling wave with a live toggle between the two time sources, plus an optional height mask so the mesh doesn't move as a rigid block.
 
 ```hlsl
@@ -181,7 +181,7 @@ Shader "DecompiledArt/VertexAnimation/Time/TimeWrapping/TimeWrapping"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -192,4 +192,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

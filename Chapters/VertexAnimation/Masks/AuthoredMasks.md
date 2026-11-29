@@ -46,7 +46,7 @@ And the data it comes from, painted in the DCC before it ever reaches the shader
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 The mask-debug tool: per-channel toggles with a full-color fallback. This is the first thing to build for any authored-mask workflow; inspect the data before the data drives motion.
 
 ```hlsl

@@ -52,7 +52,7 @@ One wave → layered Gerstner. As waves stack with different directions, amplitu
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 Up to four independent layers, all sampled from the same base position. The detail normal map only rides on top of a repaired geometric normal, large motion from geometry, micro-detail from shading.
 
 ```hlsl
