@@ -2,7 +2,7 @@
 
 ## Vertex Animation: Normals Reconstruction
 
-> Displaced geometry with **bind-pose normals** is the classic vertex-animation trap: the surface moves *perfectly*, but the lighting behaves as if it never changed. Highlights slide the wrong way, reflections feel detached, and the deformation sells itself as fake in one glance. **Normal reconstruction** rebuilds the normal from the *displaced* surface, and the right method depends on the motion.
+> Displaced geometry with **bind-pose normals** is the classic vertex-animation trap: the surface moves *perfectly*, but the lighting behaves as if it never changed. The specular lobes slide the wrong way, reflections feel detached, and the deformation sells itself as fake in one glance. **Normal reconstruction** rebuilds the normal from the *displaced* surface, and the right method depends on the motion.
 
 > **Large motion from geometry, small detail from shading.** A partial repair blended with a normal map is usually the better answer than chasing mathematical perfection.
 
@@ -30,8 +30,8 @@ The methods, and when each one fits:
 
 Two details that separate a working repair from a broken one:
 
-- **The epsilon must be an artist knob.** Too small and floating-point noise flickers; too large and the normal smears the crest. Expose it.
-- **The cross order must match the surface convention.** `cross(dz, dx)` for an upward-facing XZ plane; flip it and every highlight lights from the underside.
+- The epsilon must be an artist knob. Too small and floating-point noise flickers; too large and the normal smears the crest. Expose it.
+- The cross order must match the surface convention. `cross(dz, dx)` for an upward-facing XZ plane; flip it and every specular lobe lights from the underside.
 
 And keep one artistic knob on top of everything: a **repair-strength blend** from original normal to fully reconstructed. In production, partial repair plus a normal map for micro-detail is usually the answer.
 
@@ -40,7 +40,7 @@ And keep one artistic knob on top of everything: a **repair-strength blend** fro
 ---
 
 ### Visual demo
-Same displaced Gerstner geometry, four repair strategies on one switch. The original normal slides highlights the wrong way across the crests; the reconstructed normal tracks the wave slope. Toggle the repair strength to find the artistic middle ground.
+Same displaced Gerstner geometry, four repair strategies on one switch. The original normal slides the specular lobes the wrong way across the crests; the reconstructed normal tracks the wave slope. Toggle the repair strength to find the artistic middle ground.
 
 <p align="center">
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/VertexAnimation/Patterns/NormalsReconstruction/DA_VertexAnim_NormalsReconstruction_Demo_01.gif" alt="Shader Story: Vertex Animation - Normals Reconstruction" title="Shader Story: Vertex Animation - Normals Reconstruction">
@@ -426,7 +426,7 @@ float EvaluateAllWaveHeight(float3 baseWS)
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -437,4 +437,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

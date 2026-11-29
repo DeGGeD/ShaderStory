@@ -21,11 +21,11 @@ The eye has a low threshold for *correlation*. When neighbors move in agreement,
 
 Every lever below breaks correlation at a different scale. Combine two or three; all of them are cheap:
 
-- **Phase offsets** across vertices, objects, or instances; the single highest-value line of the whole chapter (see [Phase Offset](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Time/PhaseOffset.md)).
+- Phase offsets across vertices, objects, or instances; the single highest-value line of the whole chapter (see [Phase Offset](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Time/PhaseOffset.md)).
 - **Slightly different amplitudes, speeds, and frequencies** per object: a stable random in a *narrow* band, not a wide one. A field where everything moves "about the same amount, at about the same time, but not quite" reads as alive.
-- **Layered broad + small secondary motion**: a hierarchy, not one uniform wave; a slow large-scale sway plus a fast small-scale flutter on the tips (masked by vertex data).
-- **Masks and noise** to break uniform patterns spatially, structure × breakup, as in [Procedural Masks](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Masks/ProceduralMasks.md).
-- **Reduced motion by distance, importance, or LOD**: spend the variation where the player can actually read it (see [LODs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Shipping/Lods.md)).
+- Layered broad + small secondary motion: a hierarchy, not one uniform wave; a slow large-scale sway plus a fast small-scale flutter on the tips (masked by vertex data).
+- Masks and noise to break uniform patterns spatially, structure × breakup, as in [Procedural Masks](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Masks/ProceduralMasks.md).
+- Reduced motion by distance, importance, or LOD: spend the variation where the player can actually read it (see [LODs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Shipping/Lods.md)).
 
 The calibration is artistic: too little variation and the machine shows; too much and the field has no shared identity, and the art direction dies. Start from a shared motion, then add irregularity one layer at a time until the repetition disappears, and no further.
 
@@ -210,7 +210,7 @@ Shader "DecompiledArt/VertexAnimation/Patterns/ControlledIrregularity/Controlled
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -221,4 +221,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.
