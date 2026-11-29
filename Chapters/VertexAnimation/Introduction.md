@@ -54,7 +54,7 @@ The honest limits of the stage, at a glance:
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 The smallest honest vertex-motion shader: one wrapped phase, one direction, one amplitude, one mask. Everything else in this chapter is a refinement of these four knobs.
 
 ```hlsl

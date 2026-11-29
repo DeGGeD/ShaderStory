@@ -54,7 +54,7 @@ The same object, the same values, six orders. Drag the rotation and watch: only 
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 Explicit matrix builders for teaching, plus a keyword to swap the composition order live. The custom TRS stays in object space; Unity still applies its regular object-to-world and world-to-clip transforms afterwards.
 
 ```hlsl

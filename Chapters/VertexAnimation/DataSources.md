@@ -57,7 +57,7 @@ And the production side of that demo, where the data actually comes from. This i
 
 ---
 
-### URP Shader Code
+### Unity URP Shader Code
 Four data scopes, one wave. Each scope drives its own layer of displacement so you can see exactly what each ownership model does, and where the conventions have to be written down.
 
 ```hlsl
