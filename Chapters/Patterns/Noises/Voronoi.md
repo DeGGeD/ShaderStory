@@ -25,11 +25,11 @@ Each cell is owned by a random point called a **seed**. All points closer to tha
 ---
 
 ### Performance Tips
-- **GPU**: use single-instruction, multiple-data loops.  
-- **CPU**: cache grid points per tile to avoid recomputing randomness.
-- **Precision**: **float** is default, but can drift at huge coordinates; **half** can reduce detail at high frequencies.  
-- **Hash**: fast integer-based hash (e.g., xorshift) is enough; avoid expensive float-to-int conversions.
-- **Sampling**: use linear filtering for cell centers, nearest for hard-edge variants.  
+- GPU: use single-instruction, multiple-data loops.  
+- CPU: cache grid points per tile to avoid recomputing randomness.
+- Precision: **float** is default, but can drift at huge coordinates; **half** can reduce detail at high frequencies.  
+- Hash: fast integer-based hash (e.g., xorshift) is enough; avoid expensive float-to-int conversions.
+- Sampling: use linear filtering for cell centers, nearest for hard-edge variants.  
 
 ---
 
@@ -40,7 +40,7 @@ Each cell is owned by a random point called a **seed**. All points closer to tha
 </p>
 
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -215,7 +215,7 @@ Shader "DecompiledArt/Patterns/Noise/Voronoi/Voronoi_2D"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -226,4 +226,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

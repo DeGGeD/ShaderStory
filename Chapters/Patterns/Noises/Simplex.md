@@ -35,10 +35,10 @@ It fixes the grid-like visual artifacts of older Perlin noise and runs faster on
 ---
 
 ### Performance Tips
-- **GPU vs CPU**: GPUs are massively parallel; evaluate noise in a fragment shader for full-screen effects. On CPU, pre-compute a small 2-D texture (e.g., 256 × 256) and sample it with bilinear interpolation.  
-- **Precision**: **float** is default; **half** is for low-detail layers.  
-- **Hash**: A simple integer hash (XOR & bit shifts) is fast. Avoid heavy math like sine or pow inside the loop.  
-- **Caching**: Re-use the same gradient lookup table per frame if the noise is static.
+- GPU vs CPU: GPUs are massively parallel; evaluate noise in a fragment shader for full-screen effects. On CPU, pre-compute a small 2-D texture (e.g., 256 × 256) and sample it with bilinear interpolation.  
+- Precision: **float** is default; **half** is for low-detail layers.  
+- Hash: A simple integer hash (XOR & bit shifts) is fast. Avoid heavy math like sine or pow inside the loop.  
+- Caching: Re-use the same gradient lookup table per frame if the noise is static.
 
 ---
 
@@ -49,7 +49,7 @@ It fixes the grid-like visual artifacts of older Perlin noise and runs faster on
 </p>
 
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -181,7 +181,7 @@ Shader "DecompiledArt/Patterns/Noise/Simplex/Simplex_2D"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -192,4 +192,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.
