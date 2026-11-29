@@ -17,10 +17,10 @@ float4 scales = GetMotionLodScales(lodLevel, _MainLodScales, _DetailLodScales, _
 
 A production-ready ladder spends performance where the player can actually read it:
 
-- **LOD0**: full motion: broad sway + noise + detail + leaf flutter + normal reconstruction.
-- **LOD1**: reduced motion on all layers; the silhouette still moves, the fine detail calms down.
-- **LOD2**: broad sway only. No leaf motion, no normal reconstruction.
-- **LOD3**: motion disabled entirely; a static card or cross-fade.
+- LOD0: full motion: broad sway + noise + detail + leaf flutter + normal reconstruction.
+- LOD1: reduced motion on all layers; the silhouette still moves, the fine detail calms down.
+- LOD2: broad sway only. No leaf motion, no normal reconstruction.
+- LOD3: motion disabled entirely; a static card or cross-fade.
 
 Two rules that keep the ladder from becoming a bug:
 
@@ -232,7 +232,7 @@ Shader "DecompiledArt/VertexAnimation/Shipping/Lods/Lods"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -243,4 +243,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

@@ -2,7 +2,7 @@
 
 ## Vertex Animation: Normals (Shipping)
 
-> Vertex displacement changes the surface, but the normals you imported describe the *bind pose*. Subtle leaf flutter can be perfectly fine on art-directed normals, often bent, averaged, or biased at import for a broader canopy response, and a physically "correct" reconstruction can make a stylized asset look *worse*. But strong deformation (broad bends, large pivots, waves) detaches highlights and reflections from the shape, and *that* you must repair.
+> Vertex displacement changes the surface, but the normals you imported describe the *bind pose*. Subtle leaf flutter can be perfectly fine on art-directed normals, often bent, averaged, or biased at import for a broader canopy response, and a physically "correct" reconstruction can make a stylized asset look *worse*. But strong deformation (broad bends, large pivots, waves) detaches specular lobes and reflections from the shape, and *that* you must repair.
 
 > **Match the visual goal, not the math by default.** This is a per-asset decision: keep, bend, bias, blend, or reconstruct, driven by the lighting intent of the asset, not by a default.
 
@@ -27,7 +27,7 @@ The practical split: **large motion from geometry, small detail from shading.** 
 ---
 
 ### Visual demo
-The same deformed mesh under different normal strategies: original, bent, and reconstructed. Watch the highlights and reflections decide whether the shading reads as art-directed or detached; the blend knob is where the decision actually lives.
+The same deformed mesh under different normal strategies: original, bent, and reconstructed. Watch the specular lobes and reflections decide whether the shading reads as art-directed or detached; the blend knob is where the decision actually lives.
 
 <p align="center">
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/VertexAnimation/Shipping/NormalsShipping/DA_VertexAnim_NormalsShipping_Demo_01.gif" alt="Shader Story: Vertex Animation - Normals (Shipping)" title="Shader Story: Vertex Animation - Normals (Shipping)">
@@ -224,7 +224,7 @@ Shader "DecompiledArt/VertexAnimation/Shipping/NormalsShipping/NormalsShipping"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -235,4 +235,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

@@ -25,8 +25,8 @@ Four supported scopes, in order of flexibility:
 
 Two rules that come with the territory:
 
-- **Keep the variation in a narrow band.** "Random 0..1 amplitude" looks like a bug; "0.75..1.0 amplitude, 0..2π phase" looks like a forest.
-- **Variation must be consistent across passes.** If the main pass varies per instance but the shadow pass ignores the seed, you're back to the first shipping check ([Pass Consistency](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Shipping/PassConsistency.md)); the shadow forest pulses in unison under the varied one.
+- Keep the variation in a narrow band. "Random 0..1 amplitude" looks like a bug; "0.75..1.0 amplitude, 0..2π phase" looks like a forest.
+- Variation must be consistent across passes. If the main pass varies per instance but the shadow pass ignores the seed, you're back to the first shipping check ([Pass Consistency](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Shipping/PassConsistency.md)); the shadow forest pulses in unison under the varied one.
 
 And debug at field scale, not on one branch: batch and draw-call behavior only tells the truth with a hundred instances on screen.
 
@@ -254,7 +254,7 @@ renderer.SetPropertyBlock(block);
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -265,4 +265,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.
