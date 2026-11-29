@@ -17,11 +17,11 @@ positionOS += normalOS * sin(positionOS.y * _Frequency + phase) * _Amplitude;
 
 When you start moving vertices, the first question is not "what's the formula?" The first question is: **what is this motion attached to?**
 
-- **Object (model) space**: the motion belongs to the asset's local frame. If the object rotates, the motion rotates with it. This is what you want for local bends, pivots, and behavior that should stay welded to the mesh.
-- **World space**: the motion belongs to the environment. The right choice for wind direction, waves, shockwaves, and gameplay volumes, because *many objects need to agree on the same position or direction.*
-- **View (camera) space**: the motion belongs to the camera. Useful for billboards, impostors, and view-dependent effects. Risky for anything that should feel physically grounded, because the motion changes relative to the viewer.
-- **Clip / NDC space**: projection-space tricks, outlines, screen-relative effects. A specialist lane, not a starting point for mesh deformation.
-- **Screen space**: UI, screen-space decals, outlines. Same story.
+- Object (model) space: the motion belongs to the asset's local frame. If the object rotates, the motion rotates with it. This is what you want for local bends, pivots, and behavior that should stay welded to the mesh.
+- World space: the motion belongs to the environment. The right choice for wind direction, waves, shockwaves, and gameplay volumes, because *many objects need to agree on the same position or direction.*
+- View (camera) space: the motion belongs to the camera. Useful for billboards, impostors, and view-dependent effects. Risky for anything that should feel physically grounded, because the motion changes relative to the viewer.
+- Clip / NDC space: projection-space tricks, outlines, screen-relative effects. A specialist lane, not a starting point for mesh deformation.
+- Screen space: UI, screen-space decals, outlines. Same story.
 
 The practical pattern: you usually start from the object-space position; if you need world behavior (wind, gameplay fields) you transform to world, apply the offset, then transform to clip for rendering. If you need camera-relative behavior, you do it in view space.
 
@@ -196,7 +196,7 @@ Shader "DecompiledArt/VertexAnimation/CoordinateSpaces/CoordinateSpaces"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -207,4 +207,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.
