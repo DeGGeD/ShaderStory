@@ -15,19 +15,19 @@ float3 result = pow(float3(x, y, z), 2.0);
 
 ### Visual demo 
 This shader visualizes the pow() function by remapping a horizontal UV gradient.
-The power exponent reshapes the curve:
-
-- values < 1 bend it upward (fast rise)
-- values > 1 bend it downward (slow rise)
-  
-useful for biasing interpolation or nonlinear fading.
+The power exponent reshapes the curve: values below 1 bend it upward (fast rise), values above 1 bend it downward (slow rise), which is useful for biasing interpolation or nonlinear fading.
 
 <p align="center">
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Power/DA_CommonFuncs_Power_Demo_01.gif" alt="Shader Story: Function - Power" title="Shader Story: Function - Power">
 </p>
 
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Power/DA_CommonFuncs_Power_Schematic_01.png" alt="Shader Story: Function - Power" title="Shader Story: Function - Power">
+</p>
+
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -104,14 +104,6 @@ Shader "DecompiledArt/CommonFunctions/Power/Power"
 }
 
 ```
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Power/DA_CommonFuncs_Power_Graph_01.png" alt="Shader Story: Function - Power" title="Shader Story: Function - Power">
-</p>
-
----
-
 ## 🔗 Related Functions
 
 [Abs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Abs.md) • [Step](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Step.md) • [Remap](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Remap.md) • [Smoothstep](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Smoothstep.md)
@@ -120,7 +112,7 @@ Shader "DecompiledArt/CommonFunctions/Power/Power"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -131,4 +123,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

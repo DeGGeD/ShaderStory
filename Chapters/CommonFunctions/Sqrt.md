@@ -25,8 +25,13 @@ You can toggle between the two functions to observe their curve shapes:
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Sqrt/DA_CommonFuncs_Sqrt_Demo_01.gif" alt="Shader Story: Function - Sqrt" title="Shader Story: Function - Sqrt">
 </p>
 
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Sqrt/DA_CommonFuncs_Sqrt_Schematic_01.png" alt="Shader Story: Function - Sqrt" title="Shader Story: Function - Sqrt">
+</p>
+
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -108,14 +113,6 @@ Shader "DecompiledArt/CommonFunctions/Sqrt/Sqrt"
 }
 
 ```
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Sqrt/DA_CommonFuncs_Sqrt_Graph_01.png" alt="Shader Story: Function - Sqrt" title="Shader Story: Function - Sqrt">
-</p>
-
----
-
 ## 🔗 Related Functions
 
 [Remap](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Remap.md) • [MinMax](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/MinMax.md) • [Exp](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Exp.md) • [Abs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Abs.md) • [Power](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Power.md)
@@ -124,7 +121,7 @@ Shader "DecompiledArt/CommonFunctions/Sqrt/Sqrt"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -135,4 +132,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

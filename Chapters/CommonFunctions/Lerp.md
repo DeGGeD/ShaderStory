@@ -19,8 +19,13 @@ This shader demonstrates a color blend using lerp() across the horizontal UV (x)
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Lerp/DA_CommonFuncs_Lerp_Demo_01.gif" alt="Shader Story: Function - Lerp" title="Shader Story: Function - Lerp">
 </p>
 
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Lerp/DA_CommonFuncs_Lerp_Schematic_01.png" alt="Shader Story: Function - Lerp" title="Shader Story: Function - Lerp">
+</p>
+
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 Shader "DecompiledArt/CommonFunctions/Lerp/Lerp"
@@ -81,14 +86,6 @@ Shader "DecompiledArt/CommonFunctions/Lerp/Lerp"
 
 
 ```
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Lerp/DA_CommonFuncs_Lerp_Graph_01.png" alt="Shader Story: Function - Lerp" title="Shader Story: Function - Lerp">
-</p>
-
----
-
 ## 🔗 Related Functions
 
 [Step](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Step.md) •
@@ -101,7 +98,7 @@ Shader "DecompiledArt/CommonFunctions/Lerp/Lerp"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -112,4 +109,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

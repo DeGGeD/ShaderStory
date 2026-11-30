@@ -21,8 +21,13 @@ The result is shaped spatially using UV distance, allowing the wave to pulse or 
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/SineCosine/DA_CommonFuncs_SineCosine_Demo_01.gif" alt="Shader Story: Function - Sine/Cosine" title="Shader Story: Function - Sine/Cosine">
 </p>
 
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/SineCosine/DA_CommonFuncs_SineCosine_Schematic_01.png" alt="Shader Story: Function - Sqrt" title="Shader Story: Function - Sqrt">
+</p>
+
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -105,14 +110,6 @@ Shader "DecompiledArt/CommonFunctions/SineCosine/SineCosine"
 
 
 ```
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/SineCosine/DA_CommonFuncs_SineCosine_Graph_01.png" alt="Shader Story: Function - Sqrt" title="Shader Story: Function - Sqrt">
-</p>
-
----
-
 ## 🔗 Related Functions
 
 [Remap](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Remap.md) • [Step](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Step.md) • [Abs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Abs.md) • [Power](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Power.md)
@@ -121,7 +118,7 @@ Shader "DecompiledArt/CommonFunctions/SineCosine/SineCosine"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -132,4 +129,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

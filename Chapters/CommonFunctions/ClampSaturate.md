@@ -21,7 +21,14 @@ Use the toggle to switch between them and observe how glow behavior changes base
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/ClampSaturate/DA_CommonFuncs_ClampSaturate_Demo_01.gif" alt="Shader Story: Functions - Clamp/Saturate" title="Shader Story: Functions - Clamp/Saturate">
 </p>
 
-### URP Shader Code
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/ClampSaturate/DA_CommonFuncs_ClampSaturate_Schematic_01.png" alt="Shader Story: Functions - Clamp/Saturate" title="Shader Story: Functions - Clamp/Saturate">
+</p>
+
+---
+
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -103,13 +110,6 @@ Shader "DecompiledArt/CommonFunctions/ClampSaturate/ClampSaturate"
 }
 
 ```
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/ClampSaturate/DA_CommonFuncs_ClampSaturate_Graph_01.png" alt="Shader Story: Functions - Clamp/Saturate" title="Shader Story: Functions - Clamp/Saturate">
-</p>
-
----
 ## 🔗 Related Functions
 
 [Step]([../Step.md](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Step.md)) • [Smoothstep]([../Smoothstep.md](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Smoothstep.md)) • [Remap](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Remap.md) • [Lerp](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Lerp.md)
@@ -118,7 +118,7 @@ Shader "DecompiledArt/CommonFunctions/ClampSaturate/ClampSaturate"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -130,4 +130,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
 </p>
 
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

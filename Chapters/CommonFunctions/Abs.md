@@ -23,7 +23,14 @@ A toggle allows you to compare the behavior with and without the absolute value.
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Abs/DA_CommonFuncs_Abs_Demo_01.gif" alt="Shader Story: Functions - Abs" title="Shader Story: Functions - Abs">
 </p>
 
-### URP Shader Code
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Abs/DA_CommonFuncs_Abs_Schematic_01.png" alt="Shader Story: Functions - Abs" title="Shader Story: Functions - Abs">
+</p>
+
+---
+
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -93,13 +100,6 @@ Shader "DecompiledArt/CommonFunctions/Abs/Abs"
 
 
 ```
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/CommonFunctions/Abs/DA_CommonFuncs_Abs_Graph_01.png" alt="Shader Story: Functions - Abs" title="Shader Story: Functions - Abs">
-</p>
-
----
 ## 🔗 Related Functions
 
 [Step]([../Step.md](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Step.md)) • [Smoothstep]([../Smoothstep.md](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Smoothstep.md)) • [Remap](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Remap.md)
@@ -108,7 +108,7 @@ Shader "DecompiledArt/CommonFunctions/Abs/Abs"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -119,4 +119,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.
