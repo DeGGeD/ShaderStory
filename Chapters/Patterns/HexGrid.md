@@ -28,8 +28,13 @@ This shader manipulates UVs into a distorted space that maps them into hex tiles
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_HexGrid_Demo_01.gif" alt="Shader Story: Patterns - HexGrid" title="Shader Story: Patterns - HexGrid">
 </p>
 
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_HexGrid_Schematic_01.png" alt="Shader Story: Patterns - HexGrid" title="Shader Story: Patterns - HexGrid">
+</p>
+
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -75,14 +80,6 @@ Shader "DecompiledArt/Patterns/HexGrid/HexGrid"
 
 ```
 
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_HexGrid_Graph_01.png" alt="Shader Story: Patterns - HexGrid" title="Shader Story: Patterns - HexGrid">
-</p>
-
----
-
 ## 🔗 Related Functions
 
 [Frac](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Frac.md) • [Floor](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Floor.md) • [Step](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Step.md)
@@ -91,7 +88,7 @@ Shader "DecompiledArt/Patterns/HexGrid/HexGrid"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -102,4 +99,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

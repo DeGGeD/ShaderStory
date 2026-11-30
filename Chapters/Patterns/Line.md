@@ -22,8 +22,13 @@ This pattern draws a centered vertical line based on a horizontal offset and cus
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Line_Demo_01.gif" alt="Shader Story: Patterns - Line" title="Shader Story: Patterns - Line">
 </p>
 
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Line_Schematic_01.png" alt="Shader Story: Patterns - Line" title="Shader Story: Patterns - Line">
+</p>
+
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -61,14 +66,6 @@ Shader "DecompiledArt/Patterns/Line/Line"
 
 ```
 
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Line_Graph_01.png" alt="Shader Story: Patterns - Line" title="Shader Story: Patterns - Line">
-</p>
-
----
-
 ## 🔗 Related Functions
 
 [Clamp/Saturate](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/ClampSaturate.md) • [Smoothstep](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Smoothstep.md)
@@ -77,7 +74,7 @@ Shader "DecompiledArt/Patterns/Line/Line"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -88,4 +85,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

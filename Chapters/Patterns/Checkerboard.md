@@ -21,8 +21,13 @@ This pattern divides UV space into a grid by flooring scaled UVs, then uses the 
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Checkerboard_Demo_01.gif" alt="Shader Story: Patterns - Checkerboard" title="Shader Story: Patterns - Checkerboard">
 </p>
 
+### Node logic (engine-agnostic)
+<p align="center">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Checkerboard_Schematic_01.png" alt="Shader Story: Patterns - Checkerboard" title="Shader Story: Patterns - Checkerboard">
+</p>
+
 ---
-### URP Shader Code
+### Unity URP Shader Code
 
 ```hlsl
 
@@ -61,14 +66,6 @@ Shader "DecompiledArt/Patterns/Checkerboard/Checkerboard"
 
 ```
 
-
-### URP Shader graph
-<p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Checkerboard_Graph_01.png" alt="Shader Story: Patterns - Checkerboard" title="Shader Story: Patterns - Checkerboard">
-</p>
-
----
-
 ## 🔗 Related Functions
 
 [Floor](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Floor.md) • [Fmod](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Fmod.md)
@@ -77,7 +74,7 @@ Shader "DecompiledArt/Patterns/Checkerboard/Checkerboard"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -88,4 +85,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.
