@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Time blending: one-way vs ping-pong</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Two textures, a duration, and the shape of the cycle</text>
+<rect x="120.0" y="95" width="640" height="380" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="120.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="120.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="440.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">One-way</text>
+<rect x="160.0" y="175" width="560" height="200" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<polyline points="160.0,375.0 174.0,370.0 188.0,365.0 202.0,360.0 216.0,355.0 230.0,350.0 244.0,345.0 258.0,340.0 272.0,335.0 286.0,330.0 300.0,325.0 314.0,320.0 328.0,315.0 342.0,310.0 356.0,305.0 370.0,300.0 384.0,295.0 398.0,290.0 412.0,285.0 426.0,280.0 440.0,275.0 454.0,270.0 468.0,265.0 482.0,260.0 496.0,255.0 510.0,250.0 524.0,245.0 538.0,240.0 552.0,235.0 566.0,230.0 580.0,225.0 594.0,220.0 608.0,215.0 622.0,210.0 636.0,205.0 650.0,200.0 664.0,195.0 678.0,190.0 692.0,185.0 706.0,180.0 720.0,175.0" fill="none" stroke="#3fd673" stroke-width="3"/>
+<text x="440.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">pop at the restart</text>
+<rect x="840.0" y="95" width="640" height="380" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="840.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="840.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="1160.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Ping-pong</text>
+<rect x="880.0" y="175" width="560" height="200" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<polyline points="880.0,375.0 894.0,365.0 908.0,355.0 922.0,345.0 936.0,335.0 950.0,325.0 964.0,315.0 978.0,305.0 992.0,295.0 1006.0,285.0 1020.0,275.0 1034.0,265.0 1048.0,255.0 1062.0,245.0 1076.0,235.0 1090.0,225.0 1104.0,215.0 1118.0,205.0 1132.0,195.0 1146.0,185.0 1160.0,175.0 1174.0,185.0 1188.0,195.00000000000003 1202.0,204.99999999999997 1216.0,215.0 1230.0,225.0 1244.0,235.0 1258.0,245.0 1272.0,255.0 1286.0,265.0 1300.0,275.0 1314.0,285.0 1328.0,295.0 1342.0,305.0 1356.0,315.0 1370.0,325.0 1384.0,335.0 1398.0,345.0 1412.0,355.0 1426.0,365.0 1440.0,375.0" fill="none" stroke="#3fd673" stroke-width="3"/>
+<text x="1160.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">eases at both ends</text>
+</g></svg>

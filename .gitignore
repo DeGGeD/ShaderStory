@@ -15,5 +15,5 @@ __pycache__/
 /tools/
 /site/preview.sh
 
-# Generated schematic SVGs (rebuild via tools/schematics; chapters reference the .png versions)
-Resources/Images/Chapters/**/*.svg
+# NOTE: Resources/Images/Chapters/**/*.svg are NOT ignored - chapters reference
+# the SVG schematics directly, so they must be committed.
