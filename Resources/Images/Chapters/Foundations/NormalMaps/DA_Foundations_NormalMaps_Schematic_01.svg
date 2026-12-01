@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" width="1600" height="620">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="620" fill="#0b1220"/>
+<linearGradient id="flat" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#5b728d"/>
+<stop offset="1" stop-color="#8ba3bf"/>
+</linearGradient>
+<linearGradient id="detail" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#2b3a52"/>
+<stop offset="0.35" stop-color="#9db7d6"/>
+<stop offset="0.55" stop-color="#233049"/>
+<stop offset="0.8" stop-color="#7e94b3"/>
+<stop offset="1" stop-color="#2b3a52"/>
+</linearGradient>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Normal maps: smooth to detailed</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The geometry never moves; only the normals lighting reads change</text>
+<rect x="150.0" y="95" width="620" height="430" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="150.0" y="95" width="620" height="34" rx="10" fill="#1e6f46"/>
+<rect x="150.0" y="112" width="620" height="17" fill="#1e6f46"/>
+<text x="460.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Smooth: flat surface</text>
+<rect x="190.0" y="165" width="540" height="280" rx="8" fill="url(#flat)"/>
+<text x="460.0" y="501" font-size="13" font-weight="400" fill="#8b9bb4" text-anchor="middle">geometry unchanged</text>
+<rect x="830.0" y="95" width="620" height="430" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="830.0" y="95" width="620" height="34" rx="10" fill="#1e6f46"/>
+<rect x="830.0" y="112" width="620" height="17" fill="#1e6f46"/>
+<text x="1140.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Detail: normal map</text>
+<rect x="870.0" y="165" width="540" height="280" rx="8" fill="url(#detail)"/>
+<line x1="890.0" y1="180" x2="1390.0" y2="180" stroke="#0b1220" stroke-width="1.5" opacity="0.35"/>
+<line x1="890.0" y1="222" x2="1390.0" y2="222" stroke="#0b1220" stroke-width="1.5" opacity="0.35"/>
+<line x1="890.0" y1="264" x2="1390.0" y2="264" stroke="#0b1220" stroke-width="1.5" opacity="0.35"/>
+<line x1="890.0" y1="306" x2="1390.0" y2="306" stroke="#0b1220" stroke-width="1.5" opacity="0.35"/>
+<line x1="890.0" y1="348" x2="1390.0" y2="348" stroke="#0b1220" stroke-width="1.5" opacity="0.35"/>
+<line x1="890.0" y1="390" x2="1390.0" y2="390" stroke="#0b1220" stroke-width="1.5" opacity="0.35"/>
+<line x1="890.0" y1="432" x2="1390.0" y2="432" stroke="#0b1220" stroke-width="1.5" opacity="0.35"/>
+<line x1="890.0" y1="474" x2="1390.0" y2="474" stroke="#0b1220" stroke-width="1.5" opacity="0.35"/>
+<text x="1140.0" y="501" font-size="13" font-weight="400" fill="#8b9bb4" text-anchor="middle">geometry unchanged, normals tilted</text>
+</g></svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<linearGradient id="shadow" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1a2436"/>
+<stop offset="1" stop-color="#0b1220"/>
+</linearGradient>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Shadow mapping: caster and receiver</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">One value: how much of the light's stored depth the receiver trusts</text>
+<circle cx="800.0" cy="130" r="34" fill="#e8c55a"/>
+<text x="800.0" y="185" font-size="13" font-weight="400" fill="#e8c55a" text-anchor="middle">light</text>
+<rect x="620" y="235" width="160" height="190" rx="8" fill="#d5e2f4"/>
+<text x="700" y="455" font-size="14" font-weight="400" fill="#d5e2f4" text-anchor="middle">caster</text>
+<rect x="950" y="235" width="160" height="190" rx="8" fill="#3a4a66"/>
+<rect x="950" y="235" width="160" height="190" rx="8" fill="url(#shadow)"/>
+<text x="1030" y="455" font-size="14" font-weight="400" fill="#d5e2f4" text-anchor="middle">receiver, in shadow</text>
+<line x1="770.0" y1="165" x2="625" y2="250" stroke="#e8c55a" stroke-width="2" opacity="0.55"/>
+<line x1="800.0" y1="165" x2="700" y2="230" stroke="#e8c55a" stroke-width="2" opacity="0.55"/>
+<line x1="830.0" y1="165" x2="1010" y2="230" stroke="#e8c55a" stroke-width="2" opacity="0.3"/>
+<text x="800.0" y="500" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Shadow Strength: 0 = lit, 1 = full shadow</text>
+</g></svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 460" width="1600" height="460">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="460" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">The render pipeline, in order</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The two stages you control, with the fixed rasterizer between them</text>
+<rect x="60.0" y="110" width="260" height="200" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="60.0" y="110" width="260" height="34" rx="10" fill="#8b9bb4" opacity="0.25"/>
+<text x="190.0" y="176" font-size="19" font-weight="700" fill="#8b9bb4" text-anchor="middle">CPU</text>
+<text x="190.0" y="206" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">game code</text>
+<text x="190.0" y="238" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">input, physics, animation</text>
+<text x="190.0" y="262" font-size="12" font-weight="400" fill="#8b9bb4" text-anchor="middle"></text>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3fd673"/></marker></defs><line x1="326.0" y1="210.0" x2="359.0" y2="210.0" stroke="#3fd673" stroke-width="2.5" marker-end="url(#a0)"/>
+<rect x="365.0" y="110" width="260" height="200" rx="10" fill="#141d2e" stroke="#3fd673" stroke-width="1.5"/>
+<rect x="365.0" y="110" width="260" height="34" rx="10" fill="#3fd673" opacity="0.25"/>
+<text x="495.0" y="176" font-size="19" font-weight="700" fill="#3fd673" text-anchor="middle">VERTEX</text>
+<text x="495.0" y="206" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">your shader</text>
+<text x="495.0" y="238" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">move + carry data</text>
+<text x="495.0" y="262" font-size="12" font-weight="400" fill="#8b9bb4" text-anchor="middle">yours</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3fd673"/></marker></defs><line x1="631.0" y1="210.0" x2="664.0" y2="210.0" stroke="#3fd673" stroke-width="2.5" marker-end="url(#a1)"/>
+<rect x="670.0" y="110" width="260" height="200" rx="10" fill="#141d2e" stroke="#4da3ff" stroke-width="1.5"/>
+<rect x="670.0" y="110" width="260" height="34" rx="10" fill="#4da3ff" opacity="0.25"/>
+<text x="800.0" y="176" font-size="19" font-weight="700" fill="#4da3ff" text-anchor="middle">RASTERIZER</text>
+<text x="800.0" y="206" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">fixed hardware</text>
+<text x="800.0" y="238" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">interpolates the varying</text>
+<text x="800.0" y="262" font-size="12" font-weight="400" fill="#8b9bb4" text-anchor="middle">fixed</text>
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3fd673"/></marker></defs><line x1="936.0" y1="210.0" x2="969.0" y2="210.0" stroke="#3fd673" stroke-width="2.5" marker-end="url(#a2)"/>
+<rect x="975.0" y="110" width="260" height="200" rx="10" fill="#141d2e" stroke="#3fd673" stroke-width="1.5"/>
+<rect x="975.0" y="110" width="260" height="34" rx="10" fill="#3fd673" opacity="0.25"/>
+<text x="1105.0" y="176" font-size="19" font-weight="700" fill="#3fd673" text-anchor="middle">FRAGMENT</text>
+<text x="1105.0" y="206" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">your shader</text>
+<text x="1105.0" y="238" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">compute the color</text>
+<text x="1105.0" y="262" font-size="12" font-weight="400" fill="#8b9bb4" text-anchor="middle">yours</text>
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3fd673"/></marker></defs><line x1="1241.0" y1="210.0" x2="1274.0" y2="210.0" stroke="#3fd673" stroke-width="2.5" marker-end="url(#a3)"/>
+<rect x="1280.0" y="110" width="260" height="200" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="1280.0" y="110" width="260" height="34" rx="10" fill="#8b9bb4" opacity="0.25"/>
+<text x="1410.0" y="176" font-size="19" font-weight="700" fill="#8b9bb4" text-anchor="middle">DISPLAY</text>
+<text x="1410.0" y="206" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">screen</text>
+<text x="1410.0" y="238" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">pixels</text>
+<text x="1410.0" y="262" font-size="12" font-weight="400" fill="#8b9bb4" text-anchor="middle"></text>
+<text x="800.0" y="380" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">In Lit mode the vertex stage hands its output to the fragment stage through the rasterizer.</text>
+<text x="800.0" y="410" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">In Interpolated mode the fragment shows the smooth blend the rasterizer does for you.</text>
+</g></svg>

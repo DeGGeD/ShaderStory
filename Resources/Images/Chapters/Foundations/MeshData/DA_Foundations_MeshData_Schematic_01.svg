@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 540" width="1600" height="540">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="540" fill="#0b1220"/>
+<linearGradient id="uvg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#1e6f46"/>
+<stop offset="0.5" stop-color="#4da3ff"/>
+<stop offset="1" stop-color="#e8c55a"/>
+</linearGradient>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Mesh data: one attribute at a time</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The same mesh, colored by one channel of the vertex buffer</text>
+<rect x="60.0" y="100" width="280" height="400" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="60.0" y="100" width="280" height="34" rx="10" fill="#1e6f46"/>
+<rect x="60.0" y="117" width="280" height="17" fill="#1e6f46"/>
+<text x="200.0" y="123" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Position</text>
+<path d="M 200.0 200 L 270.0 340 L 130.0 340 Z" fill="#d5e2f4" stroke="none" stroke-width="2.5"/>
+<text x="200.0" y="478" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">the shape of the mesh</text>
+<rect x="360.0" y="100" width="280" height="400" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="360.0" y="100" width="280" height="34" rx="10" fill="#1e6f46"/>
+<rect x="360.0" y="117" width="280" height="17" fill="#1e6f46"/>
+<text x="500.0" y="123" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Normal</text>
+<rect x="390.0" y="170" width="220" height="220" rx="6" fill="url(#uvg)"/>
+<circle cx="500.0" cy="280.0" r="26" fill="#0b1220" stroke="#3fd673" stroke-width="2.5"/>
+<line x1="500.0" y1="280.0" x2="540.0" y2="246.0" stroke="#3fd673" stroke-width="3"/>
+<text x="500.0" y="478" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">which way each face points</text>
+<rect x="660.0" y="100" width="280" height="400" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="660.0" y="100" width="280" height="34" rx="10" fill="#1e6f46"/>
+<rect x="660.0" y="117" width="280" height="17" fill="#1e6f46"/>
+<text x="800.0" y="123" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Tangent</text>
+<line x1="710.0" y1="200" x2="890.0" y2="200" stroke="#3fd673" stroke-width="3"/>
+<path d="M 890.0 200 l -14 -7 l 0 14 z" fill="#3fd673"/>
+<line x1="710.0" y1="245" x2="890.0" y2="245" stroke="#3fd673" stroke-width="3"/>
+<path d="M 890.0 245 l -14 -7 l 0 14 z" fill="#3fd673"/>
+<line x1="710.0" y1="290" x2="890.0" y2="290" stroke="#3fd673" stroke-width="3"/>
+<path d="M 890.0 290 l -14 -7 l 0 14 z" fill="#3fd673"/>
+<line x1="710.0" y1="335" x2="890.0" y2="335" stroke="#3fd673" stroke-width="3"/>
+<path d="M 890.0 335 l -14 -7 l 0 14 z" fill="#3fd673"/>
+<text x="800.0" y="478" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">the texture U direction</text>
+<rect x="960.0" y="100" width="280" height="400" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="960.0" y="100" width="280" height="34" rx="10" fill="#1e6f46"/>
+<rect x="960.0" y="117" width="280" height="17" fill="#1e6f46"/>
+<text x="1100.0" y="123" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">UV</text>
+<rect x="990.0" y="170" width="220" height="220" rx="6" fill="url(#uvg)"/>
+<text x="1100.0" y="478" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">where textures will land</text>
+<rect x="1260.0" y="100" width="280" height="400" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="1260.0" y="100" width="280" height="34" rx="10" fill="#1e6f46"/>
+<rect x="1260.0" y="117" width="280" height="17" fill="#1e6f46"/>
+<text x="1400.0" y="123" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Color</text>
+<rect x="1290.0" y="170" width="220" height="220" rx="6" fill="url(#uvg)"/>
+<circle cx="1356.0" cy="247.0" r="22" fill="#e84a4a"/>
+<circle cx="1422.0" cy="302.0" r="22" fill="#e8c55a"/>
+<circle cx="1466.0" cy="236.0" r="22" fill="#4da3ff"/>
+<text x="1400.0" y="478" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">whatever the artist painted</text>
+</g></svg>
