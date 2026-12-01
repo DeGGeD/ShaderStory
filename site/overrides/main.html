@@ -1494,8 +1494,13 @@
 {# Phone-only disclosure (On this page / Follow & support). Hidden on desktop
    via CSS; the right rail owns the desktop width. #}
 {% block content %}
-  {% include "partials/mobile_nav.html" %}
-  {{ super() }}
+  {% if page and page.meta and page.meta.ss_landing %}
+    {{ super() }}
+    {% include "partials/mobile_nav.html" %}
+  {% else %}
+    {% include "partials/mobile_nav.html" %}
+    {{ super() }}
+  {% endif %}
 {% endblock %}
 
 {# Landing page: the right rail carries a "Follow & Support" panel instead
