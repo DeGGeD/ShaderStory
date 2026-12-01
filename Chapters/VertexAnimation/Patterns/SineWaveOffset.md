@@ -22,11 +22,11 @@ positionOS += offsetDirOS * wave * mask;
 
 Each parameter has one job:
 
-- **Position phase** (`dot(positionOS, axis) * frequency`): the wave *travels* across the surface instead of pulsing in place. This is the difference between "alive" and "vibrating".
-- **Time phase** (`frac(time * speed) * 2π`): advances the wave; wrapped, so long sessions stay numerically stable (see [Time Wrapping](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Time/TimeWrapping.md)).
-- **Amplitude**: how far vertices move. The art-direction knob: a flag and a leaf need very different amplitudes.
-- **Direction**: where the displacement points. Object space for behavior welded to the asset, world space for environmental agreement.
-- **Phase offset**: per-object or per-vertex desync, so populations don't pulse in unison (see [Phase Offset](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Time/PhaseOffset.md)).
+- Position phase (`dot(positionOS, axis) * frequency`): the wave *travels* across the surface instead of pulsing in place. This is the difference between "alive" and "vibrating".
+- Time phase (`frac(time * speed) * 2π`): advances the wave; wrapped, so long sessions stay numerically stable (see [Time Wrapping](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Time/TimeWrapping.md)).
+- Amplitude: how far vertices move. The art-direction knob: a flag and a leaf need very different amplitudes.
+- Direction: where the displacement points. Object space for behavior welded to the asset, world space for environmental agreement.
+- Phase offset: per-object or per-vertex desync, so populations don't pulse in unison (see [Phase Offset](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Time/PhaseOffset.md)).
 
 And the standing warning from the patterns chapter: a single sine is readable, and *obviously repetitive within a few seconds*. When the repetition shows, the fix is layering; see [Gerstner Waves](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Patterns/GerstnerWaves.md), not more amplitude.
 
@@ -41,7 +41,17 @@ A wave whose phase spreads across the surface and advances over time, so it trav
 
 ---
 
-### URP Shader Code
+### Try it live
+
+> The plane below is displaced by the **same pattern** in real time: amplitude, frequency, speed, direction, phase and the normal-reconstruction toggle are all live knobs. Drag to orbit, scroll to zoom.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/SineWaveOffset.js"></script>
+
+---
+
+### Unity URP Shader Code
 One wave in world space, with a normal-reconstruction toggle so you can see the shading mismatch that displaced surfaces create; the setup that [Normals Reconstruction](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Patterns/NormalsReconstruction.md) fixes.
 
 ```hlsl
@@ -232,7 +242,7 @@ Shader "DecompiledArt/VertexAnimation/Patterns/SineWaveOffset/SineWaveOffset"
 
 ## ❤️ Support Shader Story
 
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files, reference cheat-sheets, and other exclusive resources:
+If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
 
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
@@ -243,4 +253,4 @@ If this article helped you, consider supporting the project on Patreon: you'll g
   </a>
 </p>
 
-Your support helps keep this library open, growing, and free for everyone.
+Your support helps keep this library open and free for everyone.

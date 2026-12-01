@@ -52,6 +52,12 @@ See [Single Object Mesh Pivot](https://github.com/DeGGeD/ShaderStory/blob/main/C
 ### Visual demo
 The same object, the same values, six orders. Drag the rotation and watch: only a few of the six orders read as "the intended" motion. Non-commutativity is not a theory here; it is the difference between a branch bending and a branch teleporting.
 
+> This demo is live and 2D: the square below is built with the same translation / rotation / scale math as the URP shader below. Translation, scale and rotation are all knobs, the composition order has all six orders, and the rotation auto-animates so you can watch the motion change. Drag the square to move it, scroll to zoom.
+
+<div class="wgl-demo" id="matrices-demo"></div>
+<script src="__DEMO_ASSETS__/canvas2d-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Matrices.js"></script>
+
 ---
 
 ### Unity URP Shader Code
