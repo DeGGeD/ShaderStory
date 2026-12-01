@@ -334,10 +334,13 @@
     letter-spacing: .08em;
     text-transform: uppercase;
     /* Material's .md-nav__title is a 5.6rem-tall box with a background;
-       the TOC title should be a small kicker, not a panel */
+       the TOC title should be a small kicker, not a panel. The sticky
+       shadow Material casts under the title is a dark band that reads
+       as an unrelated element in dark mode - drop it. */
     height: auto;
     padding: .55rem .6rem;
     background: transparent;
+    box-shadow: none;
     line-height: 1.5;
   }
   /* desktop rail: keep the kicker on one line (narrow rails wrap) */
@@ -419,6 +422,18 @@
     color: var(--ss-accent);
     background-color: rgba(63, 214, 115, .13);
     box-shadow: inset 2px 0 0 var(--ss-accent);
+    border-radius: 6px;
+  }
+  /* a small vertical bump for the active row, so it reads as raised
+     rather than just brighter: the secondary rail has no base padding,
+     the primary rail (.6rem .8rem) gets slightly more vertical air.
+     No horizontal offset - the text column stays aligned with siblings. */
+  .md-nav--primary .md-nav__item .md-nav__link--active {
+    padding-top: .75rem;
+    padding-bottom: .75rem;
+  }
+  .md-nav--secondary .md-nav__item .md-nav__link--active {
+    padding: .5rem .6rem;
   }
   /* the active leaf link reads louder than the inactive ones: heavier weight
      + a modest size lift (0.7rem -> 0.85rem, ~21%). Scoped to non-section
@@ -1062,6 +1077,14 @@
     display: flex;
     gap: .4rem;
   }
+  /* simple mode (figures): no zoom controls, no pan cursor */
+  .ss-lightbox--simple .ss-lightbox__btn[data-zoom] {
+    display: none;
+  }
+  .ss-lightbox--simple .ss-lightbox__stage,
+  .ss-lightbox--simple .ss-lightbox__stage:active {
+    cursor: default;
+  }
   .ss-lightbox__btn {
     display: inline-flex;
     align-items: center;
@@ -1396,11 +1419,12 @@
   /* ------------------------------------------------------------------------
      Image lightbox.
 
-     Node-logic schematics and figures are dense, small-on-screen diagrams.
-     Clicking any article image opens a full-screen overlay showing the
-     full-size file; drag to pan across the graph, scroll or the +/- buttons
-     to zoom, Fit to reset, Esc or the close button to exit. Images already
-     inside a link (e.g. the support badges) and the landing hero are skipped.
+     Node-logic schematics are dense, small-on-screen diagrams and open a
+     full diagram viewer: drag to pan, scroll or the +/- buttons to zoom,
+     Fit to reset, Esc or the close button to exit. Figures (plain screenshots
+     and images that fit the screen) open a simple lightbox: a larger view,
+     close only. Images already inside a link (e.g. the support badges) and
+     the landing hero are skipped.
      ------------------------------------------------------------------------ */
   (function () {
     var article = document.querySelector("article.md-content__inner");
@@ -1410,6 +1434,7 @@
     var stage = null;
     var img = null;
     var scale = 1, tx = 0, ty = 0;
+    var graphMode = false;
     var lastFocus = null;
 
     function apply() {
@@ -1435,8 +1460,14 @@
       scale = fitScale(); tx = 0; ty = 0; apply();
     }
 
-    function openOverlay(src, alt) {
+    function openOverlay(src, alt, isGraph) {
       ensureOverlay();
+      graphMode = !!isGraph;
+      overlay.classList.toggle("ss-lightbox--simple", !graphMode);
+      overlay.setAttribute("aria-label", graphMode ? "Diagram viewer" : "Image viewer");
+      overlay.querySelector(".ss-lightbox__hint").textContent = graphMode
+        ? "Drag to pan · Scroll to zoom · Esc to close"
+        : "Esc to close";
       img.onload = function () { fit(); };
       img.onerror = function () { scale = 1; tx = 0; ty = 0; apply(); };
       img.src = src;
@@ -1472,12 +1503,13 @@
 
       var dragging = false, lastX = 0, lastY = 0, moved = 0;
       stage.addEventListener("pointerdown", function (e) {
+        if (!graphMode) return;
         dragging = true; moved = 0;
         lastX = e.clientX; lastY = e.clientY;
         stage.setPointerCapture(e.pointerId);
       });
       stage.addEventListener("pointermove", function (e) {
-        if (!dragging) return;
+        if (!graphMode || !dragging) return;
         var dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
         moved += Math.abs(dx) + Math.abs(dy);
@@ -1490,6 +1522,7 @@
       });
       stage.addEventListener("wheel", function (e) {
         e.preventDefault();
+        if (!graphMode) return;
         var factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
         scale = Math.min(8, Math.max(0.02, scale * factor));
         apply();
@@ -1515,19 +1548,20 @@
       if (i.closest(".ss-hero")) return;
       var href = i.getAttribute("src");
       if (!href) return;
+      var isGraph = /schematic|\.svg($|\?)/i.test(href);
       i.classList.add("ss-zoom-target");
       i.setAttribute("tabindex", "0");
       i.setAttribute("role", "button");
       i.setAttribute("aria-label", "View larger image");
       i.addEventListener("click", function () {
         lastFocus = i;
-        openOverlay(href, i.getAttribute("alt"));
+        openOverlay(href, i.getAttribute("alt"), isGraph);
       });
       i.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           lastFocus = i;
-          openOverlay(href, i.getAttribute("alt"));
+          openOverlay(href, i.getAttribute("alt"), isGraph);
         }
       });
     });
