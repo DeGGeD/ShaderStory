@@ -45,9 +45,9 @@ If UV2.x means pivot weight, vertex-color red means stiffness, and alpha means p
 ---
 
 ### Visual demo
-The same traveling wave, driven by data from each scope. Move the knobs: the property changes the whole material, the vertex color changes only where painted, the per-instance value changes only that object, and the global moves everything in agreement.
+The same traveling wave, driven by data from each scope: the property changes the whole material, the vertex color changes only where painted, the per-instance value changes only that object, and the global moves everything in agreement.
 
-And the production side of that demo, where the data actually comes from. This is the demo asset in the DCC: the source sculpt, the painted vertex-color influence, the same influence as raw per-vertex values in the data table, and a UV-space texture source on the right. Put the color view next to the table and the point lands. What reads as "a painted falloff" in the viewport is just four numbers per vertex, and the shader is only a decoder for whatever convention those numbers follow.
+And the production side of that, where the data actually comes from. This is the demo asset in the DCC: the source sculpt, the painted vertex-color influence, the same influence as raw per-vertex values in the data table, and a UV-space texture source on the right. What reads as "a painted falloff" in the viewport is just four numbers per vertex, and the shader is only a decoder for whatever convention those numbers follow.
 
 <p align="center">
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/VertexAnimation/DataSources/DA_VertexAnim_DataSources_Sources_01.png" alt="Shader Story: Vertex Animation - Data Sources" title="Shader Story: Vertex Animation - Data Sources">
