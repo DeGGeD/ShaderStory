@@ -1,1 +1,19 @@
 .DS_Store
+
+# Shader Story documentation site - generated artifacts (keep the sources in site/)
+site/docs/
+site/out/
+site/mkdocs.yml
+site/.venv/
+
+# Dev-only artifacts (never commit)
+site/serve.log
+tools/schematics/__pycache__/
+__pycache__/
+
+# Dev tooling not needed by the deploy (kept local, never pushed)
+/tools/
+/site/preview.sh
+
+# Generated schematic SVGs (rebuild via tools/schematics; chapters reference the .png versions)
+Resources/Images/Chapters/**/*.svg

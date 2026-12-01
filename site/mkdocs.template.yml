@@ -1,0 +1,116 @@
+# =============================================================================
+#  Shader Story - MkDocs Material configuration (TEMPLATE)
+# -----------------------------------------------------------------------------
+#  The checked-in, hand-editable source of truth for theme configuration.
+#  `site/tools/build_site.py` renders this to `site/mkdocs.yml`, replacing the
+#  `__NAV__` placeholder with a navigation tree derived from `Chapters/`.
+#
+#  To change the look, edit THIS file and/or `overrides/main.html`, then
+#  re-run the build:
+#      cd site && python tools/build_site.py
+#
+#  Do NOT edit the generated `site/mkdocs.yml` directly (it is gitignored).
+#
+#  Targets MkDocs 1.6.x + mkdocs-material 9.8.
+#
+#  THEME ARCHITECTURE
+#  ------------------
+#  The visual identity - the "Glacius desk" look (a dark rework of the
+#  nereu.co design: warm dark-brown wallpaper with orange + blue glows,
+#  cream "paper" content panel, orange accent, Instrument Sans) - lives
+#  entirely in `overrides/main.html`.
+#
+#  Why: since mkdocs-material 9.8 the palette `classes:` list is no longer
+#  emitted - the palette is rendered only as `data-md-color-*` attributes,
+#  which only match the built-in names. So we pick the built-in dark base
+#  (`scheme: slate`) here and restyle everything in the overrides CSS,
+#  which works across Material 9.x versions.
+# =============================================================================
+
+site_name: Shader Story
+site_description: >-
+  An open educational library of real-time graphics, shader programming and
+  technical-art techniques. A side project of Decompiled Art.
+site_url: https://DeGGeD.github.io/ShaderStory/
+copyright: "© Shader Story - Decompiled Art · Content licensed CC BY-NC 4.0"
+
+repo_url: https://github.com/DeGGeD/ShaderStory
+repo_name: DeGGeD/ShaderStory
+
+docs_dir: docs
+site_dir: out
+use_directory_urls: true
+
+theme:
+  name: material
+  # Makes MkDocs use `site/overrides/` (where the Glacius desk design layer
+  # lives) instead of the theme's own templates.
+  custom_dir: overrides
+  # The generated site logo (site/assets/images/logo.svg) replaces the
+  # theme's default icon in the header.
+  logo: assets/images/logo.svg
+  # The favicon URL is versioned (?v=N) so the browser re-fetches it after
+  # every logo redesign - browsers cache tab icons aggressively by URL.
+  favicon: assets/images/favicon.png?v=2
+  # Built-in dark base only. `custom` primary/accent values match no built-in
+  # palette rules, so they keep Material from painting its indigo defaults;
+  # every actual colour comes from `overrides/main.html`.
+  palette:
+    - scheme: slate
+      primary: custom
+      accent: custom
+  # Deliberately NOT enabling `navigation.expand`: it force-expands every
+  # section (including nested ones) on every page, which floods the sidebar
+  # with unrelated chapters as soon as a category has sub-sections
+  # (Vertex Animation). Even without it, Material's script expands every
+  # top-level category on load; `overrides/main.html` carries a small script
+  # that collapses all categories except the one containing the current page,
+  # so the sidebar only ever shows the chapter you are in (clicking a
+  # collapsed category re-opens it).
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.tracking
+    - content.code.copy
+    - search.highlight
+    - search.suggest
+    - toc
+
+markdown_extensions:
+  - abbr
+  - attr_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - smarty
+  - sane_lists
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.caret
+  - pymdownx.mark
+  - pymdownx.tilde
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.inlinehilite
+  - pymdownx.highlight:
+      # Token colours are driven by Material's `--md-code-hl-*` variables
+      # (restyled in overrides/main.html); the style name is kept for API.
+      pygments_style: one-dark
+      line_spans: "__md Span"
+  - pymdownx.superfences
+
+plugins:
+  - search:
+      lang: en
+      separator: '[\s\-,:;''"/.\|\[\]]+'
+  - sitemap:
+      changefreq: weekly
+      priority: 0.6
+
+# Replaced by build_site.py with the categorized navigation tree.
+# NOTE: keep the placeholder token at column 0 (do not indent that line);
+# build_site.py supplies the 2-space indent for the list items.
+nav:
+__NAV__

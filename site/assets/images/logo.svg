@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1100" width="1100" height="1100">
+  <defs>
+    <radialGradient id="glow" cx="46%" cy="8%" r="70%">
+      <stop offset="0%" stop-color="#3fd673" stop-opacity="0.30"/>
+      <stop offset="45%" stop-color="#3fd673" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#3fd673" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#182135"/>
+      <stop offset="55%" stop-color="#101828"/>
+      <stop offset="100%" stop-color="#0a0f1c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- badge -->
+  <circle cx="550" cy="550" r="512" fill="url(#desk)"/>
+  <circle cx="550" cy="550" r="512" fill="url(#glow)"/>
+  <circle cx="550" cy="550" r="512" fill="none" stroke="#3fd673" stroke-width="5" opacity="0.9"/>
+
+  <!-- cat silhouette (paper cream) -->
+  <path fill="#f6f8fa" d="
+    M 378 226
+    C 372 232, 366 242, 360 260
+    C 340 330, 322 420, 312 510
+    C 304 565, 300 620, 300 645
+    L 300 700
+    L 336 700
+    L 336 640
+    L 478 640
+    L 478 665
+    L 616 665
+    L 616 640
+    L 748 640
+    L 748 700
+    L 802 700
+    L 802 645
+    C 802 620, 798 565, 790 510
+    C 780 420, 762 330, 742 260
+    C 736 242, 730 232, 724 226
+    C 704 276, 620 288, 550 288
+    C 480 288, 396 276, 378 226
+    Z"/>
+
+  <!-- closed eyes (accent green) -->
+  <path d="M 396 478 Q 443 440 490 478" fill="none" stroke="#3fd673" stroke-width="18" stroke-linecap="round"/>
+  <path d="M 610 478 Q 657 440 704 478" fill="none" stroke="#3fd673" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- pixel squares (cream) -->
+  <g fill="#f6f8fa">
+    <rect x="366" y="672" width="84" height="84" rx="9"/>
+    <rect x="640" y="672" width="84" height="84" rx="9"/>
+    <rect x="520" y="700" width="62" height="62" rx="7"/>
+    <rect x="345" y="790" width="60" height="60" rx="7"/>
+    <rect x="450" y="808" width="44" height="44" rx="6"/>
+    <rect x="598" y="808" width="44" height="44" rx="6"/>
+    <rect x="705" y="790" width="44" height="44" rx="6"/>
+    <rect x="296" y="762" width="20" height="20" rx="4"/>
+    <rect x="780" y="748" width="20" height="20" rx="4"/>
+    <rect x="544" y="856" width="14" height="14" rx="3"/>
+  </g>
+</svg>

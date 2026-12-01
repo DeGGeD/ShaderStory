@@ -1,0 +1,12 @@
+# Shader Story - site tooling
+# Installed into site/.venv by `preview.sh`. Keep versions permissive so the
+# GitHub Pages workflow and the local preview resolve the same stack.
+mkdocs>=1.6
+mkdocs-material>=9.8,<10
+pymdown-extensions>=10.0
+pygments>=2.15
+
+# NOTE: mkdocs-sitemap-plugin is deliberately NOT here. It is only needed
+# for deployed builds (CI installs it explicitly in .github/workflows/site.yml).
+# Local preview environments may not have network access, so the plugin is
+# omitted and the generator drops the sitemap block + robots sitemap line.

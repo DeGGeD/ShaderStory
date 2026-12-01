@@ -18,6 +18,8 @@ This is a **side project of [Decompiled Art](https://www.patreon.com/decompiled_
 
 - 📘 [About Shader Story](#shader-story-a-journey-into-shaders-and-graphics-programming)
 - 📚 [Library Contents](#library-contents)
+  - [Foundations](#foundations)
+  - [Textures](#textures)
   - [Common HLSL Functions](#common-hlsl-functions)
   - [Derivatives](#derivatives)
   - [Patterns & Shapes](#patterns--shapes)
@@ -32,6 +34,51 @@ This is a **side project of [Decompiled Art](https://www.patreon.com/decompiled_
 
 ## Library Contents
 > More articles and categories are in development, stay tuned and ⭐ star the repo!
+
+### Foundations
+> The engine-agnostic core. Start here: what lives on a mesh, how a frame is rendered, and the surfaces and shadows that make it read.
+
+- [Mesh Data](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Foundations/MeshData.md)
+- [The Render Pipeline](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Foundations/RenderPipeline.md)
+- [Forward vs Deferred](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Foundations/ForwardDeferred.md)
+- [Normal Maps](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Foundations/NormalMaps.md)
+- [Shadow Mapping](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Foundations/ShadowMapping.md)
+
+### Textures
+> Where color and detail live: the texture itself, the many places UVs can come from, and the time that sets them moving.
+
+- [Introduction](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Introduction.md)
+
+Basics:
+- [Color Data & Sampling](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/ColorData.md)
+- [Basic UVs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/BasicUVs.md)
+- [Sampling & Tinting](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/SamplingTinting.md)
+- [Tiling & Offset](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/TilingOffset.md)
+- [Rotating UVs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/UVRotation.md)
+- [Filtering & Mipmaps](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/FilteringMipmaps.md)
+- [Manual Filtering](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/ManualFiltering.md)
+- [Texture Arrays](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/TextureArrays.md)
+- [Virtual & Sparse Textures](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/VirtualTextures.md)
+- [Normal Map Sampling](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/NormalMapSampling.md)
+- [Cubemaps](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/Cubemaps.md)
+- [Shadow Map Sampling](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Basics/ShadowMapSampling.md)
+
+Projections:
+- [Object-Scaled UVs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Projections/ObjectScaledUVs.md)
+- [Tri-Planar UVs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Projections/TriPlanar.md)
+- [Polar UVs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Projections/PolarUVs.md)
+- [Screen-Space UVs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Projections/ScreenSpaceUVs.md)
+- [Sprite-Space UVs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Projections/SpriteSpaceUVs.md)
+- [Bulge UVs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Projections/BulgeUVs.md)
+- [Billboarding](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Projections/Billboarding.md)
+- [Interior Mapping](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Projections/InteriorMapping.md)
+- [Parallax Mapping](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Projections/ParallaxMapping.md)
+
+Time:
+- [UVs & Time](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Time/ScrollingUVs.md)
+- [Blending over Time](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Time/TimeBlending.md)
+- [Time Overflow](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Time/TimeOverflow.md)
+- [Dissolve](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Time/Dissolve.md)
 
 ### Common HLSL functions
 - [Abs](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Abs.md)

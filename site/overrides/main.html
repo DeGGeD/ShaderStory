@@ -1,0 +1,1734 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+
+  {# Open Graph / Twitter cards so links share well. `page.meta.description`
+     is the frontmatter `description`; every chapter page sets one.
+     Canonical URL is emitted by the base theme, so it is deliberately NOT
+     duplicated here. The 404 page (no `page`) gets noindex. #}
+  {% if not page %}
+  <meta name="robots" content="noindex, follow">
+  {% endif %}
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  {% if page %}
+  {% if page.meta and page.meta.ss_landing %}
+  <meta property="og:type" content="website">
+  {% else %}
+  <meta property="og:type" content="article">
+  {% endif %}
+  {# same title logic as the <title> block, so the shared link and the
+     browser tab agree: frontmatter title, else the nav title, else the site
+     name. page.title is the NAV title ("Home"), which is not a good
+     og:title for the landing page. #}
+  {% if page.meta and page.meta.title %}
+  <meta property="og:title" content="{{ page.meta.title }}">
+  <meta name="twitter:title" content="{{ page.meta.title }}">
+  {% elif page.title and not page.is_homepage %}
+  <meta property="og:title" content="{{ page.title | striptags }}">
+  <meta name="twitter:title" content="{{ page.title | striptags }}">
+  {% else %}
+  <meta property="og:title" content="{{ config.site_name }}">
+  <meta name="twitter:title" content="{{ config.site_name }}">
+  {% endif %}
+  <meta property="og:description" content="{{ page.meta.description or config.site_description }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:image" content="https://DeGGeD.github.io/ShaderStory/Resources/Images/Github/ShaderStory_Github_Splash.jpg">
+  <meta property="og:image:alt" content="Shader Story - Unity URP shader tutorials and technical-art reference">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:description" content="{{ page.meta.description or config.site_description }}">
+  {% endif %}
+
+  {# JSON-LD structured data so search engines can understand the site as a
+     knowledge base. WebSite on every page; TechArticle on content pages. #}
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ config.site_name | tojson }},
+  "url": "https://DeGGeD.github.io/ShaderStory/",
+  "description": {{ config.site_description | tojson }},
+  "inLanguage": "en"
+}
+  </script>
+  {% if page and page.meta.description and not page.meta.ss_landing %}
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": {{ (page.meta.title if page.meta and page.meta.title else page.title) | tojson }},
+  "description": {{ page.meta.description | tojson }},
+  "url": {{ page.canonical_url | tojson }},
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": {{ config.site_name | tojson }},
+    "url": "https://DeGGeD.github.io/ShaderStory/"
+  }
+}
+  </script>
+  {% endif %}
+
+  {# Instrument Sans, the Glacius (nereu.co) typeface. Degrades to system
+     sans when offline; the stack keeps metrics close either way. #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+
+  <style>
+  .ss-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  /* ==========================================================================
+     The Glacius desk, refined.
+
+     A dark rework of the nereu.co layout, re-inked in the ShaderStory splash
+     palette (deep navy, near-white, one green accent), ported onto MkDocs
+     Material and disciplined by the UI/UX principles in Szymon Brudzewski's
+     "UI Design Principles" (uicosmos):
+
+       personality   one identity everywhere: a cool, crafted developer
+                     workbench - the identity the splash key art already sets;
+                     type, palette, language and imagery all serve it
+       grid          one spacing scale, one content column, deliberate
+                     margins
+       typography    an explicit scale (size, weight, tracking, leading) so
+                     hierarchy comes from the system, not from luck
+       color         one accent hue with three role-scoped values; every
+                     text/background pair passes WCAG AA contrast
+       gradients     used only where they add depth (desk glow, paper sheen),
+                     never for decoration; overuse is cognitive overload
+       shadows       a 3-step elevation scale; in dark mode shadows must be
+                     stronger to stay visible
+       white space   generous and deliberate; elements breathe, content
+                     leads
+       cards         images, callouts and CTAs read as grouped containers
+                     that help the reader decide what to click
+       buttons       one prominent CTA per view, ~44px tall, clear
+                     hover/press states
+       navigation    always visible, current location unambiguously marked
+       micro         short + sweet state feedback; reduced motion respected
+       consistency   a single token system, applied the same way everywhere
+       simplicity    chrome stays quiet, content stays loud
+
+     Technical notes
+     ---------------
+     Because mkdocs-material 9.8+ no longer emits the palette `classes:`
+     list, all Material colour variables are re-declared here. They are
+     scoped to `body[data-md-color-scheme]` (specificity 0-1-1) so they win
+     over the built-in palette CSS (0-1-0) on the same element, and re-scoped
+     again on `.md-content__inner` so the near-white "paper" and the navy
+     "desk" each carry their own ink/accent values.
+     ========================================================================== */
+
+  /* ---------------------------------------------------------- 1. tokens */
+  :root {
+    /* accent: one hue, three roles */
+    --ss-accent:        #3fd673;  /* desk regions: nav, tabs, footer        */
+    --ss-accent-press:  #2eb95f;  /* pressed + hover states                  */
+    --ss-accent-deep:   #0a6b47;  /* text on paper: 6.2:1 (AA)              */
+
+    /* surfaces (all sampled from the ShaderStory splash image) */
+    --ss-paper:        #f6f8fa;   /* near-white canvas: the splash's white  */
+    --ss-paper-tint:   #e9eef3;   /* callout boxes, table heads */
+    --ss-ink:          #101823;   /* ink: near-black navy */
+    /* alpha families derive from the two inks, so a future palette swap
+       touches this block only */
+    --ss-ink-rgb:        16, 24, 35;
+    --ss-desk-ink-rgb:   232, 240, 250;
+    --ss-desk-solid:   #0a0f1c;
+    --ss-desk:
+      radial-gradient(circle at 46% 8%,  rgba(63, 214, 115, .13), transparent 32%),
+      radial-gradient(circle at 74% 52%, rgba(96, 140, 255, .07), transparent 30%),
+      linear-gradient(135deg, #182135, #101828 55%, #0a0f1c 100%);
+    --ss-code:         #0d1320;   /* navy dark for code windows + chips */
+    --ss-code-fg:      #e4ecf5;
+
+    /* type scale */
+    --ss-size-h1:  clamp(1.9rem, 1.4rem + 1.8vw, 2.5rem);
+    --ss-size-h2:  1.55rem;
+    --ss-size-h3:  1.15rem;
+    --ss-leading-body: 1.7;
+
+    /* geometry */
+    --ss-radius-panel: 22px;
+    --ss-radius-card:  12px;
+    --ss-radius-btn:   10px;
+
+    /* elevation scale: shadow = height */
+    --ss-shadow-1:  0 1px 2px rgba(0, 0, 0, .08), 0 2px 8px rgba(0, 0, 0, .08);
+    --ss-shadow-2:  0 6px 20px rgba(0, 0, 0, .35);
+    --ss-shadow-3:  0 18px 48px rgba(0, 0, 0, .45);
+
+    /* motion: short + sweet */
+    --ss-t:    150ms;
+    --ss-ease: cubic-bezier(.25, .6, .3, 1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* ------------------------------------------------- 2. the desk (body) */
+  body[data-md-color-scheme] {
+    /* surfaces + text (cool off-white on navy) */
+    --md-default-bg-color:          var(--ss-desk-solid);
+    --md-default-bg-color--light:   rgba(var(--ss-desk-ink-rgb), .07);
+    --md-default-bg-color--lighter: rgba(var(--ss-desk-ink-rgb), .045);
+    --md-default-bg-color--lightest: rgba(var(--ss-desk-ink-rgb), .025);
+    --md-default-fg-color:          rgba(var(--ss-desk-ink-rgb), .92);
+    --md-default-fg-color--light:   rgba(var(--ss-desk-ink-rgb), .62);
+    --md-default-fg-color--lighter: rgba(var(--ss-desk-ink-rgb), .5);
+    --md-default-fg-color--lightest: rgba(var(--ss-desk-ink-rgb), .3);
+    /* the splash's eye green */
+    --md-accent-fg-color:            var(--ss-accent);
+    --md-accent-fg-color--transparent: rgba(63, 214, 115, .18);
+    --md-accent-bg-color:            #07130c;
+    /* Material paints active nav items with --md-typeset-a-color, which
+       defaults to --md-primary-fg-color (our dark header glass) and made
+       the current-page label dark on the dark green row. Pin it to the
+       accent on the desk; the paper re-scopes it to emerald below. */
+    --md-typeset-a-color:            var(--ss-accent);
+    /* glassy header */
+    --md-primary-fg-color:   rgba(7, 11, 19, .66);
+    --md-primary-bg-color:   rgba(var(--ss-desk-ink-rgb), .92);
+    /* code */
+    --md-code-bg-color:   var(--ss-code);
+    --md-code-bg-color--light: rgba(13, 19, 32, .9);
+    --md-code-fg-color:   var(--ss-code-fg);
+    /* footer stays part of the desk */
+    --md-footer-bg-color:            var(--ss-desk-solid);
+    --md-footer-fg-color:            rgba(var(--ss-desk-ink-rgb), .9);
+    --md-footer-fg-color--lighter:   rgba(var(--ss-desk-ink-rgb), .58);
+    --md-footer-meta-fg-color:       rgba(var(--ss-desk-ink-rgb), .55);
+    --md-footer-site-fg-color:       rgba(var(--ss-desk-ink-rgb), .85);
+    --md-footer-site-fg-color--light: rgba(var(--ss-desk-ink-rgb), .5);
+
+    /* the Glacius face */
+    --md-text-font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    /* interaction feedback colours (re-scoped on the paper below) */
+    --ss-focus:  var(--ss-accent);
+    --ss-select: rgba(63, 214, 115, .32);
+
+    /* the wallpaper itself. `color` is declared HERE (and again on the
+       paper below) on purpose: Material resolves the base text colour on
+       <html>/:root, so without an explicit `color` on the scoping element
+       the paper would inherit the desk's off-white text. */
+    background-color: var(--ss-desk-solid);
+    background-image: var(--ss-desk);
+    background-attachment: fixed;
+    color: var(--md-default-fg-color);
+  }
+
+  body[data-md-color-scheme] ::selection {
+    background: var(--ss-select);
+  }
+
+  /* keyboard focus: always visible, role-scoped colour */
+  :where(a, button, input, label, [tabindex]):focus-visible {
+    outline: 2px solid var(--ss-focus, var(--ss-accent));
+    outline-offset: 2px;
+  }
+
+  /* --------------------------------------------------------------- 3. header */
+  .md-header {
+    background-color: rgba(7, 11, 19, .58);
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .07);
+    backdrop-filter: blur(12px) saturate(120%);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+  }
+
+  .md-tabs__link {
+    color: rgba(var(--ss-desk-ink-rgb), .72);
+    transition: color var(--ss-t) var(--ss-ease);
+  }
+  .md-tabs__link:hover {
+    color: rgba(var(--ss-desk-ink-rgb), .95);
+  }
+  .md-tabs__link--active,
+  .md-tabs__link--active:hover {
+    color: var(--ss-accent);
+  }
+
+  .md-search__input {
+    background-color: rgba(var(--ss-desk-ink-rgb), .06);
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 8px;
+    color: rgba(var(--ss-desk-ink-rgb), .9);
+    transition: border-color var(--ss-t) var(--ss-ease),
+                background-color var(--ss-t) var(--ss-ease),
+                box-shadow var(--ss-t) var(--ss-ease);
+  }
+  .md-search__input:hover {
+    border-color: rgba(255, 255, 255, .26);
+    background-color: rgba(var(--ss-desk-ink-rgb), .08);
+  }
+  .md-search__input:focus {
+    border-color: rgba(63, 214, 115, .65);
+    background-color: rgba(var(--ss-desk-ink-rgb), .09);
+    box-shadow: 0 0 0 3px rgba(63, 214, 115, .18);
+  }
+  .md-search__input::-webkit-input-placeholder {
+    color: rgba(var(--ss-desk-ink-rgb), .42);
+  }
+
+  /* the generated site logo (theme.logo) sits in the header next to the
+     site name. The badge is a circle, so it needs a slightly larger box
+     than the theme's 1.2rem icon and a soft drop shadow to lift it off
+     the glass header. */
+  .md-header__button.md-logo img {
+    height: 2.1rem;
+    width: 2.1rem;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45));
+  }
+
+  /* the site name in the header is a plain div in Material's markup; the
+     script (in the `scripts` block) wraps it in a link to the landing page.
+     Keep it quiet, give it an accent nudge on hover. */
+  .md-header__title a {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--ss-t) var(--ss-ease);
+  }
+  .md-header__title a:hover {
+    color: var(--ss-accent);
+  }
+  /* keep the clickable site-name topic in the header at all times. Material
+     swaps it for the page title when the page is scrolled (the page title
+     is redundant with the page's own h1); freeze the site name and drop
+     the swap target. */
+  .md-header__title .md-header__topic:last-child {
+    display: none;
+  }
+  .md-header__title--active .md-header__topic {
+    opacity: 1;
+    transform: translateX(0);
+    z-index: 1;
+    pointer-events: auto;
+  }
+
+  /* ------------------------------------------ 4. sidebars (they sit on desk) */
+  /* The primary nav's site-name bar duplicates the header's branding; drop it.
+     The drawer still closes via the header hamburger on mobile. */
+  .md-nav--primary > .md-nav__title {
+    display: none;
+  }
+
+  /* the site name keeps the full ink; section + toc labels get the kicker */
+  .md-nav--secondary .md-nav__title {
+    color: rgba(var(--ss-desk-ink-rgb), .68);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    /* Material's .md-nav__title is a 5.6rem-tall box with a background;
+       the TOC title should be a small kicker, not a panel */
+    height: auto;
+    padding: .55rem .6rem;
+    background: transparent;
+    line-height: 1.5;
+  }
+  /* desktop rail: keep the kicker on one line (narrow rails wrap) */
+  @media (min-width: 60em) {
+    .md-nav--secondary .md-nav__title {
+      white-space: nowrap;
+    }
+  }
+
+  .md-nav__item .md-nav__link {
+    color: rgba(var(--ss-desk-ink-rgb), .62);
+    transition: color var(--ss-t) var(--ss-ease),
+                background-color var(--ss-t) var(--ss-ease);
+  }
+  .md-nav__item .md-nav__link:hover {
+    color: rgba(var(--ss-desk-ink-rgb), .95);
+    background-color: rgba(var(--ss-desk-ink-rgb), .06);
+  }
+  /* category labels: small-caps kickers */
+  .md-nav__item--section > .md-nav__link {
+    color: rgba(var(--ss-desk-ink-rgb), .68);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .md-nav__item--section > .md-nav__link:hover {
+    color: rgba(var(--ss-desk-ink-rgb), .85);
+  }
+  /* sections with an index page (navigation.indexes): the title link is the
+     section's child container, not a direct child - same kicker styling. */
+  .md-nav__item--section > .md-nav__container > .md-nav__link {
+    color: rgba(var(--ss-desk-ink-rgb), .68);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .md-nav__item--section > .md-nav__container > .md-nav__link:hover {
+    color: rgba(var(--ss-desk-ink-rgb), .85);
+  }
+  /* keep the chevron visible on the index-section container */
+  .md-nav__item--section > .md-nav__container .md-icon {
+    display: block !important;
+  }
+
+  /* Home (the landing page's nav entry): same kicker tier as the chapter
+     sections so the nav reads as one consistent scale. The only
+     distinguishing feature is the active state, exactly like any other
+     top-level item. Scoped via :first-child because mkdocs emits Home as
+     a plain link item with no unique class. */
+  /* the top-level nav list is a direct child of the primary nav; nested
+     branch lists live inside nested <nav> elements and must not match */
+  .md-nav--primary > ul.md-nav__list > li:first-child > .md-nav__link,
+  .md-nav--primary > ul.md-nav__list > li:first-child > .md-nav__container > .md-nav__link {
+    color: rgba(var(--ss-desk-ink-rgb), .68);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .md-nav--primary > ul.md-nav__list > li:first-child > .md-nav__link:hover,
+  .md-nav--primary > ul.md-nav__list > li:first-child > .md-nav__container > .md-nav__link:hover {
+    color: rgba(var(--ss-desk-ink-rgb), .85);
+  }
+  /* active Home reads exactly like the active section: accent + caret */
+  .md-nav--primary > ul.md-nav__list > li:first-child .md-nav__link--active {
+    color: var(--ss-accent);
+    background-color: rgba(63, 214, 115, .13);
+    box-shadow: inset 2px 0 0 var(--ss-accent);
+    font-weight: 700;
+    font-size: .72rem;
+  }
+  /* the current page, unambiguously. The .md-nav--primary/--secondary
+     prefix pushes specificity past Material's own section rule, which
+     would otherwise win on ties and repaint the label. */
+  .md-nav--primary .md-nav__item .md-nav__link--active,
+  .md-nav--secondary .md-nav__item .md-nav__link--active {
+    color: var(--ss-accent);
+    background-color: rgba(63, 214, 115, .13);
+    box-shadow: inset 2px 0 0 var(--ss-accent);
+  }
+  /* the active leaf link reads louder than the inactive ones: heavier weight
+     + a modest size lift (0.7rem -> 0.85rem, ~21%). Scoped to non-section
+     items so the section kicker tier keeps its 0.72rem scale. */
+  .md-nav--primary .md-nav__item:not(.md-nav__item--section) .md-nav__link--active,
+  .md-nav--secondary .md-nav__item:not(.md-nav__item--section) .md-nav__link--active {
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  /* the expanded branch in the drawer (e.g. Patterns) is part of the active
+     path: tint it accent and bump the weight, same tier size as the other
+     nested items. Without this the active branch disappears into the
+     inactive list while its kicker and leaf both glow. */
+  .md-nav--primary .md-nav__item--nested.md-nav__item--active:not(.md-nav__item--section) > .md-nav__link,
+  .md-nav--primary .md-nav__item--nested.md-nav__item--active:not(.md-nav__item--section) > .md-nav__link:hover {
+    color: var(--ss-accent);
+    font-weight: 600;
+  }
+  .md-nav__item--section.md-nav__item--active > .md-nav__link,
+  .md-nav__item--section.md-nav__item--active > .md-nav__link:hover,
+  .md-nav__item--section.md-nav__item--active > .md-nav__container > .md-nav__link,
+  .md-nav__item--section.md-nav__item--active > .md-nav__container > .md-nav__link:hover {
+    color: var(--ss-accent);
+    background-color: rgba(63, 214, 115, .13);
+    box-shadow: inset 2px 0 0 var(--ss-accent);
+    font-weight: 700;
+  }
+  /* when the section is expanded to reach the active leaf, the leaf owns the
+     strong highlight: the section drops the fill + inset border and keeps
+     only the accent tint (the caret stays, so the expanded state is still
+     unmistakable). :has() keeps this scoped to the expanded branch; Home on
+     the landing page (no leaf) keeps the strong treatment. */
+  .md-nav__item--section.md-nav__item--active:has(.md-nav__link--active) > .md-nav__link,
+  .md-nav__item--section.md-nav__item--active:has(.md-nav__link--active) > .md-nav__link:hover,
+  .md-nav__item--section.md-nav__item--active:has(.md-nav__link--active) > .md-nav__container > .md-nav__link,
+  .md-nav__item--section.md-nav__item--active:has(.md-nav__link--active) > .md-nav__container > .md-nav__link:hover {
+    color: var(--ss-accent);
+    background-color: transparent;
+    box-shadow: none;
+    font-weight: 700;
+  }
+
+  /* --------------------------------------------------------- 4b. layout */
+  /* The paper is capped (~72ch, see the desktop block further down) so
+     line lengths stay comfortable regardless of viewport. The primary
+     rail is a touch wider than Material's 12.1rem so long chapter
+     labels never wrap; the secondary TOC rail is slimmer and hides
+     below ~1500px, where the left rail + page context carry the
+     wayfinding. */
+  .md-grid {
+    max-width: 68rem;
+  }
+  .md-sidebar {
+    width: 13.25rem;
+  }
+  .md-sidebar--secondary {
+    width: 10.25rem;
+  }
+  /* fixed-drawer mode (narrow screens): keep the offset in sync with
+     the new width */
+  @media screen and (max-width: 76.234375em) {
+    /* Material's base rule `[dir=ltr] .md-sidebar--primary { left: -12.1rem }`
+       outranks this selector; !important wins so the sidebar goes fully
+       off-canvas instead of leaving a sliver at the left edge */
+    .md-sidebar--primary { left: -13.25rem !important; }
+    [data-md-toggle=drawer]:checked~.md-container .md-sidebar--primary {
+      transform: translateX(13.25rem);
+    }
+  }
+  /* the right rail stays visible at every width. Material hides it below
+     60em; override that and slim it down instead of dropping it. */
+  .md-sidebar--secondary {
+    display: block;
+  }
+  @media screen and (max-width: 76.234375em) {
+    .md-sidebar--secondary {
+      width: 8.5rem;
+    }
+    .ss-rail { padding: .9rem .65rem; }
+    .ss-rail__title { font-size: .62rem; letter-spacing: .08em; }
+    .ss-rail__link { font-size: .74rem; padding: .38rem .45rem; gap: .4rem; }
+    .ss-rail__link svg { width: .9rem; height: .9rem; }
+    .ss-rail__note { display: none; }
+  }
+  @media screen and (max-width: 44.984375em) {
+    /* base: 6.75rem icon-only follow rail on the landing page... */
+    .md-sidebar--secondary {
+      width: 6.75rem;
+    }
+    /* ...and a slimmer 4.5rem rail for the icon-only follow panel, freeing
+       ~45px for the paper without dropping the rail. */
+    .md-sidebar--secondary:has(.ss-rail) {
+      width: 4.5rem;
+    }
+    .ss-rail__title { display: none; }
+    .ss-rail__link { font-size: .68rem; }
+    .ss-rail__link span { display: none; }
+    .ss-rail__link { justify-content: center; padding: .5rem .3rem; }
+    /* chapter TOC rail on phones: slim it down so the paper keeps the
+       width. The rail stays visible (user preference); it just gets narrow. */
+    .md-sidebar--secondary:not(:has(.ss-rail)) {
+      width: 4.75rem;
+    }
+    .md-sidebar--secondary:not(:has(.ss-rail)) .md-nav--secondary .md-nav__title {
+      display: none;
+    }
+    .md-sidebar--secondary:not(:has(.ss-rail)) .md-nav--secondary .md-nav__item .md-nav__link {
+      font-size: .62rem;
+      line-height: 1.35;
+      padding: .4rem .3rem;
+    }
+  }
+  /* chapter pages: the TOC in the right rail slims down to fit the
+     narrower rail */
+  @media screen and (max-width: 76.234375em) {
+    .md-sidebar--secondary .md-nav--secondary .md-nav__item .md-nav__link {
+      font-size: .7rem;
+      line-height: 1.35;
+    }
+    .md-sidebar--secondary .md-nav--secondary .md-nav__title {
+      font-size: .72rem;
+    }
+  }
+
+  /* quiet, slim scrollbars inside the desk sidebars. The real scroll
+     container is .md-sidebar__scrollwrap; the theme previously targeted
+     .md-nav__inner, which does not exist in this markup, so the long chapter
+     list clipped at the viewport bottom with no scroll cue. */
+  .md-sidebar__scrollwrap {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--ss-desk-ink-rgb), .28) transparent;
+  }
+  .md-sidebar__scrollwrap::-webkit-scrollbar {
+    width: 6px;
+  }
+  .md-sidebar__scrollwrap::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .md-sidebar__scrollwrap::-webkit-scrollbar-thumb {
+    background: rgba(var(--ss-desk-ink-rgb), .22);
+    border-radius: 3px;
+  }
+  .md-sidebar__scrollwrap::-webkit-scrollbar-thumb:hover {
+    background: rgba(var(--ss-desk-ink-rgb), .4);
+  }
+
+  /* --------------------------------------------------------------- 5. the paper */
+  .md-content__inner {
+    /* ink on paper: re-scope the Material variables inside the panel.
+       Alpha steps chosen for contrast: .72 = 6.9:1, .62 = 4.9:1, both AA. */
+    --md-default-bg-color:          var(--ss-paper);
+    --md-default-bg-color--light:   rgba(var(--ss-ink-rgb), .06);
+    --md-default-bg-color--lighter: rgba(var(--ss-ink-rgb), .04);
+    --md-default-bg-color--lightest: rgba(var(--ss-ink-rgb), .025);
+    --md-default-fg-color:          var(--ss-ink);
+    --md-default-fg-color--light:   rgba(var(--ss-ink-rgb), .72);
+    --md-default-fg-color--lighter: rgba(var(--ss-ink-rgb), .62);
+    --md-default-fg-color--lightest: rgba(var(--ss-ink-rgb), .32);
+    --md-accent-fg-color:            var(--ss-accent-deep);
+    --md-accent-fg-color--transparent: rgba(10, 107, 71, .12);
+    --md-typeset-a-color:            var(--ss-accent-deep);
+    --md-typeset-table-color:        rgba(var(--ss-ink-rgb), .16);
+    --md-typeset-table-color--light: rgba(var(--ss-ink-rgb), .06);
+    --md-typeset-mark-color:         rgba(63, 214, 115, .28);
+    --md-code-bg-color:              var(--ss-code);
+    --md-code-fg-color:              var(--ss-code-fg);
+    /* code-highlight palette for the dark navy code window. Material's
+       palette resolves these on :root (light scheme), which leaves
+       comments/operators/punctuation dark-grey on the dark window.
+       Re-declare them here, resolved inside the paper's code window. */
+    --md-code-hl-comment-color:      #93a5bd;
+    --md-code-hl-operator-color:     #b8c6d8;
+    --md-code-hl-punctuation-color:  #b8c6d8;
+    --md-code-hl-generic-color:      #b8c6d8;
+    --md-code-hl-variable-color:     #d5deeb;
+    --md-code-hl-color:              #7aa8ff;
+    --md-code-hl-keyword-color:      #7aa8ff;
+    --ss-focus:  var(--ss-accent-deep);
+    --ss-select: rgba(10, 107, 71, .22);
+
+    /* the panel itself: generous air, one radius, two soft shadows */
+    margin: 1.15rem .8rem 1.9rem;
+    padding: 2.1rem 2.5rem 2.7rem;
+    background-color: var(--ss-paper);
+    /* a whisper of light from above: depth without decoration */
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 260px);
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: var(--ss-radius-panel);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .8),
+                var(--ss-shadow-2), var(--ss-shadow-3);
+    overflow: hidden; /* clips the full-bleed hero + code windows */
+    line-height: var(--ss-leading-body);
+    /* ink, resolved at the paper (see the note on the desk rule) */
+    color: var(--md-default-fg-color);
+  }
+
+  body[data-md-color-scheme=slate] .md-content__inner ::selection,
+  .md-content__inner ::selection {
+    background: var(--ss-select);
+  }
+
+  /* ------------------------------------------------------------ 6. type scale */
+  .md-content__inner h1 {
+    font-size: var(--ss-size-h1);
+    line-height: 1.08;
+    letter-spacing: -.02em;
+    font-weight: 700;
+  }
+  .md-content__inner h2 {
+    font-size: var(--ss-size-h2);
+    font-weight: 700;
+    letter-spacing: -.018em;
+    line-height: 1.18;
+    margin-top: 2.4em; /* white space above sections */
+  }
+  .md-content__inner h3 {
+    font-size: var(--ss-size-h3);
+    font-weight: 700;
+    letter-spacing: -.012em;
+    margin-top: 1.9em;
+  }
+  .md-content__inner h4 {
+    letter-spacing: -.01em;
+    margin-top: 1.6em;
+  }
+  .md-content__inner p {
+    margin: 1.15em 0;
+  }
+  /* section permalink: quiet until asked for */
+  .md-content__inner .headerlink {
+    color: rgba(var(--ss-ink-rgb), .32);
+  }
+  .md-content__inner .headerlink:hover {
+    color: var(--ss-accent-deep);
+  }
+
+  /* inline links: deep orange, real underline, soft hover */
+  .md-content__inner :is(a):not(.ss-btn):not(.ss-badges a) {
+    color: var(--ss-accent-deep);
+    text-decoration: underline;
+    text-decoration-color: rgba(10, 107, 71, .4);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    transition: color var(--ss-t) var(--ss-ease),
+                text-decoration-color var(--ss-t) var(--ss-ease);
+  }
+  .md-content__inner :is(a):not(.ss-btn):not(.ss-badges a):hover {
+    color: #085439; /* 7.4:1 on paper */
+    text-decoration-color: rgba(8, 84, 57, .85);
+  }
+
+  /* --------------------------------------------------- 7. callouts ("key content") */
+  .md-content__inner blockquote {
+    margin: 1.5em 0;
+    padding: 1.15em 1.45em;
+    border-left: 3px solid var(--ss-accent);
+    border-radius: 0 var(--ss-radius-card) var(--ss-radius-card) 0;
+    background-color: var(--ss-paper-tint);
+    color: rgba(var(--ss-ink-rgb), .85);
+    font-style: normal;
+    box-shadow: var(--ss-shadow-1);
+  }
+  .md-content__inner blockquote p {
+    margin: .5em 0;
+  }
+  .md-content__inner blockquote p:first-child { margin-top: 0; }
+  .md-content__inner blockquote p:last-child  { margin-bottom: 0; }
+
+  /* ---------------------------------------------------------- 8. section breaks */
+  .md-content__inner hr {
+    border: 0;
+    height: 2px;
+    width: 2.6rem;
+    margin: 2.4em auto;
+    background: rgba(10, 107, 71, .5);
+    border-radius: 2px;
+  }
+
+  /* ----------------------------------------------------- 9. media (card treatment) */
+  .md-content__inner :is(img) {
+    border: 1px solid rgba(var(--ss-ink-rgb), .12);
+    border-radius: var(--ss-radius-card);
+    box-shadow: var(--ss-shadow-1);
+  }
+  .md-content__inner .ss-hero img {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .md-content__inner .ss-badges img {
+    height: 1.9rem;
+    width: auto;
+    border-radius: 6px;
+  }
+  /* support badges sit in a subtle dark card: muted border, padding matched
+     to the CTA scale (~2.9rem total height), not raw stickers */
+  .md-content__inner .ss-badges a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .45rem .85rem;
+    background: rgba(var(--ss-ink-rgb), .05);
+    border: 1px solid rgba(var(--ss-ink-rgb), .16);
+    border-radius: var(--ss-radius-card);
+    transition: background-color var(--ss-t) var(--ss-ease),
+                border-color var(--ss-t) var(--ss-ease),
+                transform var(--ss-t) var(--ss-ease);
+  }
+  .md-content__inner .ss-badges a:hover {
+    background: rgba(var(--ss-ink-rgb), .09);
+    border-color: rgba(var(--ss-ink-rgb), .32);
+    transform: translateY(-2px);
+  }
+
+  /* --------------------------------------------------------------- 10. tables */
+  .md-content__inner table {
+    font-size: .92em;
+  }
+  .md-content__inner thead {
+    background: var(--ss-paper-tint);
+  }
+  .md-content__inner tbody tr:nth-child(even) {
+    background-color: rgba(var(--ss-ink-rgb), .035);
+  }
+
+  /* ------------------------------------------------------------- 11. code windows */
+  .md-content__inner > .highlight {
+    margin: 1.15em -2.5rem; /* full-bleed across the paper */
+    border-block: 1px solid rgba(255, 255, 255, .05);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .07);
+  }
+  .md-content__inner > .highlight > pre > code {
+    border: 0;
+  }
+  /* code text base colour (unhighlighted tokens on the dark chip/window) */
+  .md-content__inner :is(code) {
+    color: var(--ss-code-fg);
+  }
+
+  /* ------------------------------------------------ 11b. shader code tabbed field
+     One tab per engine (URP today; HDRP / Built-in / ... as they land). The
+     field keeps the dark code-window look: a caption + pill tabs in a navy
+     bar, then the panel's code window continues edge-to-edge.
+     Active tab: accent background + navy ink (~9:1 on the bar). Pills are
+     sized for tap (44px touch target). Keyboard: arrow keys move between
+     tabs; each panel is reachable by focus and carries an aria-labelledby. */
+  .ss-code-tabs {
+    margin: 1.15em -2.5rem; /* full-bleed, matches the code window */
+    background: var(--ss-code);
+    border-block: 1px solid rgba(255, 255, 255, .05);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .07);
+  }
+  .ss-code-tabs__bar {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    flex-wrap: wrap;
+    padding: .55rem 1.4rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, .025);
+  }
+  .ss-code-tabs__caption {
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(232, 240, 250, .42);
+    margin-right: .35rem;
+    user-select: none;
+  }
+  .ss-code-tabs__tab {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: .82rem;
+    line-height: 1;
+    color: rgba(232, 240, 250, .62);
+    background: transparent;
+    padding: .62rem 1.05rem; /* ~40px tall: comfortably tappable */
+    border-radius: 999px;
+    transition: background-color var(--ss-t) var(--ss-ease),
+                color var(--ss-t) var(--ss-ease);
+  }
+  .ss-code-tabs__tab:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .08);
+  }
+  .ss-code-tabs__tab.is-active,
+  .ss-code-tabs__tab[aria-selected="true"] {
+    background: var(--ss-accent);
+    color: var(--ss-code);
+    font-weight: 700;
+  }
+  .ss-code-tabs__tab:focus-visible {
+    outline: 2px solid var(--ss-accent);
+    outline-offset: 2px;
+  }
+  .ss-code-tabs__panel {
+    outline: none;
+  }
+  /* prose inside the code window: the paragraph inherits the paper's dark
+     ink, which is unreadable on the navy window. Pin it to the code ink. */
+  .ss-code-tabs__panel p {
+    margin: 0;
+    padding: .8rem 1.4rem .15rem;
+    font-size: .92rem;
+    line-height: 1.55;
+    color: rgba(228, 236, 245, .85);
+  }
+  .ss-code-tabs__panel p:last-child {
+    padding-bottom: .8rem;
+  }
+  .ss-code-tabs__panel a {
+    color: #7ce0a4;
+  }
+  .ss-code-tabs__panel a:hover {
+    color: #a6f0c2;
+  }
+  .ss-code-tabs__panel strong {
+    color: #f2f7fd;
+  }
+  .ss-code-tabs__panel p code {
+    color: #e4ecf5;
+    background: rgba(255, 255, 255, .07);
+    border-radius: 4px;
+    padding: .1em .38em;
+    font-size: .86em;
+  }
+  .ss-code-tabs__panel[hidden] {
+    display: none;
+  }
+  .ss-code-tabs__panel .highlight,
+  .ss-code-tabs__panel pre {
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .ss-code-tabs__panel .highlight > pre > code {
+    border: 0;
+  }
+  @media (max-width: 59.9375em) {
+    .ss-code-tabs {
+      margin: 1.05em -1.35rem;
+    }
+    .ss-code-tabs__bar {
+      padding: .5rem .85rem;
+      gap: .3rem;
+    }
+    .ss-code-tabs__caption {
+      display: none;
+    }
+    .ss-code-tabs__tab {
+      font-size: .78rem;
+      padding: .55rem .85rem;
+    }
+  }
+
+  /* --------------------------------------------------------------- 12. buttons */
+  .ss-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .55em;
+    min-height: 2.9rem; /* ~44px: comfortable, tappable */
+    padding: .65em 1.35em;
+    border-radius: var(--ss-radius-btn);
+    font-weight: 600;
+    font-size: .98rem;
+    letter-spacing: .01em;
+    text-decoration: none;
+    color: var(--ss-ink);
+    transition: background-color var(--ss-t) var(--ss-ease),
+                border-color var(--ss-t) var(--ss-ease),
+                box-shadow var(--ss-t) var(--ss-ease),
+                transform var(--ss-t) var(--ss-ease);
+  }
+  .ss-btn:active {
+    transform: translateY(1px);
+  }
+  .ss-btn--primary {
+    background: var(--ss-accent);
+    color: var(--ss-ink);
+    box-shadow: 0 3px 12px rgba(63, 214, 115, .3);
+  }
+  .ss-btn--primary:hover {
+    background: var(--ss-accent-press);
+    color: var(--ss-ink);
+    box-shadow: 0 5px 18px rgba(63, 214, 115, .4);
+    transform: translateY(-1px);
+  }
+  /* Material's own typeset link rule (`.md-typeset a`, specificity 0-1-1)
+     outranks the .ss-btn rules above and was silently repainting the button
+     text with the emerald link colour: green on green, barely legible.
+     Pin the button colours at higher specificity. The primary label uses a
+     deep navy-black (about 9.8:1 on the green, 7.3:1 on the hover state). */
+  .md-content__inner .ss-btn--primary,
+  .md-content__inner .ss-btn--primary:hover {
+    color: #0b1322;
+  }
+  .md-content__inner .ss-btn--ghost,
+  .md-content__inner .ss-btn--ghost:hover {
+    color: var(--ss-ink);
+  }
+  .ss-btn--ghost {
+    background: rgba(var(--ss-ink-rgb), .04);
+    border: 1px solid rgba(var(--ss-ink-rgb), .22);
+  }
+  .ss-btn--ghost:hover {
+    background: rgba(var(--ss-ink-rgb), .08);
+    border-color: rgba(var(--ss-ink-rgb), .42);
+    color: var(--ss-ink);
+  }
+  .ss-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .8rem;
+    margin: 1.5rem 0 1.7rem;
+  }
+
+  /* --------------------------------------------------------------- 13. landing */
+  .ss-hero {
+    margin: -2.1rem -2.5rem 1.7rem; /* full-bleed; matches the paper padding */
+  }
+  .ss-hero img {
+    display: block;
+    width: 100%;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+  }
+  .ss-quote {
+    color: rgba(var(--ss-ink-rgb), .78);
+    font-style: italic;
+    font-size: 1.05em;
+  }
+  .ss-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    margin: 1.1rem 0 .4rem;
+  }
+
+  /* --------------------------------------------- 13b. landing right rail */
+  /* The landing page's right rail: a Follow & Support panel instead of the
+     TOC. Desk-native ink, small caps kicker, one row per link. */
+  .ss-rail {
+    padding: 1.05rem 1rem;
+  }
+  .ss-rail__title {
+    color: rgba(var(--ss-desk-ink-rgb), .55);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: .7rem;
+  }
+  .ss-rail__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: .3rem;
+  }
+  .ss-rail__link {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .45rem .6rem;
+    border-radius: 10px;
+    color: rgba(var(--ss-desk-ink-rgb), .82);
+    font-size: .86rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: color var(--ss-t) var(--ss-ease),
+                background-color var(--ss-t) var(--ss-ease);
+  }
+  .ss-rail__link:hover {
+    color: var(--ss-accent);
+    background-color: rgba(63, 214, 115, .1);
+  }
+  .ss-rail__link svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    opacity: .9;
+  }
+  .ss-rail__note {
+    margin: .75rem .2rem 0;
+    font-size: .74rem;
+    line-height: 1.55;
+    color: rgba(var(--ss-desk-ink-rgb), .45);
+  }
+
+  /* --------------------------------------- clickable article images */
+  .ss-zoom-target {
+    cursor: zoom-in;
+    transition: box-shadow var(--ss-t) var(--ss-ease);
+  }
+  .ss-zoom-target:hover,
+  .ss-zoom-target:focus-visible {
+    box-shadow: var(--ss-shadow-2);
+    outline: 2px solid var(--ss-accent-deep);
+    outline-offset: 2px;
+  }
+
+  /* --------------------------------------------------------- lightbox */
+  .ss-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    background: rgba(6, 9, 16, .92);
+    backdrop-filter: blur(3px);
+  }
+  .ss-lightbox[hidden] {
+    display: none;
+  }
+  .ss-lightbox__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .65rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+  }
+  .ss-lightbox__hint {
+    color: rgba(232, 240, 250, .55);
+    font-size: .78rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .ss-lightbox__controls {
+    display: flex;
+    gap: .4rem;
+  }
+  .ss-lightbox__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.4rem;
+    height: 2.4rem;
+    padding: 0 .7rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .06);
+    color: rgba(232, 240, 250, .9);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--ss-t) var(--ss-ease),
+                color var(--ss-t) var(--ss-ease);
+  }
+  .ss-lightbox__btn:hover {
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+  }
+  .ss-lightbox__btn[data-close] {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  .ss-lightbox__stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+  }
+  .ss-lightbox__stage:active {
+    cursor: grabbing;
+  }
+  .ss-lightbox__img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    max-width: none;
+    max-height: none;
+    transform: translate(-50%, -50%) scale(1);
+    user-select: none;
+    -webkit-user-drag: none;
+    border-radius: 6px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .6);
+  }
+
+  /* --------------------------------------------------------------- 14. footer */
+  .md-footer {
+    border-top: 1px solid rgba(255, 255, 255, .1);
+  }
+  /* the logo sits left of the copyright, on the same baseline row */
+  .ss-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    margin-right: .75rem;
+    flex-shrink: 0;
+  }
+  .ss-footer-logo img {
+    height: 1.5rem;
+    width: 1.5rem;
+    display: block;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4));
+  }
+  .md-footer-meta__inner {
+    align-items: center;
+    justify-content: flex-start;
+    gap: .75rem;
+  }
+  .md-footer__inner a {
+    transition: color var(--ss-t) var(--ss-ease);
+  }
+  .md-footer__inner a:hover {
+    color: var(--ss-accent);
+  }
+
+  /* --------------------------------------------- 4d. validation fixes
+     From the responsive validation pass: visibility of the copy button,
+     contrast floors, and 44px touch targets on coarse pointers. */
+
+  /* the code window is dark; Material paints the copy icon in the page's
+     light ink (dark on dark), so the button looked like an empty tile.
+     Use the code-window ink so the icon shows up. */
+  .md-content__inner > .highlight .md-code__button,
+  .ss-code-tabs .md-code__button {
+    color: rgba(228, 236, 245, .62);
+  }
+  .md-content__inner > .highlight .md-code__button:hover,
+  .md-content__inner > .highlight .md-code__button:focus-visible,
+  .ss-code-tabs .md-code__button:hover,
+  .ss-code-tabs .md-code__button:focus-visible {
+    color: var(--ss-accent);
+  }
+
+  /* GitHub stars/forks facts: Material sets .55rem (11px); raise above the
+     12px readability floor */
+  .md-source__facts {
+    font-size: .62rem;
+    opacity: .9;
+  }
+
+  /* search placeholder: was .42, too faint on the dark desk */
+  .md-search__input::-webkit-input-placeholder {
+    color: rgba(var(--ss-desk-ink-rgb), .62);
+  }
+  .md-search__input::placeholder {
+    color: rgba(var(--ss-desk-ink-rgb), .62);
+  }
+
+  /* follow rail: brighter title and note */
+  .ss-rail__title {
+    color: rgba(var(--ss-desk-ink-rgb), .68);
+  }
+  .ss-rail__note {
+    color: rgba(var(--ss-desk-ink-rgb), .6);
+    font-size: .78rem;
+  }
+
+  /* touch targets: Material's header title link, search icon, skip link and
+     follow-rail links measure ~18-39px; enforce 44px on coarse pointers.
+     The nav leaf links already measure 56px, so they are left alone. */
+  @media (pointer: coarse) {
+    /* nav links: 22-48px; enforce 44px (leaf links are already 48-56px) */
+    .md-nav__item .md-nav__link {
+      min-height: 2.2rem;
+      padding-top: .45rem;
+      padding-bottom: .45rem;
+    }
+    .md-header__title a {
+      min-height: 2.2rem;
+      display: inline-flex;
+      align-items: center;
+    }
+    .md-search__icon {
+      min-width: 2.2rem;
+      min-height: 2.2rem;
+    }
+    .md-skip {
+      min-height: 2.2rem;
+      display: flex;
+      align-items: center;
+    }
+    .ss-rail__link {
+      min-height: 2.2rem;
+    }
+    /* copy button + engine tab pills + heading anchors */
+    .md-code__button {
+      min-width: 2.2rem;
+      min-height: 2.2rem;
+    }
+    .ss-code-tabs__tab {
+      min-height: 2.2rem;
+    }
+    .md-content__inner .headerlink {
+      min-width: 2.2rem;
+      min-height: 2.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* search field, back-to-top button, footer links */
+    .md-search__input {
+      min-height: 2.75rem;
+    }
+    .md-top {
+      min-width: 2.2rem;
+      min-height: 2.2rem;
+    }
+    .md-footer a {
+      min-height: 2.2rem;
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+
+  /* -------------------------------------------------------- 15. reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      transition-duration: .01ms !important;
+      animation-duration: .01ms !important;
+    }
+  }
+
+  /* Capped paper, hugging the left rail: desktop only (the mobile rule
+     below owns the side margins). The important clause beats Material's
+     side-margin rules, which assume a full-width paper. Left margin is
+     zero so the paper sits close to the navigation; the right side
+     keeps the flexible space. */
+  @media (min-width: 60em) {
+    .md-content__inner {
+      margin-left: 0 !important;
+      margin-right: auto !important;
+      max-width: 72ch;
+    }
+  }
+  /* Drawer range (sidebar off-canvas): the paper hugs neither rail, so
+     center it in the available space instead of leaving a dead band on
+     the right. The mobile rule below still owns <959px. */
+  @media (max-width: 76.234375em) {
+    .md-content__inner {
+      margin-inline: auto !important;
+    }
+  }
+
+  /* -------------------------------------------------------- 16. responsive */
+  @media (max-width: 59.9375em) {
+    .md-content__inner {
+      margin: .9rem .55rem 1.35rem;
+      padding: 1.6rem 1.35rem 1.9rem;
+      border-radius: 16px;
+    }
+    .md-content__inner > .highlight {
+      margin: 1.05em -1.35rem;
+    }
+    .ss-hero {
+      margin: -1.6rem -1.35rem 1.3rem;
+    }
+    .md-content__inner h1 {
+      font-size: 1.9rem;
+    }
+    .ss-ctas {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .ss-btn {
+      justify-content: center;
+    }
+  }
+
+  /* phone-only overrides, placed after the 59.94em block so they win:
+     h1 fits the narrow paper without wrapping mid-word, and the code
+     windows sit inset instead of full-bleed (bleeding past the paper edge
+     clips the first line of code). */
+  @media screen and (max-width: 44.984375em) {
+    .md-content__inner h1 {
+      font-size: 1.5rem;
+    }
+    .md-content__inner > .highlight,
+    .ss-code-tabs {
+      margin-inline: 0;
+    }
+    .ss-code-tabs__bar {
+      padding: .5rem .6rem;
+    }
+  }
+  </style>
+{% endblock %}
+
+{# Landing page: the right rail carries a "Follow & Support" panel instead
+     of the Table of contents. Chapter pages keep the TOC. The landing page is
+     detected via the ss_landing frontmatter flag set by build_site.py. #}
+{% block site_nav %}
+  {% if nav %}
+    {% if page.meta and page.meta.hide %}
+      {% set hidden = "hidden" if "navigation" in page.meta.hide %}
+    {% endif %}
+    <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" {{ hidden }}>
+      <div class="md-sidebar__scrollwrap">
+        <div class="md-sidebar__inner">
+          {% include "partials/nav.html" %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+  {% if "toc.integrate" not in features %}
+    {% if page and page.meta and page.meta.ss_landing %}
+      <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+        <div class="md-sidebar__scrollwrap">
+          <div class="md-sidebar__inner">
+            <nav class="ss-rail" aria-label="Follow Shader Story">
+              <div class="ss-rail__title">Follow</div>
+              <ul class="ss-rail__list">
+                <li>
+                  <a class="ss-rail__link" href="https://www.youtube.com/c/decompiledart" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>
+                    <span>YouTube</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="ss-rail__link" href="https://x.com/fridrian" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M20 4L4 20"/></svg>
+                    <span>X</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="ss-rail__link" href="https://bsky.app/profile/degged.bsky.social" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 18.5H7a4.2 4.2 0 1 1 .6-8.37A5.6 5.6 0 0 1 18.2 12a3.6 3.6 0 0 1-.7 6.5z"/></svg>
+                    <span>Bluesky</span>
+                  </a>
+                </li>
+              </ul>
+              <p class="ss-rail__note">Follow for updates on new chapters, demos and tools.</p>
+            </nav>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      {% if page.meta and page.meta.hide %}
+        {% set hidden = "hidden" if "toc" in page.meta.hide %}
+      {% endif %}
+      <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" {{ hidden }}>
+        <div class="md-sidebar__scrollwrap">
+          <div class="md-sidebar__inner">
+            {% include "partials/toc.html" %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% endif %}
+{% endblock %}
+
+{# Footer: the logo sits left of the copyright. The copyright partial is
+   reused so the attribution and legal line stay exactly as the theme renders
+   them. (navigation.footer is not enabled, so no prev/next nav is needed.) #}
+{% block footer %}
+  <footer class="md-footer">
+    <div class="md-footer-meta md-typeset">
+      <div class="md-footer-meta__inner md-grid">
+        <a class="ss-footer-logo" href="{{ nav.homepage.url | url }}" title="Shader Story - home" aria-label="Shader Story - home">
+          <img src="assets/images/logo.svg" alt="Shader Story">
+        </a>
+        {% include "partials/copyright.html" %}
+      </div>
+    </div>
+  </footer>
+{% endblock %}
+
+{# `scripts` is the base.html block that carries the theme's own JS;
+     calling super() first makes Material initialise the navigation, and the
+     script below then settles it to the "only the branch you are in" state. #}
+{% block scripts %}
+  {{ super() }}
+  <script>
+  /* ------------------------------------------------------------------------
+     Image lightbox.
+
+     Node-logic schematics and figures are dense, small-on-screen diagrams.
+     Clicking any article image opens a full-screen overlay showing the
+     full-size file; drag to pan across the graph, scroll or the +/- buttons
+     to zoom, Fit to reset, Esc or the close button to exit. Images already
+     inside a link (e.g. the support badges) and the landing hero are skipped.
+     ------------------------------------------------------------------------ */
+  (function () {
+    var article = document.querySelector("article.md-content__inner");
+    if (!article) return;
+
+    var overlay = null;
+    var stage = null;
+    var img = null;
+    var scale = 1, tx = 0, ty = 0;
+    var lastFocus = null;
+
+    function apply() {
+      img.style.transform = "translate(-50%, -50%) translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";
+    }
+
+    function closeOverlay() {
+      if (!overlay || overlay.hidden) return;
+      overlay.hidden = true;
+      document.body.style.overflow = "";
+      if (lastFocus) lastFocus.focus();
+    }
+
+    function fitScale() {
+      if (!img.naturalWidth || !img.naturalHeight) return 1;
+      var stageW = stage.clientWidth || 1;
+      var stageH = stage.clientHeight || 1;
+      var s = Math.min(stageW / img.naturalWidth, stageH / img.naturalHeight) * 0.92;
+      return Math.max(0.02, s);
+    }
+
+    function fit() {
+      scale = fitScale(); tx = 0; ty = 0; apply();
+    }
+
+    function openOverlay(src, alt) {
+      ensureOverlay();
+      img.onload = function () { fit(); };
+      img.onerror = function () { scale = 1; tx = 0; ty = 0; apply(); };
+      img.src = src;
+      img.alt = alt || "";
+      if (img.complete && img.naturalWidth) fit();
+      overlay.hidden = false;
+      document.body.style.overflow = "hidden";
+      overlay.querySelector("[data-close]").focus();
+    }
+
+    function ensureOverlay() {
+      if (overlay) return;
+      overlay = document.createElement("div");
+      overlay.className = "ss-lightbox";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "Image viewer");
+      overlay.hidden = true;
+      overlay.innerHTML =
+        '<div class="ss-lightbox__bar">' +
+          '<span class="ss-lightbox__hint">Drag to pan &middot; Scroll to zoom &middot; Esc to close</span>' +
+          '<div class="ss-lightbox__controls">' +
+            '<button type="button" class="ss-lightbox__btn" data-zoom="in" aria-label="Zoom in">+</button>' +
+            '<button type="button" class="ss-lightbox__btn" data-zoom="out" aria-label="Zoom out">&minus;</button>' +
+            '<button type="button" class="ss-lightbox__btn" data-zoom="reset" aria-label="Fit to screen">Fit</button>' +
+            '<button type="button" class="ss-lightbox__btn" data-close aria-label="Close">&times;</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ss-lightbox__stage"><img class="ss-lightbox__img" src="" alt=""></div>';
+      document.body.appendChild(overlay);
+      stage = overlay.querySelector(".ss-lightbox__stage");
+      img = overlay.querySelector(".ss-lightbox__img");
+
+      var dragging = false, lastX = 0, lastY = 0, moved = 0;
+      stage.addEventListener("pointerdown", function (e) {
+        dragging = true; moved = 0;
+        lastX = e.clientX; lastY = e.clientY;
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        moved += Math.abs(dx) + Math.abs(dy);
+        tx += dx; ty += dy;
+        apply();
+      });
+      stage.addEventListener("pointerup", function (e) {
+        dragging = false;
+        if (moved < 4 && e.target === stage) closeOverlay();
+      });
+      stage.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        var factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+        scale = Math.min(8, Math.max(0.02, scale * factor));
+        apply();
+      }, { passive: false });
+
+      overlay.querySelectorAll("[data-zoom]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var z = btn.getAttribute("data-zoom");
+          if (z === "in") scale = Math.min(8, scale * 1.25);
+          else if (z === "out") scale = Math.max(0.02, scale / 1.25);
+          else { fit(); }
+          apply();
+        });
+      });
+      overlay.querySelector("[data-close]").addEventListener("click", closeOverlay);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && overlay && !overlay.hidden) closeOverlay();
+      });
+    }
+
+    Array.prototype.forEach.call(article.querySelectorAll("img"), function (i) {
+      if (i.closest("a")) return;
+      if (i.closest(".ss-hero")) return;
+      var href = i.getAttribute("src");
+      if (!href) return;
+      i.classList.add("ss-zoom-target");
+      i.setAttribute("tabindex", "0");
+      i.setAttribute("role", "button");
+      i.setAttribute("aria-label", "View larger image");
+      i.addEventListener("click", function () {
+        lastFocus = i;
+        openOverlay(href, i.getAttribute("alt"));
+      });
+      i.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          lastFocus = i;
+          openOverlay(href, i.getAttribute("alt"));
+        }
+      });
+    });
+  })();
+
+  /* ------------------------------------------------------------------------
+     Clickable site name.
+
+     Material renders the site name in the header as a plain div (only the
+     logo is a link). Wrap the site-name topic in an anchor that points
+     wherever the logo points, so the whole title navigates home.
+     ------------------------------------------------------------------------ */
+  (function () {
+    var topics = document.querySelectorAll(
+      ".md-header__title .md-header__topic");
+    var logo = document.querySelector(".md-header__inner a.md-logo");
+    if (!topics.length || !logo) return;
+    var ellipsis = topics[0].querySelector(".md-ellipsis");
+    if (!ellipsis || ellipsis.querySelector("a")) return;
+    var a = document.createElement("a");
+    a.href = logo.getAttribute("href") || ".";
+    a.title = "Shader Story - home";
+    while (ellipsis.firstChild) a.appendChild(ellipsis.firstChild);
+    ellipsis.appendChild(a);
+  })();
+
+  /* ------------------------------------------------------------------------
+     Focused navigation: only the branch you are in.
+
+     Material's own script expands every top-level section on load, which
+     floods the sidebar with unrelated chapters. The user's rule: when I am
+     in a specific chapter, I only see this chapter's branch. So on load we
+     mark every section that does NOT contain the current page as collapsed
+     (a class the CSS honours even when Material re-checks the toggle)
+     and open the nested path down to the active page.
+
+     Clicking a collapsed section re-opens it (user intent wins); the first
+     click is made to open it regardless of Material's internal toggle state.
+     ------------------------------------------------------------------------ */
+  (function () {
+    "use strict";
+
+    function fire(el) {
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    function setToggle(input, want) {
+      if (!input) return;
+      if (!!input.checked !== want) {
+        input.checked = want;
+      }
+      // indeterminate still renders the list open in Material's CSS
+      input.classList.remove("md-toggle--indeterminate");
+      fire(input);
+    }
+
+    function focusBranch() {
+      var nav = document.querySelector(".md-nav--primary");
+      if (!nav) return;
+      var active = nav.querySelector(".md-nav__item--active .md-nav__link--active, .md-nav__link--active");
+      if (!active) return;
+      var top = nav.querySelector("ul.md-nav__list");
+      if (!top) return;
+
+      top.querySelectorAll(":scope > li").forEach(function (li) {
+        var input = li.querySelector(":scope > input.md-nav__toggle");
+        if (!input) return; // plain link item (e.g. Home)
+        var inBranch = li.contains(active);
+        setToggle(input, inBranch);
+        li.classList.toggle("ss-collapsed", !inBranch);
+
+        // a manual click on a collapsed section re-opens it; force the
+        // toggle open so exactly one click is always enough
+        var label = li.querySelector(":scope > label.md-nav__link, :scope > .md-nav__container > label.md-nav__link");
+        if (label && !label.hasAttribute("data-ss-click")) {
+          label.setAttribute("data-ss-click", "1");
+          label.addEventListener("click", function () {
+            if (li.classList.contains("ss-collapsed")) {
+              li.classList.remove("ss-collapsed");
+              if (!input.checked) {
+                input.checked = true;
+                input.classList.remove("md-toggle--indeterminate");
+                fire(input);
+              }
+            }
+          });
+        }
+      });
+
+      // open the nested path down to the active page
+      var node = active ? active.closest("li") : null;
+      while (node && nav.contains(node)) {
+        var t = node.querySelector(":scope > input.md-nav__toggle");
+        if (t) setToggle(t, true);
+        node = node.parentElement ? node.parentElement.closest("li") : null;
+      }
+    }
+
+    function boot() {
+      focusBranch();
+      // Material's initialisation (which re-checks every section toggle)
+      // settles a few frames later than ours; run once more when the frame
+      // is quiet. Both passes are idempotent.
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(focusBranch);
+        });
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  })();
+
+  /* ------------------------------------------------------------------------
+     Shader code tabs.
+
+     One field per page (one tab per engine). Plain click swaps tab + panel.
+     Arrow keys move focus between tabs (roving tabindex), which is the
+     keyboard contract the WAI-ARIA tab pattern expects.
+     ------------------------------------------------------------------------ */
+  (function () {
+    "use strict";
+
+    function activate(tab, panel) {
+      var field = tab.closest(".ss-code-tabs");
+      if (!field) return;
+      var tabs = field.querySelectorAll(".ss-code-tabs__tab");
+      var panels = field.querySelectorAll(".ss-code-tabs__panel");
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.setAttribute("tabindex", on ? "0" : "-1");
+      });
+      panels.forEach(function (p) {
+        var on = p === panel;
+        p.classList.toggle("is-active", on);
+        p.hidden = !on;
+      });
+    }
+
+    function initField(field) {
+      var tabs = Array.prototype.slice.call(field.querySelectorAll(".ss-code-tabs__tab"));
+      if (!tabs.length) return;
+
+      // roving tabindex: only the selected tab is in the tab order
+      tabs.forEach(function (t) {
+        var on = t.classList.contains("is-active") || t.getAttribute("aria-selected") === "true";
+        t.setAttribute("tabindex", on ? "0" : "-1");
+      });
+
+      tabs.forEach(function (tab, i) {
+        var panel = field.querySelector("#" + tab.getAttribute("aria-controls"));
+        tab.addEventListener("click", function () {
+          activate(tab, panel);
+        });
+        tab.addEventListener("keydown", function (e) {
+          var n = null;
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") n = (i + 1) % tabs.length;
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = (i - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") n = 0;
+          else if (e.key === "End") n = tabs.length - 1;
+          if (n === null) return;
+          e.preventDefault();
+          tabs[n].focus();
+          activate(tabs[n], field.querySelector("#" + tabs[n].getAttribute("aria-controls")));
+        });
+      });
+    }
+
+    function boot() {
+      var fields = document.querySelectorAll(".ss-code-tabs");
+      fields.forEach(initField);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  })();
+  </script>
+
+  <style>
+  /* visibility is driven by the `ss-collapsed` class, not by the toggle's
+     checked state, so Material's own re-checking can never un-collapse a
+     branch. Mirrors Material's own collapse animation values (grid 0fr +
+     visibility collapse). */
+  .md-nav--primary li.ss-collapsed > nav.md-nav {
+    display: grid !important;
+    grid-template-rows: minmax(.4rem, 0fr) !important;
+    visibility: collapse !important;
+    opacity: 0 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  </style>
+{% endblock %}

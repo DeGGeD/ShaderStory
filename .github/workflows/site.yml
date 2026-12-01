@@ -1,0 +1,70 @@
+# Deploys the Shader Story documentation site to GitHub Pages.
+#
+# One-time setup (in the repo):
+#   Settings → Pages → "Build and deployment" → Source: "GitHub Actions"
+#
+# The site is generated from Chapters/ + Resources/Images/ by
+# site/tools/build_site.py, then built with MkDocs Material into site/out.
+
+name: Site (GitHub Pages)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one concurrent deployment; never cancel a running deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install site dependencies
+        working-directory: site
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          # Deploy-only SEO: sitemap plugin (kept out of requirements.txt so
+          # local preview works without network access)
+          python -m pip install mkdocs-sitemap-plugin
+
+      - name: Build staging (docs/) + mkdocs.yml
+        working-directory: site
+        env:
+          # Project site base path -> https://<user>.github.io/ShaderStory
+          SITE_BASE: /ShaderStory
+        run: python tools/build_site.py
+
+      - name: Build the site
+        working-directory: site
+        run: mkdocs build --clean
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
