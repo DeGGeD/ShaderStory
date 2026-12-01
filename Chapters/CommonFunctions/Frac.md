@@ -27,6 +27,16 @@ This shader uses frac() to wrap the UV coordinates repeatedly based on a tiling 
 </p>
 
 ---
+
+### Try it live
+
+> The same fractional part, live: drag the tiling and the speed.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Frac.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

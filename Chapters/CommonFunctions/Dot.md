@@ -25,6 +25,16 @@ This shader demonstrates the dot() function by computing the angle between the s
 </p>
 
 ---
+
+### Try it live
+
+> The same dot product, live: drag the normal and the light.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Dot.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

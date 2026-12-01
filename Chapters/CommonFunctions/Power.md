@@ -27,6 +27,16 @@ The power exponent reshapes the curve: values below 1 bend it upward (fast rise)
 </p>
 
 ---
+
+### Try it live
+
+> The same power reshape, live: drag the exponent.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Power.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

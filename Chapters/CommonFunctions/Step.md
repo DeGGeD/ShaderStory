@@ -24,6 +24,16 @@ This shader applies step() to the horizontal UV axis, creating a crisp vertical 
 </p>
 
 ---
+
+### Try it live
+
+> The same threshold, live: drag the edge and watch the cutoff move.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Step.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

@@ -25,6 +25,16 @@ This shader demonstrates a color blend using lerp() across the horizontal UV (x)
 </p>
 
 ---
+
+### Try it live
+
+> The same blend, live: drag the blend factor and watch the color move.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Lerp.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

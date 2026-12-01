@@ -26,6 +26,16 @@ You’ll see the difference between raw interpolated colors vs. normalized vecto
 </p>
 
 ---
+
+### Try it live
+
+> The same normalized direction, live: drag the vector.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Normalize.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

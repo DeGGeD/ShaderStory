@@ -28,6 +28,16 @@ Toggling between exp() and exp2() helps compare their rate of change.
 </p>
 
 ---
+
+### Try it live
+
+> The same exponential response, live: toggle exp or exp2 and drag the scale.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Exp.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

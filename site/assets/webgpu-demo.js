@@ -20,6 +20,7 @@
 
    config = {
      root: '#selector' | HTMLElement,   // where the demo card is mounted
+     view: 'orbit' | 'flat',            // 'orbit' (default): 3D, drag to orbit. 'flat': 2D top-down, no orbit (scroll to zoom)
      properties: [                      // drives panel + uniform buffer
        { id: 'amplitude',               // valid WGSL identifier
          label: 'Amplitude',
@@ -322,6 +323,7 @@ fn main(
       statusEl = root.querySelector('.wgpu-status--viewport');
     }
 
+    const flat = config.view === 'flat';
     const geo = Object.assign({ width: 4, depth: 4, segments: 96 }, config.geometry || {});
     const reducedMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const autoPause = config.autoPauseOnReducedMotion !== false;
@@ -344,12 +346,14 @@ fn main(
     const shell = el('div', 'wgpu-shell');
     const viewport = el('div', 'wgpu-viewport');
     const canvas = el('canvas');
-    const hint = el('div', 'wgpu-hint', 'Drag to orbit · scroll to zoom');
+    if (flat) canvas.style.cursor = 'default';
+    const hint = el('div', 'wgpu-hint', flat ? 'Scroll to zoom' : 'Drag to orbit · scroll to zoom');
     const status = el('div', 'wgpu-status wgpu-status--viewport', 'Initializing WebGPU…');
     const modeSelect = document.createElement('select');
     modeSelect.className = 'wgpu-mode';
     modeSelect.setAttribute('aria-label', 'Display mode');
     modeSelect.innerHTML = '<option value="shaded">Shaded</option><option value="overlay">Shaded + wireframe</option><option value="wireframe">Wireframe</option>';
+    if (flat) modeSelect.style.display = 'none';
     const topbar = el('div', 'wgpu-topbar');
     topbar.appendChild(status);
     topbar.appendChild(modeSelect);
@@ -370,7 +374,7 @@ fn main(
     const actions = el('div', 'wgpu-actions');
     const pauseBtn = el('button', 'wgpu-btn', 'Pause');
     pauseBtn.type = 'button';
-    const resetBtn = el('button', 'wgpu-btn', 'Reset view');
+    const resetBtn = el('button', 'wgpu-btn', flat ? 'Reset zoom' : 'Reset view');
     resetBtn.type = 'button';
     const resetValBtn = el('button', 'wgpu-btn', 'Reset values');
     resetValBtn.type = 'button';
@@ -426,7 +430,7 @@ fn main(
     }
 
     // --- camera state ---
-    const camera = { yaw: 0.6, pitch: 0.85, distance: 7.5 };
+    const camera = { yaw: flat ? 0 : 0.6, pitch: flat ? Math.PI / 2 : 0.85, distance: 7.5 };
     const defaultCamera = Object.assign({}, camera);
     let zoom = 1;
     let aspect = 1;
@@ -458,7 +462,8 @@ fn main(
         y: camera.distance * sp,
         z: camera.distance * cp * Math.cos(camera.yaw),
       };
-      const view = lookAt(eye, { x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 });
+      const up = Math.cos(camera.pitch) < 0.2 ? { x: 0, y: 0, z: -1 } : { x: 0, y: 1, z: 0 };
+      const view = lookAt(eye, { x: 0, y: 0, z: 0 }, up);
       viewProj = matMul(perspective((45 * Math.PI) / 180, aspect, 0.1, 100), view);
     }
 
@@ -634,6 +639,7 @@ fn main(
     let lastPointer = { x: 0, y: 0 };
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (flat) return;
       dragging = true;
       canvas.setPointerCapture(e.pointerId);
       canvas.classList.add('wgpu-dragging');
@@ -700,14 +706,17 @@ fn main(
         // wireframe geometry: a coarser grid of the same displaced surface,
         // drawn as triangle edges (line segments). The same vertex shader
         // displaces it, so the wave matches the shaded mesh while the lines stay readable.
-        const wireSegments = Math.max(8, Math.round(geo.segments / 4));
-        const wireMesh = createPlaneGeometry(geo.width, geo.depth, wireSegments);
-        const wireIndices = createWireframeIndices(wireMesh.indices);
-        wireframeIndexCount = wireIndices.length;
-        wireframeVertexBuffer = device.createBuffer({ size: wireMesh.verts.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
-        device.queue.writeBuffer(wireframeVertexBuffer, 0, wireMesh.verts);
-        wireframeIndexBuffer = device.createBuffer({ size: wireIndices.byteLength, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST });
-        device.queue.writeBuffer(wireframeIndexBuffer, 0, wireIndices);
+        // (Skipped in flat 2D mode: no wireframe overlay.)
+        if (!flat) {
+          const wireSegments = Math.max(8, Math.round(geo.segments / 4));
+          const wireMesh = createPlaneGeometry(geo.width, geo.depth, wireSegments);
+          const wireIndices = createWireframeIndices(wireMesh.indices);
+          wireframeIndexCount = wireIndices.length;
+          wireframeVertexBuffer = device.createBuffer({ size: wireMesh.verts.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
+          device.queue.writeBuffer(wireframeVertexBuffer, 0, wireMesh.verts);
+          wireframeIndexBuffer = device.createBuffer({ size: wireIndices.byteLength, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST });
+          device.queue.writeBuffer(wireframeIndexBuffer, 0, wireIndices);
+        }
 
         // uniforms
         uniformBuffer = device.createBuffer({ size: uniformFloats * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -765,36 +774,38 @@ fn main(
         // the shaded pass exactly), a simple uniform-color fragment, and the
         // line-list topology. It never writes depth and only draws lines that are
         // not behind the shaded surface (less-equal compare, lines on the surface
-        // are drawn).
-        const wireframeFragmentShader = `
+        // are drawn). (Skipped in flat 2D mode.)
+        if (!flat) {
+          const wireframeFragmentShader = `
 @fragment
 fn main() -> @location(0) vec4<f32> {
   return vec4<f32>(0.35, 1.0, 0.55, 0.95);
 }
 `;
-        const wireframeFragmentModule = device.createShaderModule({ code: wireframeFragmentShader });
-        wireframePipeline = device.createRenderPipeline({
-          layout: pipelineLayout,
-          vertex: {
-            module: vertexModule,
-            entryPoint: 'main',
-            buffers: [vertexLayout],
-          },
-          fragment: {
-            module: wireframeFragmentModule,
-            entryPoint: 'main',
-            targets: [{ format }],
-          },
-          primitive: {
-            topology: 'line-list',
-            cullMode: 'none',
-          },
-          depthStencil: {
-            format: 'depth24plus',
-            depthCompare: 'less-equal',
-            depthWriteEnabled: false,
-          },
-        });
+          const wireframeFragmentModule = device.createShaderModule({ code: wireframeFragmentShader });
+          wireframePipeline = device.createRenderPipeline({
+            layout: pipelineLayout,
+            vertex: {
+              module: vertexModule,
+              entryPoint: 'main',
+              buffers: [vertexLayout],
+            },
+            fragment: {
+              module: wireframeFragmentModule,
+              entryPoint: 'main',
+              targets: [{ format }],
+            },
+            primitive: {
+              topology: 'line-list',
+              cullMode: 'none',
+            },
+            depthStencil: {
+              format: 'depth24plus',
+              depthCompare: 'less-equal',
+              depthWriteEnabled: false,
+            },
+          });
+        }
 
         setStatus(paused ? 'Paused' : 'Rendering…', paused ? 'paused' : 'ok');
 

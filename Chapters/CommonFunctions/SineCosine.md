@@ -27,6 +27,16 @@ The result is shaped spatially using UV distance, allowing the wave to pulse or 
 </p>
 
 ---
+
+### Try it live
+
+> The same wave, live: toggle sin or cos and drag the frequency and speed.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/SineCosine.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

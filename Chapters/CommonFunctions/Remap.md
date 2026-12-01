@@ -29,6 +29,15 @@ It demonstrates how input contrast and brightness can be adjusted purely through
 
 ---
 
+### Try it live
+
+> The same remap, live: drag the input and output ranges.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Remap.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

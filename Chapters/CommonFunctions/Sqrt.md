@@ -31,6 +31,16 @@ You can toggle between the two functions to observe their curve shapes:
 </p>
 
 ---
+
+### Try it live
+
+> The same square-root curve, live: toggle sqrt or rsqrt and drag the scale.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Sqrt.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

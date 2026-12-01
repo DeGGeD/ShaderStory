@@ -25,6 +25,16 @@ This shader visualizes how length() measures the magnitude of an object-space po
 </p>
 
 ---
+
+### Try it live
+
+> The same radial glow, live: drag the radius.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Length.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl

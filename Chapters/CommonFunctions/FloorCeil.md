@@ -29,6 +29,16 @@ The result: a stepped grid-like mask that increases or decreases in size based o
 </p>
 
 ---
+
+### Try it live
+
+> The same quantization, live: toggle floor or ceil and drag the tiles.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/FloorCeil.js"></script>
+
+---
 ### Unity URP Shader Code
 
 ```hlsl
