@@ -607,21 +607,6 @@ def stage_images() -> int:
     return copied
 
 
-def sitemap_available() -> bool:
-    """True when the mkdocs-sitemap-plugin is installed (i.e. CI deploy).
-
-    The plugin is intentionally not in requirements.txt: local preview
-    environments may not have network access to install it. CI installs it
-    explicitly, so deployed sites get the sitemap and local builds skip it.
-    """
-    try:
-        import importlib.metadata
-        importlib.metadata.version("mkdocs-sitemap-plugin")
-        return True
-    except Exception:
-        return False
-
-
 # --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
@@ -652,10 +637,9 @@ def main() -> None:
     nimg = stage_images()
     nassets = stage_assets()
 
-    # 4) robots.txt -> always point at the sitemap. MkDocs 1.6+ generates
+    # 4) robots.txt -> point at the sitemap. MkDocs 1.6+ generates
     #    sitemap.xml natively (built-in theme template), so it exists in both
-    #    local and deployed builds; the deploy-only sitemap plugin is not
-    #    needed for this.
+    #    local and deployed builds.
     robots = "User-agent: *\nAllow: /\n\nSitemap: https://DeGGeD.github.io/ShaderStory/sitemap.xml\n"
     (DOCS / "robots.txt").write_text(robots, encoding="utf-8")
 
@@ -665,13 +649,7 @@ def main() -> None:
     nav = build_nav()
     nav_block = "\n".join(emit_yaml(nav, 2))
     template = TEMPLATE.read_text(encoding="utf-8")
-    # NOTE: the sitemap plugin block in the template is harmless redundancy -
-    # MkDocs 1.6 generates sitemap.xml natively. Keep the block only when the
-    # plugin is installed (CI); strip it locally so the config stays valid
-    # without the plugin.
-    use_sitemap = sitemap_available()
-    if not use_sitemap:
-        template = re.sub(r"  - sitemap:(?:\n      [^\n]*)+\n", "", template, count=1)
+    # MkDocs 1.6 generates sitemap.xml natively; no plugin block to strip.
     yml, n = re.subn(r"(?m)^__NAV__\s*$", lambda _m: nav_block, template)
     if n != 1:
         print(f"  warning: expected exactly 1 nav placeholder, replaced {n}")

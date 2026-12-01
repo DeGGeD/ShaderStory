@@ -105,9 +105,8 @@ plugins:
   - search:
       lang: en
       separator: '[\s\-,:;''"/.\|\[\]]+'
-  - sitemap:
-      changefreq: weekly
-      priority: 0.6
+# NOTE: no sitemap plugin. MkDocs 1.6 generates sitemap.xml natively
+# (built-in theme template); robots.txt is emitted by build_site.py.
 
 # Replaced by build_site.py with the categorized navigation tree.
 # NOTE: keep the placeholder token at column 0 (do not indent that line);

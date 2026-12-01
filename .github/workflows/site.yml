@@ -38,15 +38,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          # Deploy-only SEO: sitemap plugin (kept out of requirements.txt so
-          # local preview works without network access)
-          python -m pip install mkdocs-sitemap-plugin
+          # NOTE: no extra SEO plugins are installed here. MkDocs 1.6 generates
+          # sitemap.xml natively (built-in theme template), and robots.txt is
+          # emitted by site/tools/build_site.py - so a plain requirements.txt
+          # install is enough for the deploy.
 
       - name: Build staging (docs/) + mkdocs.yml
         working-directory: site
-        env:
-          # Project site base path -> https://<user>.github.io/ShaderStory
-          SITE_BASE: /ShaderStory
         run: python tools/build_site.py
 
       - name: Build the site
