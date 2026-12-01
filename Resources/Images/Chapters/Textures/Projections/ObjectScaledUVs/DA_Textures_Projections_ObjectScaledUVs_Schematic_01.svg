@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Object-scaled UVs</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Same texel density at three scales; offset anchors per object</text>
+<rect x="450.0" y="90" width="700" height="340" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="450.0" y="90" width="700" height="34" rx="10" fill="#1e6f46"/>
+<rect x="450.0" y="107" width="700" height="17" fill="#1e6f46"/>
+<text x="800.0" y="113" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Small, unit, large</text>
+<rect x="565.0" y="225.0" width="70" height="70" rx="6" fill="#1b2b47" stroke="#3fd673" stroke-width="2.5"/>
+<line x1="582.5" y1="225.0" x2="582.5" y2="295.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="565.0" y1="242.5" x2="635.0" y2="242.5" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="600.0" y1="225.0" x2="600.0" y2="295.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="565.0" y1="260.0" x2="635.0" y2="260.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="617.5" y1="225.0" x2="617.5" y2="295.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="565.0" y1="277.5" x2="635.0" y2="277.5" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<text x="600.0" y="329.0" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">small</text>
+<rect x="765.0" y="205.0" width="110" height="110" rx="6" fill="#1b2b47" stroke="#3fd673" stroke-width="2.5"/>
+<line x1="792.5" y1="205.0" x2="792.5" y2="315.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="765.0" y1="232.5" x2="875.0" y2="232.5" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="820.0" y1="205.0" x2="820.0" y2="315.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="765.0" y1="260.0" x2="875.0" y2="260.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="847.5" y1="205.0" x2="847.5" y2="315.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="765.0" y1="287.5" x2="875.0" y2="287.5" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<text x="820.0" y="349.0" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">unit</text>
+<rect x="965.0" y="185.0" width="150" height="150" rx="6" fill="#1b2b47" stroke="#3fd673" stroke-width="2.5"/>
+<line x1="1002.5" y1="185.0" x2="1002.5" y2="335.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="965.0" y1="222.5" x2="1115.0" y2="222.5" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="1040.0" y1="185.0" x2="1040.0" y2="335.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="965.0" y1="260.0" x2="1115.0" y2="260.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="1077.5" y1="185.0" x2="1077.5" y2="335.0" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<line x1="965.0" y1="297.5" x2="1115.0" y2="297.5" stroke="#3fd673" stroke-width="1" opacity="0.5"/>
+<text x="1040.0" y="369.0" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">large</text>
+<text x="800.0" y="410" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">object space: per-object anchoring; world space: one continuous field</text>
+</g></svg>

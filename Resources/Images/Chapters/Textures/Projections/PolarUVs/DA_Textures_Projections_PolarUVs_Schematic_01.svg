@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Polar UVs</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Radius rings, angle spokes, spirals, polar-warped texture</text>
+<rect x="225.0" y="95" width="1150" height="380" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="225.0" y="95" width="1150" height="34" rx="10" fill="#1e6f46"/>
+<rect x="225.0" y="112" width="1150" height="17" fill="#1e6f46"/>
+<text x="800.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Polar warps</text>
+<circle cx="800.0" cy="285" r="40" fill="none" stroke="#3fd673" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="800.0" cy="285" r="70" fill="none" stroke="#3fd673" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="800.0" cy="285" r="100" fill="none" stroke="#3fd673" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="800.0" cy="285" r="130" fill="none" stroke="#3fd673" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="800.0" cy="285" r="160" fill="none" stroke="#3fd673" stroke-width="1.5" stroke-dasharray="4 5"/>
+<line x1="800.0" y1="285" x2="960.0" y2="285.0" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<line x1="800.0" y1="285" x2="913.1370849898476" y2="398.1370849898476" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<line x1="800.0" y1="285" x2="800.0" y2="445.0" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<line x1="800.0" y1="285" x2="686.8629150101524" y2="398.1370849898476" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<line x1="800.0" y1="285" x2="640.0" y2="285.0" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<line x1="800.0" y1="285" x2="686.8629150101524" y2="171.8629150101524" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<line x1="800.0" y1="285" x2="800.0" y2="125.0" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<line x1="800.0" y1="285" x2="913.1370849898476" y2="171.86291501015236" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<circle cx="800.0" cy="285" r="14" fill="#3fd673"/>
+<text x="800.0" y="450" font-size="13" font-weight="400" fill="#8b9bb4" text-anchor="middle">spirals turn the whole thing into a vortex</text>
+</g></svg>

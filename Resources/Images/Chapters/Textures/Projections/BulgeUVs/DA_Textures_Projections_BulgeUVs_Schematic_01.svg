@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Bulge UVs: radial push</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The top layer displaces around a bulge center; the reveal decides what shows</text>
+<rect x="225.0" y="95" width="1150" height="380" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="225.0" y="95" width="1150" height="34" rx="10" fill="#1e6f46"/>
+<rect x="225.0" y="112" width="1150" height="17" fill="#1e6f46"/>
+<text x="800.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Two layers, one bulge</text>
+<rect x="265.0" y="175" width="1070" height="230" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="417.8571428571429" y1="175" x2="417.8571428571429" y2="405" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="265.0" y1="207.85714285714286" x2="1335.0" y2="207.85714285714286" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="570.7142857142858" y1="175" x2="570.7142857142858" y2="405" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="265.0" y1="240.71428571428572" x2="1335.0" y2="240.71428571428572" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="723.5714285714286" y1="175" x2="723.5714285714286" y2="405" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="265.0" y1="273.57142857142856" x2="1335.0" y2="273.57142857142856" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="876.4285714285714" y1="175" x2="876.4285714285714" y2="405" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="265.0" y1="306.42857142857144" x2="1335.0" y2="306.42857142857144" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="1029.2857142857142" y1="175" x2="1029.2857142857142" y2="405" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="265.0" y1="339.2857142857143" x2="1335.0" y2="339.2857142857143" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="1182.142857142857" y1="175" x2="1182.142857142857" y2="405" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<line x1="265.0" y1="372.1428571428571" x2="1335.0" y2="372.1428571428571" stroke="#8b9bb4" stroke-width="1" opacity="0.35"/>
+<circle cx="800.0" cy="290" r="42" fill="none" stroke="#3fd673" stroke-width="2.5" stroke-dasharray="6 5"/>
+<circle cx="800.0" cy="290" r="18" fill="#3fd673"/>
+<circle cx="800.0" cy="290" r="70" fill="none" stroke="#3fd673" stroke-width="1.5" opacity="0.4" stroke-dasharray="3 7"/>
+<circle cx="800.0" cy="290" r="100" fill="none" stroke="#3fd673" stroke-width="1.5" opacity="0.4" stroke-dasharray="3 7"/>
+<circle cx="800.0" cy="290" r="130" fill="none" stroke="#3fd673" stroke-width="1.5" opacity="0.4" stroke-dasharray="3 7"/>
+<text x="800.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">reveal: how much of the hidden layer shows through the bulge</text>
+</g></svg>

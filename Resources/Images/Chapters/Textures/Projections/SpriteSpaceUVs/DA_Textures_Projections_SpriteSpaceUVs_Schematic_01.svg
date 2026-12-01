@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Sprite space UVs</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Mesh UVs, sprite space, atlas frame: three modes</text>
+<rect x="250.0" y="95" width="340" height="330" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="250.0" y="95" width="340" height="34" rx="10" fill="#1e6f46"/>
+<rect x="250.0" y="112" width="340" height="17" fill="#1e6f46"/>
+<text x="420.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Mesh UVs</text>
+<rect x="300.0" y="165" width="240" height="180" rx="6" fill="#1b2b47" stroke="#3fd673" stroke-width="2"/>
+<line x1="360.0" y1="165" x2="360.0" y2="345" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="300.0" y1="210.0" x2="540.0" y2="210.0" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="420.0" y1="165" x2="420.0" y2="345" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="300.0" y1="255.0" x2="540.0" y2="255.0" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="480.0" y1="165" x2="480.0" y2="345" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="300.0" y1="300.0" x2="540.0" y2="300.0" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<text x="420.0" y="395" font-size="12" font-weight="400" fill="#8b9bb4" text-anchor="middle">lands where painted</text>
+<rect x="630.0" y="95" width="340" height="330" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="630.0" y="95" width="340" height="34" rx="10" fill="#1e6f46"/>
+<rect x="630.0" y="112" width="340" height="17" fill="#1e6f46"/>
+<text x="800.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Sprite space</text>
+<rect x="680.0" y="165" width="240" height="180" rx="6" fill="#1b2b47" stroke="#3fd673" stroke-width="2"/>
+<line x1="740.0" y1="165" x2="740.0" y2="345" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="680.0" y1="210.0" x2="920.0" y2="210.0" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="800.0" y1="165" x2="800.0" y2="345" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="680.0" y1="255.0" x2="920.0" y2="255.0" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="860.0" y1="165" x2="860.0" y2="345" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="680.0" y1="300.0" x2="920.0" y2="300.0" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<text x="800.0" y="395" font-size="12" font-weight="400" fill="#8b9bb4" text-anchor="middle">fills the quad exactly</text>
+<rect x="1010.0" y="95" width="340" height="330" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="1010.0" y="95" width="340" height="34" rx="10" fill="#1e6f46"/>
+<rect x="1010.0" y="112" width="340" height="17" fill="#1e6f46"/>
+<text x="1180.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Atlas frame</text>
+<rect x="1060.0" y="165" width="240" height="180" rx="6" fill="#1b2b47" stroke="#3fd673" stroke-width="2"/>
+<rect x="1100.0" y="200" width="160" height="110" rx="4" fill="none" stroke="#4da3ff" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1180.0" y="395" font-size="12" font-weight="400" fill="#8b9bb4" text-anchor="middle">frame picks the sub-rect</text>
+</g></svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Parallax mapping: 1-step vs stepped</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The head-on view is almost identical; grazing angles diverge</text>
+<rect x="120.0" y="95" width="640" height="380" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="120.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="120.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="440.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Single step</text>
+<rect x="160.0" y="175" width="560" height="210" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="204.0" y="214" width="472" height="132" rx="4" fill="#1b2b47" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<text x="440.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">head on: cheap, nearly identical</text>
+<rect x="840.0" y="95" width="640" height="380" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="840.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="840.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="1160.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Stepped (8)</text>
+<rect x="880.0" y="175" width="560" height="210" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="924.0" y="214" width="472" height="132" rx="4" fill="#1b2b47" stroke="#3fd673" stroke-width="1.5" opacity="0.5"/>
+<rect x="938.0" y="228" width="444" height="104" rx="4" fill="#1b2b47" stroke="#3fd673" stroke-width="1.5" opacity="0.5625"/>
+<rect x="952.0" y="242" width="416" height="76" rx="4" fill="#1b2b47" stroke="#3fd673" stroke-width="1.5" opacity="0.625"/>
+<rect x="966.0" y="256" width="388" height="48" rx="4" fill="#1b2b47" stroke="#3fd673" stroke-width="1.5" opacity="0.6875"/>
+<rect x="980.0" y="270" width="360" height="20" rx="4" fill="#1b2b47" stroke="#3fd673" stroke-width="1.5" opacity="0.75"/>
+<rect x="994.0" y="284" width="332" height="-8" rx="4" fill="#1b2b47" stroke="#3fd673" stroke-width="1.5" opacity="0.8125"/>
+<rect x="1008.0" y="298" width="304" height="-36" rx="4" fill="#1b2b47" stroke="#3fd673" stroke-width="1.5" opacity="0.875"/>
+<rect x="1022.0" y="312" width="276" height="-64" rx="4" fill="#1b2b47" stroke="#3fd673" stroke-width="1.5" opacity="0.9375"/>
+<text x="1160.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">grazing: keeps its volume</text>
+</g></svg>
