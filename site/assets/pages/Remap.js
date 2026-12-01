@@ -19,10 +19,10 @@ createWebGPUDemo({
   view: 'flat',
 
   properties: [
-    { id: 'inMin', label: 'Input Min', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.0 },
-    { id: 'inMax', label: 'Input Max', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 1.0 },
-    { id: 'outMin', label: 'Output Min', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.0 },
-    { id: 'outMax', label: 'Output Max', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 1.0 },
+    { id: 'inMin', label: 'Input Min', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.25 },
+    { id: 'inMax', label: 'Input Max', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.75 },
+    { id: 'outMin', label: 'Output Min', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.1 },
+    { id: 'outMax', label: 'Output Max', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.9 },
   ],
 
   shaders: {

@@ -1,0 +1,44 @@
+{# Phone-only "On this page" / "Follow & support" disclosure, rendered inside
+   the paper so the content column stays single-column on phones.
+   Hidden on desktop via CSS (the right rail owns that width). #}
+{% set toc = page.toc %}
+{% if toc and toc | first and toc | first | attr("level") == 1 %}
+  {% set toc = toc[0].children %}
+{% endif %}
+{% set toc_hidden = page.meta and page.meta.hide and "toc" in page.meta.hide %}
+{% if page and page.meta and page.meta.ss_landing %}
+  <details class="ss-mobile-nav">
+    <summary>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 18.5H7a4.2 4.2 0 1 1 .6-8.37A5.6 5.6 0 0 1 18.2 12a3.6 3.6 0 0 1-.7 6.5z"/></svg>
+      <span>Follow &amp; support</span>
+      <span class="ss-mobile-nav__caret" aria-hidden="true"></span>
+    </summary>
+    <div class="ss-mobile-nav__body">
+      {% include "partials/follow-list.html" %}
+    </div>
+  </details>
+{% elif toc and not toc_hidden %}
+  <details class="ss-mobile-nav">
+    <summary>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>
+      <span>On this page</span>
+      <span class="ss-mobile-nav__caret" aria-hidden="true"></span>
+    </summary>
+    <div class="ss-mobile-nav__body">
+      <ul class="ss-mobile-toc">
+        {% for item in toc %}
+          <li>
+            <a href="{{ item.url }}">{{ item.title | striptags }}</a>
+            {% if item.children %}
+              <ul class="ss-mobile-toc__sub">
+                {% for child in item.children %}
+                  <li><a href="{{ child.url }}">{{ child.title | striptags }}</a></li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </details>
+{% endif %}

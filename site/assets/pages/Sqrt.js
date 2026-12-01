@@ -45,9 +45,10 @@ createWebGPUDemo({
 
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        var v = sqrt(uv.x * uniforms.scale) / 2.0;
+        var v = sqrt(clamp(uv.x * uniforms.scale, 0.0, 1.0));
         if (uniforms.useRsqrt > 0.5) {
-          v = (1.0 / sqrt(uv.x * uniforms.scale + 0.05)) / (1.0 / sqrt(0.05));
+          // 1 / sqrt(x) spikes early then falls: bright at the left, fading right.
+          v = 1.0 / sqrt(uv.x * uniforms.scale + 0.05) / (1.0 / sqrt(0.05));
         }
         return vec4<f32>(mix(dark, accent, clamp(v, 0.0, 1.0)), 1.0);
       }

@@ -19,8 +19,8 @@ createWebGPUDemo({
   view: 'flat',
 
   properties: [
-    { id: 'normalAngle', label: 'Normal Angle', type: 'slider', min: 0.0, max: 6.2832, step: 0.05, default: 0.0 },
-    { id: 'lightAngle', label: 'Light Angle', type: 'slider', min: 0.0, max: 6.2832, step: 0.05, default: 1.2 },
+    { id: 'normalAngle', label: 'Normal Angle', type: 'slider', min: -3.1416, max: 3.1416, step: 0.05, default: 0.0 },
+    { id: 'lightAngle', label: 'Light Angle', type: 'slider', min: -2.5, max: 2.5, step: 0.05, default: 0.6 },
   ],
 
   shaders: {
@@ -45,7 +45,12 @@ createWebGPUDemo({
 
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let normal = vec2<f32>(sin(uniforms.normalAngle), cos(uniforms.normalAngle));
+        // The surface fans out from the center: each point carries its own
+        // normal, spread around the average normal direction. The light is a
+        // fixed direction. The brightness is the dot product - how aligned
+        // the local normal is with the light.
+        let fan = (uv.x - 0.5) * 3.0;
+        let normal = vec2<f32>(sin(uniforms.normalAngle + fan), cos(uniforms.normalAngle + fan));
         let light = vec2<f32>(sin(uniforms.lightAngle), cos(uniforms.lightAngle));
         let v = clamp(dot(normal, light), 0.0, 1.0);
         return vec4<f32>(mix(dark, accent, v), 1.0);

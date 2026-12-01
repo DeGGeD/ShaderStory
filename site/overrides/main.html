@@ -425,15 +425,18 @@
     border-radius: 6px;
   }
   /* a small vertical bump for the active row, so it reads as raised
-     rather than just brighter: the secondary rail has no base padding,
-     the primary rail (.6rem .8rem) gets slightly more vertical air.
-     No horizontal offset - the text column stays aligned with siblings. */
+     rather than just brighter: the primary rail gets slightly more
+     vertical air. The inset 2px bar sits at the link's left edge and the
+     base rule leaves leaf links at 0 left padding, so the text hugged the
+     bar - a horizontal offset clears it (the active row is deliberately
+     indented relative to its siblings). */
   .md-nav--primary .md-nav__item .md-nav__link--active {
     padding-top: .75rem;
     padding-bottom: .75rem;
+    padding-left: .85rem;
   }
   .md-nav--secondary .md-nav__item .md-nav__link--active {
-    padding: .5rem .6rem;
+    padding: .5rem .75rem;
   }
   /* the active leaf link reads louder than the inactive ones: heavier weight
      + a modest size lift (0.7rem -> 0.85rem, ~21%). Scoped to non-section
@@ -1328,7 +1331,171 @@
       padding: .5rem .6rem;
     }
   }
+
+  /* 16. phone: single-column layout. The right rail is dropped and the
+     content column gets the full width with 20pt margins (the book's mobile
+     guidance). The TOC/Follow panel becomes an expandable disclosure inside
+     the paper. The back-to-top pill is hidden on touch phones - it floats
+     over the paper. */
+  @media (max-width: 59.9375em) {
+    .md-sidebar--secondary {
+      display: none !important;
+    }
+    .md-top {
+      display: none !important;
+    }
+    .md-content__inner {
+      margin: .8rem 20pt 1.6rem !important;
+      padding: 1.45rem 1.25rem 1.7rem;
+      border-radius: 14px;
+    }
+  }
+
+  /* 17. phone-only disclosure (On this page / Follow & support). Paper-styled
+     card, reusing the ink/accent variables, so it matches the paper around it.
+     Scoped under .md-content__inner to beat Material's .md-typeset details
+     admonition rules (specificity 0-1-1); !important guards the summary
+     resets against .md-typeset summary rules. */
+  @media (max-width: 59.9375em) {
+    .md-content__inner .ss-mobile-nav {
+      display: block;
+      margin: 0 0 1.15rem;
+      border: 1px solid rgba(var(--ss-ink-rgb), .16);
+      border-radius: 12px;
+      background: rgba(var(--ss-ink-rgb), .035);
+      overflow: hidden;
+      box-shadow: none;
+      font-size: inherit;
+      color: var(--ss-ink);
+      page-break-inside: auto;
+    }
+    .md-content__inner .ss-mobile-nav > summary {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .8rem 1rem;
+      font-size: .92rem;
+      font-weight: 600;
+      letter-spacing: .01em;
+      color: var(--ss-ink);
+      cursor: pointer;
+      list-style: none;
+      -webkit-tap-highlight-color: transparent;
+      position: static;
+      margin: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+    }
+    .md-content__inner .ss-mobile-nav > summary::-webkit-details-marker {
+      display: none;
+    }
+    .md-content__inner .ss-mobile-nav > summary::before,
+    .md-content__inner .ss-mobile-nav > summary::after {
+      content: none !important;
+      display: none !important;
+      position: static;
+      width: auto;
+      height: auto;
+      background: none;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .md-content__inner .ss-mobile-nav > summary svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      color: var(--ss-accent-deep);
+      flex: none;
+    }
+    .md-content__inner .ss-mobile-nav__caret {
+      margin-left: auto;
+      width: .85rem;
+      height: .85rem;
+      border-right: 2px solid rgba(var(--ss-ink-rgb), .55);
+      border-bottom: 2px solid rgba(var(--ss-ink-rgb), .55);
+      transform: rotate(45deg);
+      transition: transform var(--ss-t) var(--ss-ease);
+      flex: none;
+    }
+    .md-content__inner .ss-mobile-nav[open] > summary .ss-mobile-nav__caret {
+      transform: rotate(225deg);
+    }
+    .md-content__inner .ss-mobile-nav__body {
+      padding: .35rem .7rem .7rem;
+      border-top: 1px solid rgba(var(--ss-ink-rgb), .12);
+    }
+    .md-content__inner .ss-mobile-nav .ss-rail__list {
+      display: grid;
+      gap: .2rem;
+      padding: .15rem 0 .1rem;
+    }
+    .md-content__inner .ss-mobile-nav .ss-rail__link {
+      color: var(--ss-ink);
+      background: transparent;
+      padding: .45rem .5rem;
+      border-radius: 8px;
+      font-size: .92rem;
+    }
+    .md-content__inner .ss-mobile-nav .ss-rail__link:hover {
+      color: var(--ss-accent-deep);
+      background: rgba(var(--ss-ink-rgb), .06);
+    }
+    .md-content__inner .ss-mobile-nav .ss-rail__link svg {
+      color: var(--ss-accent-deep);
+    }
+    .md-content__inner .ss-mobile-toc {
+      list-style: none;
+      margin: 0;
+      padding: .15rem 0 .1rem;
+    }
+    .md-content__inner .ss-mobile-toc li {
+      margin: 0;
+    }
+    .md-content__inner .ss-mobile-toc a,
+    .md-content__inner .ss-mobile-toc__sub a {
+      display: block;
+      padding: .5rem .5rem;
+      color: rgba(var(--ss-ink-rgb), .82);
+      text-decoration: none;
+      font-size: .95rem;
+      line-height: 1.4;
+      border-radius: 8px;
+      transition: color var(--ss-t) var(--ss-ease), background-color var(--ss-t) var(--ss-ease);
+    }
+    .md-content__inner .ss-mobile-toc a:hover,
+    .md-content__inner .ss-mobile-toc__sub a:hover {
+      color: var(--ss-accent-deep);
+      background: rgba(var(--ss-ink-rgb), .06);
+    }
+    .md-content__inner .ss-mobile-toc__sub {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 .35rem 1.1rem;
+      border-left: 2px solid rgba(var(--ss-ink-rgb), .16);
+      margin-left: .5rem;
+    }
+    .md-content__inner .ss-mobile-toc__sub a {
+      font-size: .86rem;
+      color: rgba(var(--ss-ink-rgb), .7);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .md-content__inner .ss-mobile-nav__caret {
+        transition: none;
+      }
+    }
+  }
+  /* hidden by default (desktop); the phone block above re-enables it */
+  .ss-mobile-nav {
+    display: none;
+  }
   </style>
+{% endblock %}
+
+{# Phone-only disclosure (On this page / Follow & support). Hidden on desktop
+   via CSS; the right rail owns the desktop width. #}
+{% block content %}
+  {% include "partials/mobile_nav.html" %}
+  {{ super() }}
 {% endblock %}
 
 {# Landing page: the right rail carries a "Follow & Support" panel instead
@@ -1354,26 +1521,7 @@
           <div class="md-sidebar__inner">
             <nav class="ss-rail" aria-label="Follow Shader Story">
               <div class="ss-rail__title">Follow</div>
-              <ul class="ss-rail__list">
-                <li>
-                  <a class="ss-rail__link" href="https://www.youtube.com/c/decompiledart" target="_blank" rel="noopener">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>
-                    <span>YouTube</span>
-                  </a>
-                </li>
-                <li>
-                  <a class="ss-rail__link" href="https://x.com/fridrian" target="_blank" rel="noopener">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M20 4L4 20"/></svg>
-                    <span>X</span>
-                  </a>
-                </li>
-                <li>
-                  <a class="ss-rail__link" href="https://bsky.app/profile/degged.bsky.social" target="_blank" rel="noopener">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 18.5H7a4.2 4.2 0 1 1 .6-8.37A5.6 5.6 0 0 1 18.2 12a3.6 3.6 0 0 1-.7 6.5z"/></svg>
-                    <span>Bluesky</span>
-                  </a>
-                </li>
-              </ul>
+              {% include "partials/follow-list.html" %}
               <p class="ss-rail__note">Follow for updates on new chapters, demos and tools.</p>
             </nav>
           </div>

@@ -14,7 +14,7 @@
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Lerp',
-  subtitle: 'Blend two tints with a single factor. Drag the blend factor and watch the color move.',
+  subtitle: 'Blend two tints across the axis. Drag the factor and watch the blend shift.',
 
   view: 'flat',
 
@@ -46,7 +46,11 @@ createWebGPUDemo({
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
         let colorA = vec3<f32>(1.0, 0.0, 0.0);
         let colorB = vec3<f32>(0.0, 0.0, 1.0);
-        return vec4<f32>(mix(colorA, colorB, uniforms.blend), 1.0);
+        // The factor runs along the axis (like the Unity shader's uv.x).
+        // The blend factor slider shifts the whole gradient: at the middle
+        // the full 0-1 ramp is visible, at the extremes the ramp compresses.
+        let t = clamp(uv.x + (uniforms.blend - 0.5), 0.0, 1.0);
+        return vec4<f32>(mix(colorA, colorB, t), 1.0);
       }
     `,
   },
