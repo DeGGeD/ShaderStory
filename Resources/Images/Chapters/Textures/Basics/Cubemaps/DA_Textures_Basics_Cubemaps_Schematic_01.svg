@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0e1626"/>
+<stop offset="0.5" stop-color="#1b2b47"/>
+<stop offset="1" stop-color="#2b3f5f"/>
+</linearGradient>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Cubemaps: sample by direction</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The reflection slides across the surface as the view angle changes</text>
+<defs><radialGradient id="sphere" cx="0.42" cy="0.38" r="0.75"><stop offset="0" stop-color="#7fa8d8"/><stop offset="0.45" stop-color="#3d5a7d"/><stop offset="1" stop-color="#131f30"/></radialGradient></defs>
+<rect x="180" y="95" width="1240" height="330" rx="12" fill="url(#sky)" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="180" y1="330" x2="1420" y2="330" stroke="#2a3a57" stroke-width="1.5"/>
+<circle cx="800" cy="260" r="95" fill="url(#sphere)" stroke="#3fd673" stroke-width="3"/>
+<ellipse cx="762" cy="215" rx="34" ry="20" fill="#ffffff" opacity="0.28"/>
+<text x="800" y="480" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Fresnel: reflection reads strongest at the silhouette</text>
+</g></svg>

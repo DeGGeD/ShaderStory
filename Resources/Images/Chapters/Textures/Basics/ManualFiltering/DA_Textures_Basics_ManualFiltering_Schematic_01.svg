@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Manual filtering: masked blur</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The masked region gets the blur; the center stays sharp</text>
+<rect x="225.0" y="95" width="1150" height="380" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="225.0" y="95" width="1150" height="34" rx="10" fill="#1e6f46"/>
+<rect x="225.0" y="112" width="1150" height="17" fill="#1e6f46"/>
+<text x="800.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Mask: edges masked, center clear</text>
+<rect x="690.0" y="175" width="220" height="220" rx="6" fill="#4da3ff"/>
+<line x1="726.6666666666666" y1="175" x2="726.6666666666666" y2="395" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<line x1="690.0" y1="211.66666666666666" x2="910.0" y2="211.66666666666666" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<line x1="763.3333333333334" y1="175" x2="763.3333333333334" y2="395" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<line x1="690.0" y1="248.33333333333331" x2="910.0" y2="248.33333333333331" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<line x1="800.0" y1="175" x2="800.0" y2="395" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<line x1="690.0" y1="285.0" x2="910.0" y2="285.0" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<line x1="836.6666666666666" y1="175" x2="836.6666666666666" y2="395" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<line x1="690.0" y1="321.66666666666663" x2="910.0" y2="321.66666666666663" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<line x1="873.3333333333334" y1="175" x2="873.3333333333334" y2="395" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<line x1="690.0" y1="358.33333333333337" x2="910.0" y2="358.33333333333337" stroke="#0b1220" stroke-width="1" opacity="0.5"/>
+<rect x="285.0" y="175" width="150" height="220" rx="6" fill="#4da3ff" opacity="0.35"/>
+<rect x="1165.0" y="175" width="150" height="220" rx="6" fill="#4da3ff" opacity="0.35"/>
+<text x="800.0" y="425" font-size="13" font-weight="400" fill="#8b9bb4" text-anchor="middle">Strength scales how far the softness reaches</text>
+</g></svg>

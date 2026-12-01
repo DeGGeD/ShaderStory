@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Texture arrays: discrete and continuous</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Slice 0..3: whole numbers switch, fractions crossfade</text>
+<rect x="60.0" y="95" width="340" height="330" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="60.0" y="95" width="340" height="34" rx="10" fill="#1e6f46"/>
+<rect x="60.0" y="112" width="340" height="17" fill="#1e6f46"/>
+<text x="230.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Slice 0</text>
+<rect x="100.0" y="165" width="260" height="180" rx="6" fill="#3fd673" opacity="0.85"/>
+<line x1="152.0" y1="165" x2="152.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="100.0" y1="201.0" x2="360.0" y2="201.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="204.0" y1="165" x2="204.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="100.0" y1="237.0" x2="360.0" y2="237.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="256.0" y1="165" x2="256.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="100.0" y1="273.0" x2="360.0" y2="273.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="308.0" y1="165" x2="308.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="100.0" y1="309.0" x2="360.0" y2="309.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<text x="230.0" y="395" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">texture 0</text>
+<rect x="440.0" y="95" width="340" height="330" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="440.0" y="95" width="340" height="34" rx="10" fill="#1e6f46"/>
+<rect x="440.0" y="112" width="340" height="17" fill="#1e6f46"/>
+<text x="610.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Slice 1</text>
+<rect x="480.0" y="165" width="260" height="180" rx="6" fill="#4da3ff" opacity="0.85"/>
+<line x1="532.0" y1="165" x2="532.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="480.0" y1="201.0" x2="740.0" y2="201.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="584.0" y1="165" x2="584.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="480.0" y1="237.0" x2="740.0" y2="237.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="636.0" y1="165" x2="636.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="480.0" y1="273.0" x2="740.0" y2="273.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="688.0" y1="165" x2="688.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="480.0" y1="309.0" x2="740.0" y2="309.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<text x="610.0" y="395" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">texture 1</text>
+<rect x="820.0" y="95" width="340" height="330" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="820.0" y="95" width="340" height="34" rx="10" fill="#1e6f46"/>
+<rect x="820.0" y="112" width="340" height="17" fill="#1e6f46"/>
+<text x="990.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Slice 2</text>
+<rect x="860.0" y="165" width="260" height="180" rx="6" fill="#e8c55a" opacity="0.85"/>
+<line x1="912.0" y1="165" x2="912.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="860.0" y1="201.0" x2="1120.0" y2="201.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="964.0" y1="165" x2="964.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="860.0" y1="237.0" x2="1120.0" y2="237.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="1016.0" y1="165" x2="1016.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="860.0" y1="273.0" x2="1120.0" y2="273.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="1068.0" y1="165" x2="1068.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="860.0" y1="309.0" x2="1120.0" y2="309.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<text x="990.0" y="395" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">texture 2</text>
+<rect x="1200.0" y="95" width="340" height="330" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="1200.0" y="95" width="340" height="34" rx="10" fill="#1e6f46"/>
+<rect x="1200.0" y="112" width="340" height="17" fill="#1e6f46"/>
+<text x="1370.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Slice 3</text>
+<rect x="1240.0" y="165" width="260" height="180" rx="6" fill="#e84a4a" opacity="0.85"/>
+<line x1="1292.0" y1="165" x2="1292.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="1240.0" y1="201.0" x2="1500.0" y2="201.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="1344.0" y1="165" x2="1344.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="1240.0" y1="237.0" x2="1500.0" y2="237.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="1396.0" y1="165" x2="1396.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="1240.0" y1="273.0" x2="1500.0" y2="273.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="1448.0" y1="165" x2="1448.0" y2="345" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<line x1="1240.0" y1="309.0" x2="1500.0" y2="309.0" stroke="#0b1220" stroke-width="1" opacity="0.45"/>
+<text x="1370.0" y="395" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">texture 3</text>
+</g></svg>

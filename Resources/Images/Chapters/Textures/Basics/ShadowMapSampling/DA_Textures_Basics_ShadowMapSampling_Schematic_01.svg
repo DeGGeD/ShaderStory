@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Shadow map sampling</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Caster, receiver, and the depth map itself</text>
+<rect x="450.0" y="90" width="700" height="400" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="450.0" y="90" width="700" height="34" rx="10" fill="#1e6f46"/>
+<rect x="450.0" y="107" width="700" height="17" fill="#1e6f46"/>
+<text x="800.0" y="113" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Scene</text>
+<rect x="520.0" y="170" width="130" height="130" rx="6" fill="#d5e2f4"/>
+<text x="585.0" y="330" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">caster</text>
+<rect x="880.0" y="170" width="130" height="130" rx="6" fill="#233049"/>
+<text x="945.0" y="330" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">receiver</text>
+<path d="M 585.0 180 L 945.0 180" fill="none" stroke="#e8c55a" stroke-width="2" stroke-dasharray="5 6"/>
+<text x="520.0" y="390" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">Bias: a nudge that says a surface at the recorded depth is lit</text>
+<rect x="890.0" y="150" width="200" height="200" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="890.0" y="150" width="200" height="34" rx="10" fill="#1e6f46"/>
+<rect x="890.0" y="167" width="200" height="17" fill="#1e6f46"/>
+<text x="990.0" y="173" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Depth map</text>
+<rect x="905.0" y="200" width="170" height="10" rx="2" fill="#3fd673" opacity="0.9"/>
+<rect x="905.0" y="214" width="170" height="10" rx="2" fill="#3fd673" opacity="0.9"/>
+<rect x="905.0" y="228" width="170" height="10" rx="2" fill="#3fd673" opacity="0.9"/>
+<rect x="905.0" y="242" width="170" height="10" rx="2" fill="#3fd673" opacity="0.9"/>
+<rect x="905.0" y="256" width="170" height="10" rx="2" fill="#3fd673" opacity="0.9"/>
+<rect x="905.0" y="270" width="170" height="10" rx="2" fill="#233049" opacity="0.4"/>
+<rect x="905.0" y="284" width="170" height="10" rx="2" fill="#233049" opacity="0.4"/>
+<rect x="905.0" y="298" width="170" height="10" rx="2" fill="#233049" opacity="0.4"/>
+<rect x="905.0" y="312" width="170" height="10" rx="2" fill="#233049" opacity="0.4"/>
+<rect x="905.0" y="326" width="170" height="10" rx="2" fill="#233049" opacity="0.4"/>
+</g></svg>

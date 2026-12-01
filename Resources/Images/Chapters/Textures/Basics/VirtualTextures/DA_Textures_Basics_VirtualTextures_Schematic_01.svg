@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Virtual textures: resolution follows the camera</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The near plane stays sharp; distant areas fall back to lower detail</text>
+<rect x="225.0" y="95" width="1150" height="380" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="225.0" y="95" width="1150" height="34" rx="10" fill="#1e6f46"/>
+<rect x="225.0" y="112" width="1150" height="17" fill="#1e6f46"/>
+<text x="800.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Ground plane, near to far</text>
+<rect x="265.0" y="175" width="1070" height="230" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="341.42857142857144" y1="175" x2="341.42857142857144" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="265.0" y1="207.85714285714286" x2="800.0" y2="207.85714285714286" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="417.8571428571429" y1="175" x2="417.8571428571429" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="265.0" y1="240.71428571428572" x2="800.0" y2="240.71428571428572" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="494.2857142857143" y1="175" x2="494.2857142857143" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="265.0" y1="273.57142857142856" x2="800.0" y2="273.57142857142856" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="570.7142857142858" y1="175" x2="570.7142857142858" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="265.0" y1="306.42857142857144" x2="800.0" y2="306.42857142857144" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="647.1428571428571" y1="175" x2="647.1428571428571" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="265.0" y1="339.2857142857143" x2="800.0" y2="339.2857142857143" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="723.5714285714286" y1="175" x2="723.5714285714286" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<line x1="265.0" y1="372.1428571428571" x2="800.0" y2="372.1428571428571" stroke="#3fd673" stroke-width="1" opacity="0.75"/>
+<rect x="800.0" y="175" width="535.0" height="230" fill="#0e1626"/>
+<line x1="978.3333333333334" y1="175" x2="978.3333333333334" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="800.0" y1="251.66666666666669" x2="1335.0" y2="251.66666666666669" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="1156.6666666666667" y1="175" x2="1156.6666666666667" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="800.0" y1="328.33333333333337" x2="1335.0" y2="328.33333333333337" stroke="#3fd673" stroke-width="1" opacity="0.4"/>
+<line x1="800.0" y1="175" x2="800.0" y2="405" stroke="#8b9bb4" stroke-width="1.5" stroke-dasharray="4 5"/>
+<text x="532.5" y="425" font-size="13" font-weight="400" fill="#d5e2f4" text-anchor="middle">near: full detail</text>
+<text x="1067.5" y="425" font-size="13" font-weight="400" fill="#8b9bb4" text-anchor="middle">far: lower detail</text>
+</g></svg>

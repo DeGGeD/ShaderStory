@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Sampling and tinting: one multiply</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The texture provides the pattern; the color provides the hue</text>
+<rect x="80.0" y="90" width="440" height="320" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="80.0" y="90" width="440" height="34" rx="10" fill="#1e6f46"/>
+<rect x="80.0" y="107" width="440" height="17" fill="#1e6f46"/>
+<text x="300.0" y="113" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Texture</text>
+<rect x="120.0" y="160" width="360" height="180" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="180.0" y1="160" x2="180.0" y2="340" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<line x1="120.0" y1="190.0" x2="480.0" y2="190.0" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<line x1="240.0" y1="160" x2="240.0" y2="340" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<line x1="120.0" y1="220.0" x2="480.0" y2="220.0" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<line x1="300.0" y1="160" x2="300.0" y2="340" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<line x1="120.0" y1="250.0" x2="480.0" y2="250.0" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<line x1="360.0" y1="160" x2="360.0" y2="340" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<line x1="120.0" y1="280.0" x2="480.0" y2="280.0" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<line x1="420.0" y1="160" x2="420.0" y2="340" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<line x1="120.0" y1="310.0" x2="480.0" y2="310.0" stroke="#3fd673" stroke-width="1" opacity="0.7"/>
+<rect x="580.0" y="90" width="440" height="320" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="580.0" y="90" width="440" height="34" rx="10" fill="#1e6f46"/>
+<rect x="580.0" y="107" width="440" height="17" fill="#1e6f46"/>
+<text x="800.0" y="113" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Tint</text>
+<rect x="620.0" y="160" width="360" height="180" rx="6" fill="#e8c55a"/>
+<text x="800.0" y="390" font-size="13" font-weight="400" fill="#8b9bb4" text-anchor="middle">one color value</text>
+<rect x="1080.0" y="90" width="440" height="320" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="1080.0" y="90" width="440" height="34" rx="10" fill="#1e6f46"/>
+<rect x="1080.0" y="107" width="440" height="17" fill="#1e6f46"/>
+<text x="1300.0" y="113" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Multiply</text>
+<rect x="1120.0" y="160" width="360" height="180" rx="6" fill="#e8c55a" opacity="0.75"/>
+<line x1="1180.0" y1="160" x2="1180.0" y2="340" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<line x1="1120.0" y1="190.0" x2="1480.0" y2="190.0" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<line x1="1240.0" y1="160" x2="1240.0" y2="340" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<line x1="1120.0" y1="220.0" x2="1480.0" y2="220.0" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<line x1="1300.0" y1="160" x2="1300.0" y2="340" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<line x1="1120.0" y1="250.0" x2="1480.0" y2="250.0" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<line x1="1360.0" y1="160" x2="1360.0" y2="340" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<line x1="1120.0" y1="280.0" x2="1480.0" y2="280.0" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<line x1="1420.0" y1="160" x2="1420.0" y2="340" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<line x1="1120.0" y1="310.0" x2="1480.0" y2="310.0" stroke="#0b1220" stroke-width="1" opacity="0.55"/>
+<text x="1300.0" y="390" font-size="13" font-weight="400" fill="#8b9bb4" text-anchor="middle">pattern x hue</text>
+<defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3fd673"/></marker></defs><line x1="526.0" y1="250" x2="574.0" y2="250" stroke="#3fd673" stroke-width="2.5" marker-end="url(#b1)"/>
+<defs><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3fd673"/></marker></defs><line x1="1026.0" y1="250" x2="1074.0" y2="250" stroke="#3fd673" stroke-width="2.5" marker-end="url(#b2)"/>
+</g></svg>

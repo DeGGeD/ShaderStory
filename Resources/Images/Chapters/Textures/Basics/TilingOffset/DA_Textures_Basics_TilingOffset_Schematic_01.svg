@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Tiling and offset: four properties</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Tiling X, Tiling Y, Offset X, Offset Y</text>
+<rect x="120.0" y="95" width="640" height="360" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="120.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="120.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="440.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Repeated</text>
+<rect x="160.0" y="175" width="560" height="230" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="230.0" y1="175" x2="230.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="160.0" y1="203.75" x2="720.0" y2="203.75" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="300.0" y1="175" x2="300.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="160.0" y1="232.5" x2="720.0" y2="232.5" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="370.0" y1="175" x2="370.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="160.0" y1="261.25" x2="720.0" y2="261.25" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="440.0" y1="175" x2="440.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="160.0" y1="290.0" x2="720.0" y2="290.0" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="510.0" y1="175" x2="510.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="160.0" y1="318.75" x2="720.0" y2="318.75" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="580.0" y1="175" x2="580.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="160.0" y1="347.5" x2="720.0" y2="347.5" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="650.0" y1="175" x2="650.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="160.0" y1="376.25" x2="720.0" y2="376.25" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<text x="440.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">tiling up: pattern repeats</text>
+<rect x="840.0" y="95" width="640" height="360" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="840.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="840.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="1160.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Shifted</text>
+<rect x="880.0" y="175" width="560" height="230" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="980.0" y1="175" x2="980.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="910.0" y1="203.75" x2="1470.0" y2="203.75" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="1050.0" y1="175" x2="1050.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="910.0" y1="232.5" x2="1470.0" y2="232.5" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="1120.0" y1="175" x2="1120.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="910.0" y1="261.25" x2="1470.0" y2="261.25" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="1190.0" y1="175" x2="1190.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="910.0" y1="290.0" x2="1470.0" y2="290.0" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="1260.0" y1="175" x2="1260.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="910.0" y1="318.75" x2="1470.0" y2="318.75" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="1330.0" y1="175" x2="1330.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="910.0" y1="347.5" x2="1470.0" y2="347.5" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="1400.0" y1="175" x2="1400.0" y2="405" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<line x1="910.0" y1="376.25" x2="1470.0" y2="376.25" stroke="#3fd673" stroke-width="1" opacity="0.6"/>
+<text x="1160.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">offset: the whole thing glides</text>
+</g></svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Normal map sampling: linear vs sRGB</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The same map, sampled two ways</text>
+<rect x="120.0" y="95" width="640" height="360" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="120.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="120.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="440.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Linear (correct)</text>
+<rect x="160.0" y="175" width="560" height="220" rx="6" fill="#233049" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="170.0" y1="185" x2="710.0" y2="185" stroke="#8ba3bf" stroke-width="3" opacity="0.9"/>
+<line x1="170.0" y1="207" x2="710.0" y2="207" stroke="#8ba3bf" stroke-width="3" opacity="0.9"/>
+<line x1="170.0" y1="229" x2="710.0" y2="229" stroke="#8ba3bf" stroke-width="3" opacity="0.9"/>
+<line x1="170.0" y1="251" x2="710.0" y2="251" stroke="#8ba3bf" stroke-width="3" opacity="0.9"/>
+<line x1="170.0" y1="273" x2="710.0" y2="273" stroke="#8ba3bf" stroke-width="3" opacity="0.9"/>
+<line x1="170.0" y1="295" x2="710.0" y2="295" stroke="#8ba3bf" stroke-width="3" opacity="0.9"/>
+<line x1="170.0" y1="317" x2="710.0" y2="317" stroke="#8ba3bf" stroke-width="3" opacity="0.9"/>
+<line x1="170.0" y1="339" x2="710.0" y2="339" stroke="#8ba3bf" stroke-width="3" opacity="0.9"/>
+<line x1="170.0" y1="361" x2="710.0" y2="361" stroke="#8ba3bf" stroke-width="3" opacity="0.9"/>
+<text x="440.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">detail reads natural</text>
+<rect x="840.0" y="95" width="640" height="360" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="840.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="840.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="1160.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">sRGB (over-bends)</text>
+<rect x="880.0" y="175" width="560" height="220" rx="6" fill="#233049" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="890.0" y1="185" x2="1430.0" y2="185" stroke="#8ba3bf" stroke-width="3" opacity="0.45"/>
+<line x1="890.0" y1="207" x2="1430.0" y2="207" stroke="#8ba3bf" stroke-width="3" opacity="0.45"/>
+<line x1="890.0" y1="229" x2="1430.0" y2="229" stroke="#8ba3bf" stroke-width="3" opacity="0.45"/>
+<line x1="890.0" y1="251" x2="1430.0" y2="251" stroke="#8ba3bf" stroke-width="3" opacity="0.45"/>
+<line x1="890.0" y1="273" x2="1430.0" y2="273" stroke="#8ba3bf" stroke-width="3" opacity="0.45"/>
+<line x1="890.0" y1="295" x2="1430.0" y2="295" stroke="#8ba3bf" stroke-width="3" opacity="0.45"/>
+<line x1="890.0" y1="317" x2="1430.0" y2="317" stroke="#8ba3bf" stroke-width="3" opacity="0.45"/>
+<line x1="890.0" y1="339" x2="1430.0" y2="339" stroke="#8ba3bf" stroke-width="3" opacity="0.45"/>
+<line x1="890.0" y1="361" x2="1430.0" y2="361" stroke="#8ba3bf" stroke-width="3" opacity="0.45"/>
+<text x="1160.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">detail exaggerated at glancing angles</text>
+</g></svg>

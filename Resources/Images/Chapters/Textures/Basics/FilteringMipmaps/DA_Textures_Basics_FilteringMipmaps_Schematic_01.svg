@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">Filtering: near sharp, far stable</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">Point, bilinear, trilinear and anisotropic sample the same texture</text>
+<rect x="120.0" y="95" width="640" height="360" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="120.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="120.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="440.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Near: sharp</text>
+<rect x="160.0" y="175" width="560" height="230" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="170.0" y1="185" x2="710.0" y2="185" stroke="#3fd673" stroke-width="0.95" opacity="0.9"/>
+<line x1="170.0" y1="206" x2="710.0" y2="206" stroke="#3fd673" stroke-width="0.95" opacity="0.9"/>
+<line x1="170.0" y1="227" x2="710.0" y2="227" stroke="#3fd673" stroke-width="0.95" opacity="0.9"/>
+<line x1="170.0" y1="248" x2="710.0" y2="248" stroke="#3fd673" stroke-width="0.95" opacity="0.9"/>
+<line x1="170.0" y1="269" x2="710.0" y2="269" stroke="#3fd673" stroke-width="0.95" opacity="0.9"/>
+<line x1="170.0" y1="290" x2="710.0" y2="290" stroke="#3fd673" stroke-width="0.95" opacity="0.35"/>
+<line x1="170.0" y1="311" x2="710.0" y2="311" stroke="#3fd673" stroke-width="0.95" opacity="0.35"/>
+<line x1="170.0" y1="332" x2="710.0" y2="332" stroke="#3fd673" stroke-width="0.95" opacity="0.35"/>
+<line x1="170.0" y1="353" x2="710.0" y2="353" stroke="#3fd673" stroke-width="0.95" opacity="0.35"/>
+<line x1="170.0" y1="374" x2="710.0" y2="374" stroke="#3fd673" stroke-width="0.95" opacity="0.35"/>
+<text x="440.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">near stays sharp</text>
+<rect x="840.0" y="95" width="640" height="360" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="840.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="840.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="1160.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Far: stable</text>
+<rect x="880.0" y="175" width="560" height="230" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<line x1="890.0" y1="185" x2="1430.0" y2="185" stroke="#3fd673" stroke-width="0.9" opacity="0.9"/>
+<line x1="890.0" y1="206" x2="1430.0" y2="206" stroke="#3fd673" stroke-width="0.9" opacity="0.9"/>
+<line x1="890.0" y1="227" x2="1430.0" y2="227" stroke="#3fd673" stroke-width="0.9" opacity="0.9"/>
+<line x1="890.0" y1="248" x2="1430.0" y2="248" stroke="#3fd673" stroke-width="0.9" opacity="0.9"/>
+<line x1="890.0" y1="269" x2="1430.0" y2="269" stroke="#3fd673" stroke-width="0.9" opacity="0.9"/>
+<line x1="890.0" y1="290" x2="1430.0" y2="290" stroke="#3fd673" stroke-width="0.25" opacity="0.35"/>
+<line x1="890.0" y1="311" x2="1430.0" y2="311" stroke="#3fd673" stroke-width="0.25" opacity="0.35"/>
+<line x1="890.0" y1="332" x2="1430.0" y2="332" stroke="#3fd673" stroke-width="0.25" opacity="0.35"/>
+<line x1="890.0" y1="353" x2="1430.0" y2="353" stroke="#3fd673" stroke-width="0.25" opacity="0.35"/>
+<line x1="890.0" y1="374" x2="1430.0" y2="374" stroke="#3fd673" stroke-width="0.25" opacity="0.35"/>
+<text x="1160.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">far stops shimmering</text>
+</g></svg>

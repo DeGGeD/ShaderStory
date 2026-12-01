@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="560" fill="#0b1220"/>
+<text x="800.0" y="38" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">UV rotation: repeat vs clamp</text>
+<text x="800.0" y="60" font-size="14" font-weight="400" fill="#8b9bb4" text-anchor="middle">The texture turns; the wrap mode decides what the corners do</text>
+<rect x="120.0" y="95" width="640" height="360" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="120.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="120.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="440.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Repeat: seamless wheel</text>
+<rect x="160.0" y="175" width="560" height="230" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<circle cx="440.0" cy="290" r="70" fill="none" stroke="#3fd673" stroke-width="2.5" stroke-dasharray="5 5"/>
+<circle cx="440.0" cy="290" r="42" fill="none" stroke="#3fd673" stroke-width="2"/>
+<line x1="440.0" y1="200" x2="440.0" y2="380" stroke="#3fd673" stroke-width="2"/>
+<text x="440.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">edge wraps to the other side</text>
+<rect x="840.0" y="95" width="640" height="360" rx="10" fill="#141d2e" stroke="#2a3a57" stroke-width="1.5"/>
+<rect x="840.0" y="95" width="640" height="34" rx="10" fill="#1e6f46"/>
+<rect x="840.0" y="112" width="640" height="17" fill="#1e6f46"/>
+<text x="1160.0" y="118" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Clamp: corners smear</text>
+<rect x="880.0" y="175" width="560" height="230" rx="6" fill="#0e1626" stroke="#2a3a57" stroke-width="1.5"/>
+<circle cx="1160.0" cy="290" r="70" fill="none" stroke="#e84a4a" stroke-width="2.5" stroke-dasharray="5 5"/>
+<circle cx="1160.0" cy="290" r="42" fill="none" stroke="#e84a4a" stroke-width="2"/>
+<line x1="1160.0" y1="200" x2="1160.0" y2="380" stroke="#e84a4a" stroke-width="2"/>
+<text x="1160.0" y="425" font-size="12.5" font-weight="400" fill="#8b9bb4" text-anchor="middle">edge clamps and smears</text>
+</g></svg>
