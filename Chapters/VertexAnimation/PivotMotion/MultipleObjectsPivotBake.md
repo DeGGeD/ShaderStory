@@ -48,7 +48,7 @@ Exactly as with masks. The debug views below are the bake workflow made visible:
 The merged canopy with its packed pivot data: every leaf rotates from its own baked stem, and the packed phase desynchronizes them, so the canopy sways as a field instead of a rigid block.
 
 <p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/VertexAnimation/PivotMotion/MultipleObjectsPivotBake/DA_VertexAnim_MultipleObjectsPivotBake_Figure_01.png" alt="Shader Story: Vertex Animation - Multiple Objects Pivot Bake" title="Shader Story: Vertex Animation - Multiple Objects Pivot Bake">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/VertexAnimation/PivotMotion/MultipleObjectsPivotBake/DA_VertexAnim_MultipleObjectsPivotBake_Demo_01.gif" alt="Shader Story: Vertex Animation - Multiple Objects Pivot Bake" title="Shader Story: Vertex Animation - Multiple Objects Pivot Bake">
 </p>
 
 ---

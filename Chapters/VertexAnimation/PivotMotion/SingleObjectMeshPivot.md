@@ -43,7 +43,7 @@ When the mesh is *not* authored around the pivot, or when you need many pivots i
 Three anchors, one angle. The offset slides the whole mesh in place; the rotation reads as the part hinging where it should. The pivot debug marker makes the anchor visible.
 
 <p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/VertexAnimation/PivotMotion/SingleObjectMeshPivot/DA_VertexAnim_SingleObjectMeshPivot_Demo_01.png" alt="Shader Story: Vertex Animation - Single Object Mesh Pivot" title="Shader Story: Vertex Animation - Single Object Mesh Pivot">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/VertexAnimation/PivotMotion/SingleObjectMeshPivot/DA_VertexAnim_SingleObjectMeshPivot_Demo_01.gif" alt="Shader Story: Vertex Animation - Single Object Mesh Pivot" title="Shader Story: Vertex Animation - Single Object Mesh Pivot">
 </p>
 
 ---
