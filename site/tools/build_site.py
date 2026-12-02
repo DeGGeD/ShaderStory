@@ -248,6 +248,11 @@ def transform_shader_code_sections(text: str) -> str:
 
     The heading itself is removed: the tab bar replaces it, so the code no
     longer appears in the page table of contents either.
+
+    Prose written between the heading and the fenced block (the intro to
+    the code, e.g. "Three projections, normal weighted...") is emitted as
+    a normal paragraph BEFORE the tabbed field, not inside the panel:
+    it is page prose, not shader code.
     """
     matches = list(SHADER_CODE_HEADING_RE.finditer(text))
     if not matches:
@@ -282,6 +287,7 @@ def transform_shader_code_sections(text: str) -> str:
         ids = [_slug(e) + "-" + str(i) for i, e in enumerate(engines)]
 
         panels = []
+        intro_prose = ""
         for i, (m, end) in enumerate(group):
             body = text[m.end():end]
             fm = FENCE_RE.search(body)
@@ -290,9 +296,9 @@ def transform_shader_code_sections(text: str) -> str:
                 return text
             prose_before = body[: fm.start()].strip("\n")
             prose_after = body[fm.end():].strip("\n")
+            if i == 0:
+                intro_prose = prose_before
             panel_md = ""
-            if prose_before:
-                panel_md += prose_before + "\n\n"
             panel_md += fm.group(0)
             if prose_after:
                 panel_md += "\n\n" + prose_after
@@ -313,7 +319,10 @@ def transform_shader_code_sections(text: str) -> str:
             )
 
         data_engines = " ".join(sorted({e.lower() for e in engines}))
-        widget = (
+        widget = ""
+        if intro_prose:
+            widget += intro_prose + "\n\n"
+        widget += (
             '<div class="ss-code-tabs" data-engines="%s" markdown="1">\n' % data_engines
             + '  <div class="ss-code-tabs__bar" role="tablist" aria-label="Shader code by engine">\n'
             + '    <span class="ss-code-tabs__caption">Shader code</span>\n'

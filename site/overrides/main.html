@@ -406,13 +406,21 @@
   .md-nav--primary > ul.md-nav__list > li:first-child > .md-nav__container > .md-nav__link:hover {
     color: rgba(var(--ss-desk-ink-rgb), .85);
   }
-  /* active Home reads exactly like the active section: accent + caret */
+  /* Selected page: text-only highlight. No fill, no inset bar, no
+     padding bump - the accent color + weight carries the selection, so
+     the selected row keeps its natural shape and position. The selected
+     category keeps the offset (see the section rules below); the selected
+     page does not, so the two tiers read as one consistent hierarchy. */
   .md-nav--primary > ul.md-nav__list > li:first-child .md-nav__link--active {
     color: var(--ss-accent);
-    background-color: rgba(63, 214, 115, .13);
-    box-shadow: inset 2px 0 0 var(--ss-accent);
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
     font-weight: 700;
     font-size: .72rem;
+    padding-top: .75rem;
+    padding-bottom: .75rem;
+    padding-left: .85rem;
   }
   /* the current page, unambiguously. The .md-nav--primary/--secondary
      prefix pushes specificity past Material's own section rule, which
@@ -420,30 +428,16 @@
   .md-nav--primary .md-nav__item .md-nav__link--active,
   .md-nav--secondary .md-nav__item .md-nav__link--active {
     color: var(--ss-accent);
-    background-color: rgba(63, 214, 115, .13);
-    box-shadow: inset 2px 0 0 var(--ss-accent);
-    border-radius: 6px;
-  }
-  /* a small vertical bump for the active row, so it reads as raised
-     rather than just brighter: the primary rail gets slightly more
-     vertical air. The inset 2px bar sits at the link's left edge and the
-     base rule leaves leaf links at 0 left padding, so the text hugged the
-     bar - a horizontal offset clears it (the active row is deliberately
-     indented relative to its siblings). */
-  .md-nav--primary .md-nav__item .md-nav__link--active {
-    padding-top: .75rem;
-    padding-bottom: .75rem;
-    padding-left: .85rem;
-  }
-  .md-nav--secondary .md-nav__item .md-nav__link--active {
-    padding: .5rem .75rem;
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
   }
   /* the active leaf link reads louder than the inactive ones: heavier weight
      + a modest size lift (0.7rem -> 0.85rem, ~21%). Scoped to non-section
      items so the section kicker tier keeps its 0.72rem scale. */
   .md-nav--primary .md-nav__item:not(.md-nav__item--section) .md-nav__link--active,
   .md-nav--secondary .md-nav__item:not(.md-nav__item--section) .md-nav__link--active {
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.85rem;
   }
 
@@ -456,28 +450,27 @@
     color: var(--ss-accent);
     font-weight: 600;
   }
+  /* the selected category: accent + weight + the offset (a small vertical
+     bump and a left indent) so it reads as a raised row even without fill or
+     inset bar. The padding applies to the row wrapper only; the text link
+     inside an index-style container inherits the accent + weight but is not
+     double-padded. */
   .md-nav__item--section.md-nav__item--active > .md-nav__link,
   .md-nav__item--section.md-nav__item--active > .md-nav__link:hover,
+  .md-nav__item--section.md-nav__item--active > .md-nav__container,
+  .md-nav__item--section.md-nav__item--active > .md-nav__container:hover,
   .md-nav__item--section.md-nav__item--active > .md-nav__container > .md-nav__link,
   .md-nav__item--section.md-nav__item--active > .md-nav__container > .md-nav__link:hover {
-    color: var(--ss-accent);
-    background-color: rgba(63, 214, 115, .13);
-    box-shadow: inset 2px 0 0 var(--ss-accent);
-    font-weight: 700;
-  }
-  /* when the section is expanded to reach the active leaf, the leaf owns the
-     strong highlight: the section drops the fill + inset border and keeps
-     only the accent tint (the caret stays, so the expanded state is still
-     unmistakable). :has() keeps this scoped to the expanded branch; Home on
-     the landing page (no leaf) keeps the strong treatment. */
-  .md-nav__item--section.md-nav__item--active:has(.md-nav__link--active) > .md-nav__link,
-  .md-nav__item--section.md-nav__item--active:has(.md-nav__link--active) > .md-nav__link:hover,
-  .md-nav__item--section.md-nav__item--active:has(.md-nav__link--active) > .md-nav__container > .md-nav__link,
-  .md-nav__item--section.md-nav__item--active:has(.md-nav__link--active) > .md-nav__container > .md-nav__link:hover {
     color: var(--ss-accent);
     background-color: transparent;
     box-shadow: none;
     font-weight: 700;
+  }
+  .md-nav__item--section.md-nav__item--active > .md-nav__link,
+  .md-nav__item--section.md-nav__item--active > .md-nav__container {
+    padding-top: .75rem;
+    padding-bottom: .75rem;
+    padding-left: .85rem;
   }
 
   /* --------------------------------------------------------- 4b. layout */
@@ -1784,12 +1777,19 @@
 
     function setToggle(input, want) {
       if (!input) return;
-      if (!!input.checked !== want) {
+      // only announce a real state change: firing `change` on every load
+      // made Material re-animate the branch every frame, which read as a
+      // visible jump in the menu. No-op calls stay silent.
+      var changed = !!input.checked !== want;
+      if (changed) {
         input.checked = want;
       }
       // indeterminate still renders the list open in Material's CSS
+      var hadIndeterminate = input.classList.contains("md-toggle--indeterminate");
       input.classList.remove("md-toggle--indeterminate");
-      fire(input);
+      if (changed || hadIndeterminate) {
+        fire(input);
+      }
     }
 
     function focusBranch() {
