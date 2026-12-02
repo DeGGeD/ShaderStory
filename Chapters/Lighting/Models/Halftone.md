@@ -19,9 +19,10 @@ Top usage scenarios: **comic-style visuals**, **stylized games**, and **NPR (Non
 
 ---
 
+A complete implementation, with detailed comments, is available on [Patreon](https://www.patreon.com/posts/shader-story-148056797).
+
 ```hlsl
 // Pseudo-code (Complete per-vertex and per-pixel implementations, with detailed comments, are available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-148056797
 
 
 // Compute standard lighting (Blinn-Phong or similar)
@@ -55,8 +56,6 @@ finalColor = lerp(litColor, halftoneShade, mask)
 
 ```
 
-Complete implementation, with detailed comments, is available on [Patreon](https://www.patreon.com/posts/shader-story-148056797).
-
 ---
 
 ### Basic idea
@@ -67,7 +66,6 @@ The core idea behind halftone lighting, in four steps:
 2. **Convert lighting into a threshold.** The angle between the surface normal and the light direction defines whether a surface is considered lit or shadowed.
 3. **Compare lighting against a pattern texture.** A repeating halftone texture (e.g. dots, lines, noise) is used as a mask. Where the pattern value exceeds the lighting threshold, shading appears.
 4. **Replace smooth shading with stylized tones.** Instead of continuous gradients, light and shadow emerge as patterned regions, creating a graphic, printed look.
-
 
 ### Halftone Lighting Equation
 

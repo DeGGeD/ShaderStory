@@ -18,9 +18,10 @@ This technique is used for **stylized rendering** and **color grading**.
 
 ---
 
+Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-lut-142912145).
+
 ```hlsl
 // Pseudo-code (Complete per-vertex and per-pixel implementations, with detailed comments, are available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-lut-142912145
 
 
 // Input lighting color
@@ -43,8 +44,6 @@ return finalColor
 
 ```
 
-Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-lut-142912145).
-
 ---
 
 ### Basic idea
@@ -60,7 +59,6 @@ Typical workflow:
 2. Use the lighting color or intensity as input to a LUT texture
 3. Sample the LUT and blend the result with the original lighting
 4. Adjust the blending strength to control stylization
-
 
 ### LUT Equation
 

@@ -18,9 +18,10 @@ Top usage scenarios: the **illustrated look** commonly seen in anime, and other 
 
 ---
 
+A complete implementation, with detailed comments, is available on [Patreon](https://www.patreon.com/posts/shader-story-148942040).
+
 ```hlsl
 // Pseudo-code (Complete implementation, with detailed comments, is available on Patreon)
-// Link: https://www.patreon.com/posts/shader-story-148942040
 
 
 // Inputs
@@ -82,8 +83,6 @@ lighting =
 finalColor = baseColor * lighting
 ```
 
-Complete implementation, with detailed comments, is available on [Patreon](https://www.patreon.com/posts/shader-story-148942040).
-
 ---
 
 ### Basic idea
@@ -97,7 +96,6 @@ Instead of treating light as a smooth physical phenomenon, toon lighting reinter
 - Specular highlights appear as somewhat binary shapes or regions. Their presence is driven by a sharp condition: a threshold that is either met or not.
 
 - Fresnel is used as a rim accent. It is not a physically accurate reflection, but it helps the silhouette pop against the background.
-
 
 ### Toon Lighting Equation
 

@@ -16,9 +16,10 @@ In real-time rendering, light defines form, depth, and mood. While direct lighti
 
 ---
 
+Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-140104400).
+
 ```hlsl
 // Pseudo-code (Complete per-vertex and per-pixel implementations, with detailed comments, are available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-140104400
 
 
 // Inputs: surface normal in world space
@@ -45,8 +46,6 @@ float4 colorOutput = float4(colorBase * saturate(colorLighting), 1.0)
 
 ```
 
-Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-140104400).
-
 ---
 
 ### Basic idea
@@ -54,7 +53,6 @@ Complete per-vertex and per-pixel implementations, with detailed comments, are a
 **Ambient lighting** represents global light coming from the environment, regardless of direction. It ensures all objects are lit to some degree, preventing harsh black shadows. In modern rendering, ambient light is often provided via spherical harmonics (SH), which captures low-frequency environment lighting.
 
 **Hemi lighting** is a simplified model for directional environmental light. It blends between two colors: sky and ground, based on the surface’s upward or downward orientation. Surfaces facing up receive more of the sky tint, while downward-facing surfaces receive more of the ground tint. This provides a natural gradient and emphasizes orientation relative to the environment.
-
 
 ### Equation
 

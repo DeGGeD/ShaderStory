@@ -18,6 +18,8 @@ Its strength lies in its simplicity: brightness depends only on the cosine of th
 
 ---
 
+Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-139391233).
+
 ```hlsl
 // World-space directions
 half3 viewDirection = normalize(_WorldSpaceCameraPos.xyz - i.posWorld.xyz);
@@ -40,8 +42,6 @@ half3 attenColor = attenuation * _LightColor0.rgb;
 half4 finalColor = float4(lightingModel * attenColor, 1.0);
 
 ```
-
-Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-139391233).
 
 ---
 

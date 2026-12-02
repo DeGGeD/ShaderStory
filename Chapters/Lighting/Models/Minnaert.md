@@ -18,9 +18,10 @@ The result is a shading effect where surfaces facing the viewer look slightly da
 
 ---
 
+Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-139479113).
+
 ```hlsl
 // Pseudo-code (Complete per-vertex and per-pixel implementations, with detailed comments, are available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-139479113
 
 
 // World-space directions
@@ -43,8 +44,6 @@ half4 finalColor = half4(lightingModel * attenColor, 1.0);
 
 ```
 
-Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-139479113).
-
 ---
 
 ### Basic idea
@@ -55,7 +54,6 @@ Light travels from the source, hits the surface, and reaches the viewer.
 2. **View Dependency:** Compute dot(N, V) to measure how directly the viewer looks at the surface.
 3. **Minnaert Adjustment:** Multiply dot(N, L) by (dot(N, L) x dot(N, V))^k to darken grazing angles based on the chosen roughness k.
 4. **Final Shading:** Multiply the Minnaert factor by the surface diffuse color, light color, and attenuation to get the final shaded result.
-
 
 ### Minnaert Equation
 

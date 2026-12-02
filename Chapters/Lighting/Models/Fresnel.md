@@ -17,9 +17,10 @@ This technique is widely used for **rim lighting** in stylized or toon shading, 
 
 ---
 
+Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-141138764).
+
 ```hlsl
 // Pseudo-code (Complete per-vertex and per-pixel implementations, with detailed comments, are available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-141138764
 
 // Determine how much the surface faces the camera
 NdotV = dot(normal, viewDir)
@@ -34,8 +35,6 @@ return color * fresnelFactor
 
 ```
 
-Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-141138764).
-
 ---
 
 ### Basic idea
@@ -47,7 +46,6 @@ Technically, this is achieved by comparing the surface normal with the view dire
 
 When the surface faces directly toward the camera, the Fresnel factor is small.
 As the viewing angle becomes shallower (the surface turns away), the factor increases, brightening the rim of the object.
-
 
 ### Equation
 

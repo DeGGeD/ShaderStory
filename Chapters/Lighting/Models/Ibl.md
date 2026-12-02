@@ -18,9 +18,10 @@ IBL is a foundational technique for modern physically based rendering (PBR) pipe
 
 ---
 
+Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-142344957).
+
 ```hlsl
 // Pseudo-code (Complete per-vertex and per-pixel implementations, with detailed comments, are available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-142344957
 
 
 // Blinn-Phong diffuse
@@ -44,8 +45,6 @@ return diffuse + specular
 
 ```
 
-Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-142344957).
-
 ---
 
 ### Basic idea
@@ -58,7 +57,6 @@ With IBL, surrounding light is captured using a **cubemap** (like a **panoramic 
 2. Then, **a reflection vector is computed** from the view and surface normal.
 3. That **reflection vector samples the environment cubemap**, fetching the color the object “sees” in that direction.
 4. Finally, **the reflection blends with the Blinn-Phong specular result** according to an IBL influence factor.
-
 
 ### Image-Based Lighting Equation
 

@@ -17,9 +17,10 @@ It’s one of the simplest yet most effective ways to give 3D objects a hand-pai
 
 ---
 
+A complete implementation, with detailed comments, is available on [Patreon](https://www.patreon.com/posts/shader-story-141647294).
+
 ```hlsl
 // Pseudo-code (Complete implementation, with detailed comments, is available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-141647294
 
 // Regular Lambertian diffuse term
 float NdotL = max(0.0, dot(normal, lightDir));
@@ -37,8 +38,6 @@ return banded * diffuseIntensity * lightColor;
 
 ```
 
-Complete implementation, with detailed comments, is available on [Patreon](https://www.patreon.com/posts/shader-story-141647294).
-
 ---
 
 ### Basic idea
@@ -52,7 +51,6 @@ Then the gradient is turned into bands: instead of keeping it smooth, the bright
 Dedicated properties control the smoothness: they define how many bands appear and how wide each one is. More steps give a smoother look; fewer steps give bold, stylized shading.
 
 Optionally, a half-step factor shifts the light bands slightly, helping to center them and avoid harsh transitions.
-
 
 ### Equation
 

@@ -16,9 +16,10 @@ Half-Lambertian lighting is an alternative that softens this transition. It ensu
 
 ---
 
+Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-140108682).
+
 ```hlsl
 // Pseudo-code (Complete per-vertex and per-pixel implementations, with detailed comments, are available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-140108682
 
 
 // Inputs: normalWS (world normal), lightDir (directional light), lightColor, attenuation, wrap factor, contrast
@@ -38,8 +39,6 @@ float3 colorOutput = baseColor x colorDiffuse
 
 ```
 
-Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-140108682).
-
 ---
 
 ### Basic idea
@@ -51,7 +50,6 @@ Complete per-vertex and per-pixel implementations, with detailed comments, are a
 - Contrast control: An exponent parameter adjusts how quickly the shading transitions between lit and unlit. Higher contrast yields sharper highlights, while lower contrast gives a softer gradient.
 
 This lighting model is especially useful in stylized rendering or cases where strict physical accuracy is less important than readability and softness.
-
 
 ### Half-Lambertian Equation
 

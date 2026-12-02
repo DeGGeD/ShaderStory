@@ -16,9 +16,10 @@ Originally popularized in sculpting software like ZBrush and Blender. Model allo
 
 ---
 
+Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-140584174).
+
 ```hlsl
 // Pseudo-code (Complete per-vertex and per-pixel implementations, with detailed comments, are available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-140584174
 
 
 // Inputs: normalWS - world-space normal
@@ -45,8 +46,6 @@ return half4(col_output, 1.0)
 
 ```
 
-Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-140584174).
-
 ---
 
 ### Basic idea
@@ -58,7 +57,6 @@ The **texture** itself **encodes precomputed lighting** and **reflection informa
 Because the lookup depends on the view-space normal, the **shading automatically reacts to camera movement**, mimicking real reflection behavior without actual scene lighting.
 
 This **approach completely bypasses dynamic lights, shadows, or specular calculations**. It’s effectively image-based lighting, but baked into a 2D texture.
-
 
 ### Matcap Equation
 
@@ -76,7 +74,6 @@ Where:
 Matcap shading shows that a single texture can fake complex lighting, reflections, and material depth. It is fast and flexible, and it fits stylized rendering.
 
 This lighting model remains one of the most elegant tricks in a technical artist’s toolbox. Sometimes, less really is more.
-
 
 ---
 

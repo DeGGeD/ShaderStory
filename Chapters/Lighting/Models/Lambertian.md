@@ -18,9 +18,10 @@ Its strength lies in its simplicity: brightness depends only on the cosine of th
 
 ---
 
+Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-137878509).
+
 ```hlsl
 // Pseudo-code (Complete per-vertex and per-pixel implementations, with detailed comments, are available in the related Patreon post)
-// Link: https://www.patreon.com/posts/shader-story-137878509
 
 
 float3 SurfaceColor;          // surface color
@@ -33,8 +34,6 @@ float LambertDiffuse = NdotL * SurfaceColor; // Lambert's cosine law
 float3 finalColor = LambertDiffuse * LightAttenuation * LightColor;
 
 ```
-
-Complete per-vertex and per-pixel implementations, with detailed comments, are available on [Patreon](https://www.patreon.com/posts/shader-story-137878509).
 
 ---
 
