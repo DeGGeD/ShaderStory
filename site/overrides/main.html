@@ -1336,7 +1336,10 @@
      content column gets the full width with 20pt margins (the book's mobile
      guidance). The TOC/Follow panel becomes an expandable disclosure inside
      the paper. The back-to-top pill is hidden on touch phones - it floats
-     over the paper. */
+     over the paper. The search overlay is given a full-viewport height:
+     Material's checked rule sets height:100% on the fixed inner, but that
+     resolves against the sticky header (a few px), so the results panel
+     collapses and stays invisible. 100vh/100dvh makes it fill the screen. */
   @media (max-width: 59.9375em) {
     .md-sidebar--secondary {
       display: none !important;
@@ -1348,6 +1351,17 @@
       margin: .8rem 20pt 1.6rem !important;
       padding: 1.45rem 1.25rem 1.7rem;
       border-radius: 14px;
+    }
+    .md-search__inner {
+      height: 100vh !important;
+      height: 100dvh !important;
+    }
+    /* The nested page-TOC inside the primary nav (the "navigation.indexes"
+       pattern) duplicates the "On this page" disclosure already in the
+       paper, so the drawer balloons to show both. Hide it on phones - the
+       chapter list is the only navigation the drawer needs. */
+    .md-nav--primary .md-nav--secondary {
+      display: none !important;
     }
   }
 
@@ -1485,9 +1499,15 @@
       }
     }
   }
-  /* hidden by default (desktop); the phone block above re-enables it */
-  .ss-mobile-nav {
-    display: none;
+  /* hidden by default (desktop); the phone block above re-enables it.
+     Scoped to the desktop range (min-width: 60em) and under .md-content__inner
+     (specificity 0-2-0) so it beats Material's .md-typeset details
+     { display: flow-root; } rule (0-1-1) while leaving the phone block's
+     own display:block (inside @media max-width) untouched. */
+  @media (min-width: 60em) {
+    .md-content__inner .ss-mobile-nav {
+      display: none;
+    }
   }
   </style>
 {% endblock %}
@@ -1556,7 +1576,7 @@
     <div class="md-footer-meta md-typeset">
       <div class="md-footer-meta__inner md-grid">
         <a class="ss-footer-logo" href="{{ nav.homepage.url | url }}" title="Shader Story - home" aria-label="Shader Story - home">
-          <img src="assets/images/logo.svg" alt="Shader Story">
+          <img src="{{ 'assets/images/logo.svg' | url }}" alt="Shader Story">
         </a>
         {% include "partials/copyright.html" %}
       </div>
