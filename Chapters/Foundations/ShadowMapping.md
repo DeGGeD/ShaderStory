@@ -17,7 +17,7 @@
 
 Imagine you could stand where the light stands and look out at the scene. Everything in its line of sight is lit. Anything that hides behind something else, anything the light cannot see directly, is in shadow. Shadow mapping makes exactly that viewpoint real. It renders the scene once from the light's own point of view and stores the **depth** of everything it sees. That stored depth image is the **shadow map**, and it is the light's memory of what was in front of it.
 
-Then, while you render the scene the normal way from the camera, every fragment asks a single question about that memory: *am I closer to the light than the depth the light recorded at my spot?* If you are closer, the light's line of sight to you is blocked and you are in shadow. If you are not, you are lit. That one depth comparison, run per pixel, is the entire technique.
+Then, while you render the scene the normal way from the camera, every fragment asks a single question about that memory: *am I farther from the light than the depth the light recorded at my spot?* If you are, something sits between the light and you, its line of sight to you is blocked, and you are in shadow. If you are not, you are lit. That one depth comparison, run per pixel, is the entire technique.
 
 <p align="center">
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Foundations/ShadowMapping/DA_Foundations_ShadowMapping_Figure_01.png" alt="Shader Story: Foundations - Shadow Mapping" title="Shader Story: Foundations - Shadow Mapping">
