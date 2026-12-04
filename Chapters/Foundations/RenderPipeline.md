@@ -1,6 +1,6 @@
 # Shader Story
 
-## Foundations: The Render Pipeline
+## Foundations: Render Pipeline
 
 > A shader is not a program you run. It is a small function the GPU calls, once per vertex or once per pixel, in the middle of a larger machine. To understand what your code can and cannot do, you first have to see the machine it lives inside, and how data moves through it.
 
@@ -19,7 +19,7 @@ half4 Frag(Varyings IN) : SV_Target; // runs once per fragment
 A pipeline is a fixed sequence of stages, each one doing one job, that together turn a triangle into pixels on your screen. The exact names and details differ from engine to engine, but the basic shape is the same everywhere, because it follows from how GPUs are built. Knowing that shape is what separates someone who can read any rendering API from someone who is memorizing one engine's functions.
 
 <p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Foundations/RenderPipeline/DA_Foundations_RenderPipeline_Figure_01.png" alt="Shader Story: Foundations - The Render Pipeline" title="Shader Story: Foundations - The Render Pipeline">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Foundations/RenderPipeline/DA_Foundations_RenderPipeline_Figure_01.png" alt="Shader Story: Foundations - Render Pipeline" title="Shader Story: Foundations - Render Pipeline">
 </p>
 
 ### The stages, in order
@@ -49,7 +49,7 @@ Everything else in this library is a variation on that. A lighting model is a di
 The shader makes the quiet middle stage, the rasterizer, visible. In Interpolated mode the vertex stage writes the object position into a varying, so the fragment stage shows a smooth gradient blending across each triangle. In Lit mode the same values feed the lighting pass, which is where the two stages you control, vertex and fragment, hand off through the fixed stage between them.
 
 <p align="center">
-<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Foundations/RenderPipeline/DA_Foundations_RenderPipeline_Schematic_01.svg" alt="Shader Story: Foundations: The Render Pipeline - schematic" title="Shader Story: Foundations: The Render Pipeline - schematic">
+<img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Foundations/RenderPipeline/DA_Foundations_RenderPipeline_Schematic_01.svg" alt="Shader Story: Foundations: Render Pipeline - schematic" title="Shader Story: Foundations: Render Pipeline - schematic">
 </p>
 <p align="center"><em>Illustrative schematic: The two stages you control, with the fixed rasterizer between them.</em></p>
 

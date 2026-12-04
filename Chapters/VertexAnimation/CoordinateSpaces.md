@@ -19,7 +19,7 @@ When you start moving vertices, the first question is not "what's the formula?" 
 
 - Object (model) space: the motion belongs to the asset's local frame. If the object rotates, the motion rotates with it. This is what you want for local bends, pivots, and behavior that should stay welded to the mesh.
 - World space: the motion belongs to the environment. The right choice for wind direction, waves, shockwaves, and gameplay volumes, because *many objects need to agree on the same position or direction.*
-- View (camera) space: the motion belongs to the camera. Useful for billboards, impostors, and view-dependent effects. Risky for anything that should feel physically grounded, because the motion changes relative to the viewer.
+- View (camera) space: the motion belongs to the camera. Useful for billboards and other view-dependent effects. Risky for anything that should feel physically grounded, because the motion changes relative to the viewer.
 - Clip / NDC space: projection-space tricks, outlines, screen-relative effects. A specialist lane, not a starting point for mesh deformation.
 - Screen space: UI, screen-space decals, outlines. Same story.
 
