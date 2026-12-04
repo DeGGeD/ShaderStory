@@ -1710,28 +1710,38 @@
       });
     }
 
-    Array.prototype.forEach.call(article.querySelectorAll("img"), function (i) {
-      if (i.closest("a")) return;
-      if (i.closest(".ss-hero")) return;
-      var href = i.getAttribute("src");
-      if (!href) return;
-      var isGraph = /schematic|\.svg($|\?)/i.test(href);
-      i.classList.add("ss-zoom-target");
-      i.setAttribute("tabindex", "0");
-      i.setAttribute("role", "button");
-      i.setAttribute("aria-label", "View larger image");
-      i.addEventListener("click", function () {
-        lastFocus = i;
-        openOverlay(href, i.getAttribute("alt"), isGraph);
-      });
-      i.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
+    // Binding lives in a named function so the instant-navigation glue can
+    // re-run it after Material swaps the content container (fresh <img>
+    // nodes need fresh listeners). Idempotent per image node.
+    function bindImages() {
+      var current = document.querySelector("article.md-content__inner");
+      if (!current) return;
+      Array.prototype.forEach.call(current.querySelectorAll("img"), function (i) {
+        if (i.closest("a")) return;
+        if (i.closest(".ss-hero")) return;
+        var href = i.getAttribute("src");
+        if (!href) return;
+        var isGraph = /schematic|\.svg($|\?)/i.test(href);
+        i.classList.add("ss-zoom-target");
+        i.setAttribute("tabindex", "0");
+        i.setAttribute("role", "button");
+        i.setAttribute("aria-label", "View larger image");
+        i.addEventListener("click", function () {
           lastFocus = i;
           openOverlay(href, i.getAttribute("alt"), isGraph);
-        }
+        });
+        i.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            lastFocus = i;
+            openOverlay(href, i.getAttribute("alt"), isGraph);
+          }
+        });
       });
-    });
+    }
+
+    window.__ssBindLightbox = bindImages;
+    bindImages();
   })();
 
   /* ------------------------------------------------------------------------
@@ -1742,17 +1752,22 @@
      wherever the logo points, so the whole title navigates home.
      ------------------------------------------------------------------------ */
   (function () {
-    var topics = document.querySelectorAll(
-      ".md-header__title .md-header__topic");
-    var logo = document.querySelector(".md-header__inner a.md-logo");
-    if (!topics.length || !logo) return;
-    var ellipsis = topics[0].querySelector(".md-ellipsis");
-    if (!ellipsis || ellipsis.querySelector("a")) return;
-    var a = document.createElement("a");
-    a.href = logo.getAttribute("href") || ".";
-    a.title = "Shader Story - home";
-    while (ellipsis.firstChild) a.appendChild(ellipsis.firstChild);
-    ellipsis.appendChild(a);
+    function wrapSiteName() {
+      var topics = document.querySelectorAll(
+        ".md-header__title .md-header__topic");
+      var logo = document.querySelector(".md-header__inner a.md-logo");
+      if (!topics.length || !logo) return;
+      var ellipsis = topics[0].querySelector(".md-ellipsis");
+      if (!ellipsis || ellipsis.querySelector("a")) return;
+      var a = document.createElement("a");
+      a.href = logo.getAttribute("href") || ".";
+      a.title = "Shader Story - home";
+      while (ellipsis.firstChild) a.appendChild(ellipsis.firstChild);
+      ellipsis.appendChild(a);
+    }
+
+    window.__ssWrapSiteName = wrapSiteName;
+    wrapSiteName();
   })();
 
   /* ------------------------------------------------------------------------
@@ -1846,6 +1861,11 @@
       });
     }
 
+    // exposed for the instant-navigation glue: after Material swaps the
+    // content container the sidebar is freshly rendered with every section
+    // expanded, so focusBranch has to run again.
+    window.__ssFocusNav = focusBranch;
+
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", boot);
     } else {
@@ -1915,11 +1935,129 @@
       fields.forEach(initField);
     }
 
+    // exposed for the instant-navigation glue: swapped-in content brings
+    // fresh tab nodes that need initialisation.
+    window.__ssInitCodeTabs = boot;
+
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", boot);
     } else {
       boot();
     }
+  })();
+
+  /* ------------------------------------------------------------------------
+     Instant-navigation glue.
+
+     Material's `navigation.instant` keeps the shell mounted and swaps only
+     [data-md-component=container] (main + both sidebars) on internal links,
+     so switching pages no longer rebuilds the left menu - that rebuild was
+     the visible "jump". Two things still need care after every swap:
+
+       1. The per-page theme modules above run once per real page load; they
+          are re-run here (they are all idempotent) so the focused nav,
+          lightbox, code tabs and clickable site name behave exactly as on a
+          fresh load.
+       2. The swapped-in sidebar starts scrolled to the top; we carry the
+          user's left-menu scroll position across the swap so the menu stays
+          where they were looking.
+     ------------------------------------------------------------------------ */
+  (function () {
+    "use strict";
+
+    /* Demo-backend ordering shim.
+       Material's instant navigation recreates every <script> inside the
+       swapped container in one go, without waiting for each to finish
+       loading. Pages that ship two scripts (shared demo backend + page
+       config) can therefore run their config before the backend exists.
+       The stubs below queue such early calls; when a demo backend script
+       finishes loading (the observer underneath listens for its load
+       event), queued configs are replayed through the real factory. On a
+       normal full page load the backend tag precedes the config tag in the
+       document, so the stubs stay unused and nothing changes. */
+    var demoQueue = [];
+    ["createWebGPUDemo", "createCanvas2DDemo", "createWebGLDemo"].forEach(
+      function (name) {
+        if (typeof window[name] === "function") return; // real backend present
+        window[name] = function (config) { demoQueue.push([name, config]); };
+      });
+
+    function flushDemoQueue() {
+      var pending = demoQueue.splice(0);
+      pending.forEach(function (entry) {
+        try { window[entry[0]](entry[1]); }
+        catch (err) { console.error("[shaderstory] demo init", err); }
+      });
+    }
+
+    var savedNavScroll = 0;
+
+    // capture phase: remember where the user is in the left menu, because
+    // the scrollwrap node itself gets replaced by the swap
+    document.addEventListener("scroll", function (e) {
+      var t = e.target;
+      if (t && t.classList &&
+          t.classList.contains("md-sidebar__scrollwrap") &&
+          t.closest(".md-sidebar--primary")) {
+        savedNavScroll = t.scrollTop;
+      }
+    }, true);
+
+    function restoreAndRebind() {
+      var wrap = document.querySelector(
+        ".md-sidebar--primary .md-sidebar__scrollwrap");
+      if (wrap) wrap.scrollTop = savedNavScroll;
+      if (window.__ssFocusNav) window.__ssFocusNav();
+      if (window.__ssBindLightbox) window.__ssBindLightbox();
+      if (window.__ssInitCodeTabs) window.__ssInitCodeTabs();
+      if (window.__ssWrapSiteName) window.__ssWrapSiteName();
+    }
+
+    var pending = false;
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      // first pass runs synchronously inside the mutation callback, i.e.
+      // before the browser paints the freshly injected sidebar, so collapsed
+      // branches never flash open; second pass repeats once Material's own
+      // component mounting has settled (it re-expands sections after us).
+      restoreAndRebind();
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            pending = false;
+            restoreAndRebind();
+            // backup replay: the backend script's load event is the primary
+            // trigger, but a cached script can settle before the observer
+            // attaches its listener; this pass catches that case once the
+            // frame is quiet. Replaying an empty queue is a no-op.
+            flushDemoQueue();
+          });
+        });
+      });
+    }
+
+    new MutationObserver(function (mutations) {
+      var swapped = false;
+      for (var i = 0; i < mutations.length; i++) {
+        var added = mutations[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n.nodeType !== 1) continue;
+          // demo backend scripts recreated by the swap: replay any config
+          // that ran before this file finished loading, once it has loaded
+          if (n.tagName === "SCRIPT" &&
+              /-(webgpu|canvas2d|webgl)-demo\.js(\?|$)/.test(n.src || "")) {
+            n.addEventListener("load", flushDemoQueue);
+          }
+          if (n.matches("[data-md-component=container]") ||
+              n.querySelector(":scope > [data-md-component=container]")) {
+            swapped = true;
+          }
+        }
+      }
+      if (swapped) schedule();
+    }).observe(document.documentElement, { childList: true, subtree: true });
   })();
   </script>
 

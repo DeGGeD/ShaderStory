@@ -68,6 +68,12 @@ theme:
   # so the sidebar only ever shows the chapter you are in (clicking a
   # collapsed category re-opens it).
   features:
+    # Keep the shell (header, sidebars) mounted and swap only the content on
+    # internal navigation: no full page reload, so the left menu never gets
+    # rebuilt or jumps when switching pages. `overrides/main.html` carries a
+    # small glue layer that re-runs its per-page modules after every swap.
+    - navigation.instant
+    - navigation.instant.prefetch
     - navigation.sections
     - navigation.indexes
     - navigation.top
