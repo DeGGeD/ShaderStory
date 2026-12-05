@@ -1073,10 +1073,7 @@
     display: flex;
     gap: .4rem;
   }
-  /* simple mode (figures): no zoom controls, no pan cursor */
-  .ss-lightbox--simple .ss-lightbox__btn[data-zoom] {
-    display: none;
-  }
+  /* simple mode (figures): default cursor; zoom works via wheel/pinch */
   .ss-lightbox--simple .ss-lightbox__stage,
   .ss-lightbox--simple .ss-lightbox__stage:active {
     cursor: default;
@@ -1587,10 +1584,9 @@
      Image lightbox.
 
      Node-logic schematics are dense, small-on-screen diagrams and open a
-     full diagram viewer: drag to pan, scroll or the +/- buttons to zoom,
-     Fit to reset, Esc or the close button to exit. Figures (plain screenshots
-     and images that fit the screen) open a simple lightbox: a larger view,
-     close only. Images already inside a link (e.g. the support badges) and
+     full diagram viewer. Every image can be zoomed: mouse wheel or pinch on
+     touch, drag to pan, Fit to reset. On desktop, Esc or the close button
+     exits. Images already inside a link (e.g. the support badges) and
      the landing hero are skipped.
      ------------------------------------------------------------------------ */
   (function () {
@@ -1632,9 +1628,12 @@
       graphMode = !!isGraph;
       overlay.classList.toggle("ss-lightbox--simple", !graphMode);
       overlay.setAttribute("aria-label", graphMode ? "Diagram viewer" : "Image viewer");
-      overlay.querySelector(".ss-lightbox__hint").textContent = graphMode
-        ? "Drag to pan · Scroll to zoom · Esc to close"
-        : "Esc to close";
+      var coarse = window.matchMedia("(pointer: coarse)").matches;
+      overlay.querySelector(".ss-lightbox__hint").textContent = coarse
+        ? "Pinch to zoom · Drag to pan"
+        : (graphMode
+            ? "Drag to pan · Scroll to zoom · Esc to close"
+            : "Scroll to zoom · Esc to close");
       img.onload = function () { fit(); };
       img.onerror = function () { scale = 1; tx = 0; ty = 0; apply(); };
       img.src = src;
@@ -1655,10 +1654,8 @@
       overlay.hidden = true;
       overlay.innerHTML =
         '<div class="ss-lightbox__bar">' +
-          '<span class="ss-lightbox__hint">Drag to pan &middot; Scroll to zoom &middot; Esc to close</span>' +
+          '<span class="ss-lightbox__hint">Scroll to zoom &middot; Esc to close</span>' +
           '<div class="ss-lightbox__controls">' +
-            '<button type="button" class="ss-lightbox__btn" data-zoom="in" aria-label="Zoom in">+</button>' +
-            '<button type="button" class="ss-lightbox__btn" data-zoom="out" aria-label="Zoom out">&minus;</button>' +
             '<button type="button" class="ss-lightbox__btn" data-zoom="reset" aria-label="Fit to screen">Fit</button>' +
             '<button type="button" class="ss-lightbox__btn" data-close aria-label="Close">&times;</button>' +
           '</div>' +
@@ -1668,28 +1665,48 @@
       stage = overlay.querySelector(".ss-lightbox__stage");
       img = overlay.querySelector(".ss-lightbox__img");
 
-      var dragging = false, lastX = 0, lastY = 0, moved = 0;
+      // Unified pointer handling: one pointer pans, two pointers pinch-zoom.
+      // Works for every image (graph and figure alike).
+      var pointers = new Map();
+      var pinchDist = 0, moved = 0;
+      function pointerSpan() {
+        var pts = Array.from(pointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
       stage.addEventListener("pointerdown", function (e) {
-        if (!graphMode) return;
-        dragging = true; moved = 0;
-        lastX = e.clientX; lastY = e.clientY;
-        stage.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        moved = 0;
+        if (pointers.size === 2) pinchDist = pointerSpan();
+        try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
       });
       stage.addEventListener("pointermove", function (e) {
-        if (!graphMode || !dragging) return;
-        var dx = e.clientX - lastX, dy = e.clientY - lastY;
-        lastX = e.clientX; lastY = e.clientY;
+        var prev = pointers.get(e.pointerId);
+        if (!prev) return;
+        var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+        prev.x = e.clientX; prev.y = e.clientY;
         moved += Math.abs(dx) + Math.abs(dy);
-        tx += dx; ty += dy;
-        apply();
+        if (pointers.size >= 2) {
+          var span = pointerSpan();
+          if (pinchDist > 0 && span > 0) {
+            scale = Math.min(8, Math.max(0.02, scale * (span / pinchDist)));
+            pinchDist = span;
+          }
+          apply();
+        } else if (pointers.size === 1) {
+          tx += dx; ty += dy;
+          apply();
+        }
       });
-      stage.addEventListener("pointerup", function (e) {
-        dragging = false;
-        if (moved < 4 && e.target === stage) closeOverlay();
-      });
+      function endPointer(e) {
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) pinchDist = 0;
+        if (pointers.size === 0 && moved < 4 && e.target === stage) closeOverlay();
+      }
+      stage.addEventListener("pointerup", endPointer);
+      stage.addEventListener("pointercancel", endPointer);
       stage.addEventListener("wheel", function (e) {
         e.preventDefault();
-        if (!graphMode) return;
         var factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
         scale = Math.min(8, Math.max(0.02, scale * factor));
         apply();
@@ -1697,10 +1714,7 @@
 
       overlay.querySelectorAll("[data-zoom]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var z = btn.getAttribute("data-zoom");
-          if (z === "in") scale = Math.min(8, scale * 1.25);
-          else if (z === "out") scale = Math.max(0.02, scale / 1.25);
-          else { fit(); }
+          fit();
           apply();
         });
       });
