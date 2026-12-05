@@ -32,6 +32,9 @@ When toggled, the output inverts horizontally and vertically around the center.
 ### Unity URP Shader Code
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/CommonFunctions/Negate/Negate"
 {
     Properties
