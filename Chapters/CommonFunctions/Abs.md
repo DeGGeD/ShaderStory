@@ -32,7 +32,7 @@ A toggle allows you to compare the behavior with and without the absolute value.
 
 ### Try it live
 
-> The same mirror, live: toggle the abs.
+> The same mirror, live: toggle the abs and drag the tiling.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

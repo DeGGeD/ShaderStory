@@ -32,7 +32,7 @@ The result: a stepped grid-like mask that increases or decreases in size based o
 
 ### Try it live
 
-> The same quantization, live: toggle floor or ceil and drag the tiles.
+> The same quantization, live: toggle floor or ceil and drag the tile and remap factors.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

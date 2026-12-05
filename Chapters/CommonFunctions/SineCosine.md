@@ -30,7 +30,7 @@ The result is shaped spatially using UV distance, allowing the wave to pulse or 
 
 ### Try it live
 
-> The same wave, live: toggle sin or cos and drag the frequency and speed.
+> The same pulse, live: toggle sin or cos and drag the frequency.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

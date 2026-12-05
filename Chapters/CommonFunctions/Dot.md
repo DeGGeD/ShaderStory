@@ -28,7 +28,7 @@ This shader demonstrates the dot() function by computing the angle between the s
 
 ### Try it live
 
-> The same dot product, live: drag the normal and the light.
+> The same dot product, live: drag the light direction around the sphere.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

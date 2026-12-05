@@ -30,7 +30,7 @@ The power exponent reshapes the curve: values below 1 bend it upward (fast rise)
 
 ### Try it live
 
-> The same power reshape, live: drag the exponent.
+> The same power reshape, live: drag the exponent and toggle the graph line.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

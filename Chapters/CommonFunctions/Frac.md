@@ -30,7 +30,7 @@ This shader uses frac() to wrap the UV coordinates repeatedly based on a tiling 
 
 ### Try it live
 
-> The same fractional part, live: drag the tiling and the speed.
+> The same fractional part, live: drag the tiling.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

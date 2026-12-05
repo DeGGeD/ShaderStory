@@ -28,7 +28,7 @@ This shader demonstrates a color blend using lerp() across the horizontal UV (x)
 
 ### Try it live
 
-> The same blend, live: drag the blend factor and watch the blend shift across the axis.
+> The same blend, live: pick both tints and watch the ramp change.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

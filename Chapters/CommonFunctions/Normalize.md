@@ -29,7 +29,7 @@ You’ll see the difference between raw interpolated colors vs. normalized vecto
 
 ### Try it live
 
-> The same normalized direction, live: drag the vector.
+> The same normalized color, live: toggle normalize and watch the brightness change.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

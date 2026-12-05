@@ -28,7 +28,7 @@ This shader visualizes how length() measures the magnitude of an object-space po
 
 ### Try it live
 
-> The same radial glow, live: drag the radius.
+> The same length field, live: drag the direction vector.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

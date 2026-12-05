@@ -31,7 +31,7 @@ Toggling between exp() and exp2() helps compare their rate of change.
 
 ### Try it live
 
-> The same exponential response, live: toggle exp or exp2 and drag the scale.
+> The same exponential response, live: toggle exp or exp2 and drag the factor.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

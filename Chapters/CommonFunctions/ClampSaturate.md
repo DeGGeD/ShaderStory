@@ -30,7 +30,7 @@ Use the toggle to switch between them and observe how glow behavior changes base
 
 ### Try it live
 
-> The same clamp and saturate, live: toggle between them and drag the range.
+> The same clamp and saturate, live: toggle between them and drag the glow and range.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

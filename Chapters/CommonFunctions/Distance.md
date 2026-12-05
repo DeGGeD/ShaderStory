@@ -28,7 +28,7 @@ This shader visualizes how distance() calculates the separation between world-sp
 
 ### Try it live
 
-> The same point-distance falloff, live: drag the center.
+> The same point-distance falloff, live: drag the center and the contrast.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>

@@ -34,7 +34,7 @@ You can toggle between the two functions to observe their curve shapes:
 
 ### Try it live
 
-> The same square-root curve, live: toggle sqrt or rsqrt and drag the scale.
+> The same square-root curve, live: toggle sqrt or rsqrt and watch the curve.
 
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
