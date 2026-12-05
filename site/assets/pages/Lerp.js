@@ -2,24 +2,21 @@
    Lerp.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Lerp.shader from the chapter:
+     return half4(lerp(_Tint_01.xyz, _Tint_02.xyz, uv.x), 1.0)
+   The factor is purely uv.x; the interactivity lives in the two tints, just
+   like the URP Properties block (_Tint_01 red, _Tint_02 blue).
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Lerp',
-  subtitle: 'Blend two tints across the axis. Drag the factor and watch the blend shift.',
+  subtitle: 'lerp(tint01, tint02, uv.x): a straight blend across the axis. Pick both tints.',
 
   view: 'flat',
 
   properties: [
-    { id: 'blend', label: 'Blend Factor', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.5 },
+    { id: 'tint01', label: 'Tint_01', type: 'color', default: '#ff0000' },
+    { id: 'tint02', label: 'Tint_02', type: 'color', default: '#0000ff' },
   ],
 
   shaders: {
@@ -38,19 +35,10 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
-
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let colorA = vec3<f32>(1.0, 0.0, 0.0);
-        let colorB = vec3<f32>(0.0, 0.0, 1.0);
-        // The factor runs along the axis (like the Unity shader's uv.x).
-        // The blend factor slider shifts the whole gradient: at the middle
-        // the full 0-1 ramp is visible, at the extremes the ramp compresses.
-        let t = clamp(uv.x + (uniforms.blend - 0.5), 0.0, 1.0);
-        return vec4<f32>(mix(colorA, colorB, t), 1.0);
+        let tintA = vec3<f32>(uniforms.tint01R, uniforms.tint01G, uniforms.tint01B);
+        let tintB = vec3<f32>(uniforms.tint02R, uniforms.tint02G, uniforms.tint02B);
+        return vec4<f32>(mix(tintA, tintB, uv.x), 1.0);
       }
     `,
   },

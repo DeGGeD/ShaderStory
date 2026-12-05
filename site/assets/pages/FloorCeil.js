@@ -2,25 +2,26 @@
    FloorCeil.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_FloorCeil.shader from the chapter:
+     uvs = saturate(frac(uv * UVTile) - 0.5)
+     uvs_remap = map(uvs, 0, 1, 0, RemapFactor)
+     ceil / floor applied in that order, then col = saturate(mul(uvs, q))
+   (HLSL mul(float2, float2) is a dot product.) Grayscale output. Properties
+   mirror the URP block: _UVTile, _RemapFactor, [Toggle(USE_CEIL)],
+   [Toggle(USE_FLOOR)].
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Floor & Ceil',
-  subtitle: 'Quantize the axis into blocks with floor or ceil.',
+  subtitle: 'Quantizes a tiled UV diamond with ceil or floor, then multiplies the axes.',
 
   view: 'flat',
 
   properties: [
-    { id: 'tiles', label: 'Tiles', type: 'slider', min: 2.0, max: 16.0, step: 1.0, default: 6.0 },
-    { id: 'useFloor', label: 'Use Floor', type: 'checkbox', default: true },
+    { id: 'uVTile', label: 'UV Tile', type: 'slider', min: 0.5, max: 10.0, step: 0.1, default: 1.0 },
+    { id: 'remapFactor', label: 'Remap Factor', type: 'slider', min: 2.0, max: 10.0, step: 0.1, default: 3.0 },
+    { id: 'useCeil', label: 'Use Ceil', type: 'checkbox', default: false },
+    { id: 'useFloor', label: 'Use Floor', type: 'checkbox', default: false },
   ],
 
   shaders: {
@@ -39,19 +40,23 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
-
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let raw = uv.x * uniforms.tiles;
-        var q = ceil(raw);
-        if (uniforms.useFloor > 0.5) {
-          q = floor(raw);
+        var uvs = fract(uv * uniforms.uVTile) - vec2<f32>(0.5);
+        uvs = clamp(uvs, vec2<f32>(0.0), vec2<f32>(1.0));
+
+        // map(uvs, 0, 1, 0, RemapFactor)
+        var q = uvs * uniforms.remapFactor;
+
+        if (uniforms.useCeil > 0.5) {
+          q = ceil(q);
         }
-        let v = clamp(q / uniforms.tiles, 0.0, 1.0);
-        return vec4<f32>(mix(dark, accent, v), 1.0);
+        if (uniforms.useFloor > 0.5) {
+          q = floor(q);
+        }
+
+        // HLSL mul(float2, float2) is a dot product; saturate clips on screen.
+        let col = clamp(dot(uvs, q), 0.0, 1.0);
+        return vec4<f32>(col, col, col, 1.0);
       }
     `,
   },

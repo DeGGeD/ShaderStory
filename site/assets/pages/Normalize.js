@@ -2,25 +2,22 @@
    Normalize.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Normalize.shader from the chapter:
+     shape = saturate(1 - distance(remap(uv, 0..1 -> -1..1), 0))
+     col = lerp(Tint_01, Tint_02, shape), optional normalize(col)
+   Panel keeps the one teaching knob (the toggle); _Tint_01/_Tint_02 are
+   frozen as constants to keep the panel compact. The math mirrors the URP
+   shader exactly.
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Normalize',
-  subtitle: 'Normalized direction as a gradient ramp. Drag the vector.',
+  subtitle: 'A radial shape blended between two tints, then optionally normalized like the URP shader.',
 
   view: 'flat',
 
   properties: [
-    { id: 'vx', label: 'Vector X', type: 'slider', min: -1.0, max: 1.0, step: 0.05, default: 0.8 },
-    { id: 'vy', label: 'Vector Y', type: 'slider', min: -1.0, max: 1.0, step: 0.05, default: 0.5 },
+    { id: 'normalizeOn', label: 'Normalize', type: 'checkbox', default: false },
   ],
 
   shaders: {
@@ -39,16 +36,22 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
+      // Frozen presentation constants from the URP Properties block.
+      const tintA = vec3<f32>(0.910, 0.933, 0.961);
+      const tintB = vec3<f32>(0.180, 0.561, 0.878);
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let v2 = normalize(vec2<f32>(uniforms.vx, uniforms.vy) + vec2<f32>(1e-6, 1e-6));
-        let d = dot(uv - vec2<f32>(0.5, 0.5), v2);
-        let t = clamp((d / 0.7071 + 1.0) * 0.5, 0.0, 1.0);
-        return vec4<f32>(mix(dark, accent, t), 1.0);
+        // remap(uv, 0..1 -> -1..1), then radial falloff around the center.
+        let s = uv * 2.0 - vec2<f32>(1.0);
+        let lerpShape = clamp(1.0 - distance(s, vec2<f32>(0.0)), 0.0, 1.0);
+
+        var col = mix(tintA, tintB, lerpShape);
+
+        if (uniforms.normalizeOn > 0.5) {
+          col = normalize(col);
+        }
+
+        return vec4<f32>(col, 1.0);
       }
     `,
   },

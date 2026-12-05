@@ -2,25 +2,25 @@
    Sqrt.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Sqrt_Graph.shader from the chapter:
+     sqrt_output = saturate(rsqrt(uv.x + 0.001)) or saturate(sqrt(uv.x + 0.001))
+     col = lerp(Tint01, Tint02, sqrt_output), optional graph line at uv.y
+   Note the URP quirk kept as-is: on uv in [0, 1] rsqrt is >= 1, so saturate()
+   makes the inverse mode nearly flat, same as in Unity. Panel keeps the
+   teaching knobs (inverse toggle, graph toggle); _Tint01/_Tint02 and
+   _GraphLineWidth are frozen as constants to keep the panel compact. The math
+   mirrors the URP shader exactly.
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Sqrt',
-  subtitle: 'Square-root and reciprocal square-root curves. Toggle and drag the scale.',
+  subtitle: 'sqrt(x) or saturate(rsqrt(x)) with an optional graph line, as in the URP shader.',
 
   view: 'flat',
 
   properties: [
-    { id: 'scale', label: 'Scale', type: 'slider', min: 0.5, max: 4.0, step: 0.1, default: 1.0 },
-    { id: 'useRsqrt', label: 'Use Rsqrt', type: 'checkbox', default: false },
+    { id: 'inverseSqrt', label: 'Inverse Sqrt', type: 'checkbox', default: false },
+    { id: 'showGraph', label: 'Show Graph', type: 'checkbox', default: true },
   ],
 
   shaders: {
@@ -39,18 +39,28 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
+      // Frozen presentation constants from the URP Properties block.
+      const tintA = vec3<f32>(0.063, 0.094, 0.137);
+      const tintB = vec3<f32>(0.247, 0.839, 0.451);
+      const graphLineWidth = 0.02;
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        var v = sqrt(clamp(uv.x * uniforms.scale, 0.0, 1.0));
-        if (uniforms.useRsqrt > 0.5) {
-          // 1 / sqrt(x) spikes early then falls: bright at the left, fading right.
-          v = 1.0 / sqrt(uv.x * uniforms.scale + 0.05) / (1.0 / sqrt(0.05));
+        var sqrtOutput: f32;
+        if (uniforms.inverseSqrt > 0.5) {
+          // rsqrt(x) = 1 / sqrt(x); WGSL has no rsqrt builtin.
+          sqrtOutput = clamp(1.0 / sqrt(uv.x + 0.001), 0.0, 1.0);
+        } else {
+          sqrtOutput = clamp(sqrt(uv.x + 0.001), 0.0, 1.0);
         }
-        return vec4<f32>(mix(dark, accent, clamp(v, 0.0, 1.0)), 1.0);
+
+        var col = mix(tintA, tintB, sqrtOutput);
+
+        if (uniforms.showGraph > 0.5) {
+          let graphLine = clamp(1.0 - smoothstep(0.0, graphLineWidth, abs(uv.y - sqrtOutput)), 0.0, 1.0);
+          col = col + vec3<f32>(graphLine);
+        }
+
+        return vec4<f32>(col, 1.0);
       }
     `,
   },

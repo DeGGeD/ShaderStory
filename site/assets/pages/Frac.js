@@ -2,25 +2,20 @@
    Frac.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Frac.shader from the chapter:
+     return half4(frac(uv * UVTile), 0.0, 1.0)
+   so red = frac(uv.x), green = frac(uv.y), blue stays 0. Properties mirror
+   the URP block: _UVTile.
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Frac',
-  subtitle: 'Fractional part of a repeating axis. Drag the tiling and the speed.',
+  subtitle: 'The fractional part of a tiled UV, shown per channel like the URP shader.',
 
   view: 'flat',
 
   properties: [
-    { id: 'tiling', label: 'Tiling', type: 'slider', min: 1.0, max: 16.0, step: 0.5, default: 4.0 },
-    { id: 'speed', label: 'Speed', type: 'slider', min: 0.0, max: 3.0, step: 0.1, default: 0.6 },
+    { id: 'uVTile', label: 'UV Tile', type: 'slider', min: 0.5, max: 10.0, step: 0.1, default: 1.0 },
   ],
 
   shaders: {
@@ -39,14 +34,9 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
-
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let t = fract(uv.x * uniforms.tiling + uniforms.time * uniforms.speed);
-        return vec4<f32>(mix(dark, accent, t), 1.0);
+        let f = fract(uv * uniforms.uVTile);
+        return vec4<f32>(f.x, f.y, 0.0, 1.0);
       }
     `,
   },

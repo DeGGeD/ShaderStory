@@ -2,54 +2,52 @@
    Length.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Length.shader from the chapter:
+     col = saturate(length(positionOS + dir) - 1)   grayscale
+   The URP shader runs on a mesh in object space, so the grid is remapped onto
+   a unit sphere here and the demo uses an orbit camera. Properties mirror the
+   URP block: _Dir_X/_Dir_Y/_Dir_Z. Default Dir_X is offset from Unity's 0
+   because on a unit sphere dir = 0 makes length(p) exactly 1 and the output
+   uniformly black; the offset shows the iso-contour blob immediately.
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Length',
-  subtitle: 'Radial glow from the center. Drag the radius.',
-
-  view: 'flat',
+  subtitle: 'saturate(length(position + dir) - 1): iso-contours of a vector length field.',
 
   properties: [
-    { id: 'radius', label: 'Radius', type: 'slider', min: 0.5, max: 4.0, step: 0.1, default: 2.0 },
+    { id: 'dirX', label: 'Dir X', type: 'slider', min: -1.0, max: 1.0, step: 0.05, default: -0.8 },
+    { id: 'dirY', label: 'Dir Y', type: 'slider', min: -1.0, max: 1.0, step: 0.05, default: 0.0 },
+    { id: 'dirZ', label: 'Dir Z', type: 'slider', min: -1.0, max: 1.0, step: 0.05, default: 0.0 },
   ],
 
   shaders: {
 
-    /* Flat pass-through: the plane is never displaced, the interesting work
-       happens in the fragment stage. */
+    /* The grid is remapped onto a sphere so length() sees real object-space
+       positions, exactly like the URP shader on a mesh. */
     vertex: `
       fn vertexMain(position: vec3<f32>, normal: vec3<f32>, uv: vec2<f32>) -> VertexOut {
+        let theta = uv.x * 6.28318530718;
+        let phi = uv.y * 3.14159265359;
+        let p = vec3<f32>(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta));
+
         var out: VertexOut;
-        out.worldPos = position;
-        out.normalWS = normal;
+        out.worldPos = p;
+        out.normalWS = normalize(p);
         out.uv = uv;
-        out.position = camera.viewProj * vec4<f32>(position, 1.0);
+        out.position = camera.viewProj * vec4<f32>(p, 1.0);
         return out;
       }
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
-
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let d = length(uv - vec2<f32>(0.5, 0.5));
-        let v = 1.0 - clamp(d / (0.5 * uniforms.radius), 0.0, 1.0);
-        return vec4<f32>(mix(dark, accent, v), 1.0);
+        let dir = vec3<f32>(uniforms.dirX, uniforms.dirY, uniforms.dirZ);
+        let col = clamp(length(worldPos + dir) - 1.0, 0.0, 1.0);
+        return vec4<f32>(col, col, col, 1.0);
       }
     `,
   },
 
-  geometry: { width: 4, depth: 4, segments: 8 },
+  geometry: { width: 2, depth: 2, segments: 96 },
 });

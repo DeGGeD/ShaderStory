@@ -2,61 +2,58 @@
    Dot.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Dot.shader from the chapter:
+     d = saturate(dot(normalize(normalWS), normalize(_LightDir)))
+     col = lerp(_Tint_01, _Tint_02, d)
+   The URP shader shades mesh normals, so the grid is remapped onto a sphere
+   here and the demo uses an orbit camera. Panel keeps the light direction;
+   _Tint_01 (dark blue) and _Tint_02 (white) are frozen as constants to keep
+   the panel compact. The math mirrors the URP shader exactly.
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Dot',
-  subtitle: 'Lighting from vector alignment. Drag the normal and the light.',
-
-  view: 'flat',
+  subtitle: 'saturate(dot(normal, lightDir)) blended between two tints. Drag the light around the sphere.',
 
   properties: [
-    { id: 'normalAngle', label: 'Normal Angle', type: 'slider', min: -3.1416, max: 3.1416, step: 0.05, default: 0.0 },
-    { id: 'lightAngle', label: 'Light Angle', type: 'slider', min: -2.5, max: 2.5, step: 0.05, default: 0.6 },
+    { id: 'lightX', label: 'Light X', type: 'slider', min: -1.0, max: 1.0, step: 0.05, default: 0.0 },
+    { id: 'lightY', label: 'Light Y', type: 'slider', min: -1.0, max: 1.0, step: 0.05, default: 1.0 },
+    { id: 'lightZ', label: 'Light Z', type: 'slider', min: -1.0, max: 1.0, step: 0.05, default: 0.0 },
   ],
 
   shaders: {
 
-    /* Flat pass-through: the plane is never displaced, the interesting work
-       happens in the fragment stage. */
+    /* The grid is remapped onto a sphere so dot() sees real surface normals,
+       exactly like the URP shader on a mesh. */
     vertex: `
       fn vertexMain(position: vec3<f32>, normal: vec3<f32>, uv: vec2<f32>) -> VertexOut {
+        let theta = uv.x * 6.28318530718;
+        let phi = uv.y * 3.14159265359;
+        let p = vec3<f32>(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta));
+
         var out: VertexOut;
-        out.worldPos = position;
-        out.normalWS = normal;
+        out.worldPos = p;
+        out.normalWS = normalize(p);
         out.uv = uv;
-        out.position = camera.viewProj * vec4<f32>(position, 1.0);
+        out.position = camera.viewProj * vec4<f32>(p, 1.0);
         return out;
       }
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
+      // Frozen presentation constants from the URP Properties block.
+      const tintA = vec3<f32>(0.0, 0.0, 0.2);
+      const tintB = vec3<f32>(1.0);
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        // The surface fans out from the center: each point carries its own
-        // normal, spread around the average normal direction. The light is a
-        // fixed direction. The brightness is the dot product - how aligned
-        // the local normal is with the light.
-        let fan = (uv.x - 0.5) * 3.0;
-        let normal = vec2<f32>(sin(uniforms.normalAngle + fan), cos(uniforms.normalAngle + fan));
-        let light = vec2<f32>(sin(uniforms.lightAngle), cos(uniforms.lightAngle));
-        let v = clamp(dot(normal, light), 0.0, 1.0);
-        return vec4<f32>(mix(dark, accent, v), 1.0);
+        let n = normalize(normalWS);
+        let l = normalize(vec3<f32>(uniforms.lightX, uniforms.lightY, uniforms.lightZ));
+
+        let d = clamp(dot(n, l), 0.0, 1.0);
+        return vec4<f32>(mix(tintA, tintB, d), 1.0);
       }
     `,
   },
 
-  geometry: { width: 4, depth: 4, segments: 8 },
+  geometry: { width: 2, depth: 2, segments: 96 },
 });

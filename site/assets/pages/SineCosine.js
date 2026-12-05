@@ -2,26 +2,23 @@
    SineCosine.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_SineCosine.shader from the chapter:
+     time = _TimeParameters.x * Frequency        (_TimeParameters.x is seconds)
+     oscillation = sin(time) or cos(time)
+     shape = saturate(1 - distance(remap(uv, 0..1 -> -1..1), 0))
+     col = (oscillation - 1) + shape             grayscale radial pulse
+   Properties mirror the URP block: _Frequency, [Toggle(USE_COSINE)].
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Sine & Cosine',
-  subtitle: 'A wave along the axis. Toggle sin or cos, drag the frequency and the speed.',
+  subtitle: 'A radial pulse driven by sin or cos of time, exactly like the URP shader.',
 
   view: 'flat',
 
   properties: [
-    { id: 'frequency', label: 'Frequency', type: 'slider', min: 0.5, max: 8.0, step: 0.1, default: 2.0 },
-    { id: 'speed', label: 'Speed', type: 'slider', min: 0.0, max: 4.0, step: 0.1, default: 1.0 },
-    { id: 'useSin', label: 'Use Sin', type: 'checkbox', default: true },
+    { id: 'frequency', label: 'Frequency', type: 'slider', min: 0.01, max: 10.0, step: 0.05, default: 1.0 },
+    { id: 'useCosine', label: 'Use Cosine', type: 'checkbox', default: false },
   ],
 
   shaders: {
@@ -40,19 +37,23 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
-
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let ph = (uv.x * uniforms.frequency + uniforms.time * uniforms.speed) * 6.2831853;
-        var w = cos(ph);
-        if (uniforms.useSin > 0.5) {
-          w = sin(ph);
+        let time = uniforms.time * uniforms.frequency;
+
+        var oscillation: f32;
+        if (uniforms.useCosine > 0.5) {
+          oscillation = cos(time);
+        } else {
+          oscillation = sin(time);
         }
-        let v = (w + 1.0) * 0.5;
-        return vec4<f32>(mix(dark, accent, v), 1.0);
+
+        // remap(uv, 0..1 -> -1..1), then radial falloff around the center.
+        let shape2 = uv * 2.0 - vec2<f32>(1.0);
+        let shape = clamp(1.0 - distance(vec2<f32>(0.0), shape2), 0.0, 1.0);
+
+        oscillation = (oscillation - 1.0) + shape;
+        let col = clamp(oscillation, 0.0, 1.0);
+        return vec4<f32>(col, col, col, 1.0);
       }
     `,
   },

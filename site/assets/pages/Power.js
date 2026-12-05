@@ -2,24 +2,23 @@
    Power.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Power.shader from the chapter:
+     value = pow(abs(uv.x), _Power)
+     col = lerp(Tint01, Tint02, value), optional graph line at uv.y
+   Panel keeps the teaching knobs (power, graph toggle); _Tint01/_Tint02 and
+   _GraphLineWidth are frozen as constants to keep the panel compact. The math
+   mirrors the URP shader exactly.
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Power',
-  subtitle: 'Reshape the gradient with an exponent. Values below 1 rise fast, above 1 rise slowly.',
+  subtitle: 'pow(abs(uv.x), power) with an optional graph line, as in the URP shader.',
 
   view: 'flat',
 
   properties: [
-    { id: 'exponent', label: 'Exponent', type: 'slider', min: 0.2, max: 4.0, step: 0.05, default: 2.0 },
+    { id: 'power', label: 'Power', type: 'slider', min: 0.01, max: 10.0, step: 0.05, default: 2.0 },
+    { id: 'showGraph', label: 'Show Graph', type: 'checkbox', default: true },
   ],
 
   shaders: {
@@ -38,14 +37,21 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
+      // Frozen presentation constants from the URP Properties block.
+      const tintA = vec3<f32>(0.063, 0.094, 0.137);
+      const tintB = vec3<f32>(0.247, 0.839, 0.451);
+      const graphLineWidth = 0.02;
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let v = pow(uv.x, uniforms.exponent);
-        return vec4<f32>(mix(dark, accent, clamp(v, 0.0, 1.0)), 1.0);
+        let valueForViz = pow(abs(uv.x), uniforms.power);
+        var col = mix(tintA, tintB, valueForViz);
+
+        if (uniforms.showGraph > 0.5) {
+          let graphLine = clamp(1.0 - smoothstep(0.0, graphLineWidth, abs(uv.y - valueForViz)), 0.0, 1.0);
+          col = col + vec3<f32>(graphLine);
+        }
+
+        return vec4<f32>(col, 1.0);
       }
     `,
   },

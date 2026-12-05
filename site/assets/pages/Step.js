@@ -2,24 +2,20 @@
    Step.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Step.shader from the chapter:
+     col_step = step(_Step, uv.x)   grayscale output
+   Properties mirror the URP block: _Step. Default is 0.5 instead of Unity's
+   1.0 because at 1.0 the whole plane is black until the edge reaches it.
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Step',
-  subtitle: 'A hard threshold on the horizontal axis. Drag the edge.',
+  subtitle: 'step(edge, uv.x) as a hard cutoff, same as the URP shader.',
 
   view: 'flat',
 
   properties: [
-    { id: 'threshold', label: 'Threshold', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.5 },
+    { id: 'stepVal', label: 'Step', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.5 },
   ],
 
   shaders: {
@@ -38,14 +34,9 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
-
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let s = step(uniforms.threshold, uv.x);
-        return vec4<f32>(mix(dark, accent, s), 1.0);
+        let colStep = step(uniforms.stepVal, uv.x);
+        return vec4<f32>(colStep, colStep, colStep, 1.0);
       }
     `,
   },

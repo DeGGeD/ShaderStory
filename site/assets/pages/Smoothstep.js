@@ -2,25 +2,24 @@
    Smoothstep.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Smoothstep.shader from the chapter:
+     edge_step = smoothstep(StepEdgeStart, StepEdgeEnd, uv.x)
+     col = lerp(Tint01, Tint02, edge_step)
+   The smoothstep is written out by hand (t*t*(3-2t)) so reversed edges behave
+   like HLSL instead of hitting WGSL's undefined case. Panel keeps the two
+   edges; _Tint01/_Tint02 are frozen as constants to keep the panel compact.
+   The math mirrors the URP shader exactly.
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Smoothstep',
-  subtitle: 'A smooth transition between two edges. Drag both sides of the band.',
+  subtitle: 'smoothstep between two edges, blended between the tints like the URP shader.',
 
   view: 'flat',
 
   properties: [
-    { id: 'edge0', label: 'Edge Start', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.25 },
-    { id: 'edge1', label: 'Edge End', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.75 },
+    { id: 'edgeStart', label: 'Step Edge Start', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.25 },
+    { id: 'edgeEnd', label: 'Step Edge End', type: 'slider', min: 0.0, max: 1.0, step: 0.01, default: 0.75 },
   ],
 
   shaders: {
@@ -39,14 +38,16 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
+      // Frozen presentation constants from the URP Properties block.
+      const tintA = vec3<f32>(0.063, 0.094, 0.137);
+      const tintB = vec3<f32>(0.247, 0.839, 0.451);
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        let s = smoothstep(min(uniforms.edge0, uniforms.edge1), max(uniforms.edge0, uniforms.edge1), uv.x);
-        return vec4<f32>(mix(dark, accent, s), 1.0);
+        // smoothstep(edgeStart, edgeEnd, x), hand-written for reversed edges.
+        let t = clamp((uv.x - uniforms.edgeStart) / max(uniforms.edgeEnd - uniforms.edgeStart, 1e-4), 0.0, 1.0);
+        let edgeStep = t * t * (3.0 - 2.0 * t);
+
+        return vec4<f32>(mix(tintA, tintB, edgeStep), 1.0);
       }
     `,
   },

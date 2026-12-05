@@ -2,28 +2,26 @@
    Fmod.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Fmod.shader from the chapter:
+     uv_x = uv.x + time * Speed
+     mask_line = step(Line_Width, fmod(uv_x, 1.0))
+     col = lerp(Tint_01, Tint_02, mask_line)
+   fmod keeps the sign of the numerator (unlike fract), so negative speed
+   scrolls the stripes into negative remainders and the mask goes to Tint_01,
+   exactly like in Unity. Panel keeps Speed and Line Width; _Tint_01 (white)
+   and _Tint_02 (black) are frozen as constants to keep the panel compact.
+   The math mirrors the URP shader exactly.
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Fmod',
-  subtitle: 'Remainder of a scrolling axis. Drag the scale, the speed, the modulus and the width.',
+  subtitle: 'Scrolling stripes from the signed remainder fmod(uv.x + time * speed, 1). Same math as the URP shader.',
 
   view: 'flat',
 
   properties: [
-    { id: 'scale', label: 'Scale', type: 'slider', min: 1.0, max: 16.0, step: 0.5, default: 5.0 },
-    { id: 'speed', label: 'Speed', type: 'slider', min: -4.0, max: 0.0, step: 0.1, default: -0.5 },
-    { id: 'modulus', label: 'Modulus', type: 'slider', min: 0.25, max: 2.0, step: 0.05, default: 1.0 },
-    { id: 'width', label: 'Width', type: 'slider', min: 0.0, max: 0.9, step: 0.05, default: 0.2 },
-    { id: 'useFmod', label: 'Use Fmod', type: 'checkbox', default: true },
+    { id: 'lineWidth', label: 'Line Width', type: 'slider', min: 0.01, max: 2.0, step: 0.01, default: 0.2 },
+    { id: 'speed', label: 'Speed', type: 'slider', min: -5.0, max: 5.0, step: 0.1, default: 1.0 },
   ],
 
   shaders: {
@@ -42,28 +40,19 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
+      // Frozen presentation constants from the URP Properties block.
+      const tintA = vec3<f32>(1.0);
+      const tintB = vec3<f32>(0.0);
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        // The axis scrolls backwards (negative speed) so the remainder goes
-        // negative - that is where fmod and fract part ways. The scroll phase
-        // is wrapped by one stripe period, so the pattern scrolls forever
-        // without a visible jump. The phase offset keeps the difference
-        // visible right away.
-        let phase = uniforms.time * uniforms.speed;
-        let wrapped = fract(phase / uniforms.modulus) * uniforms.modulus;
-        let x = uv.x * uniforms.scale - 1.5 + wrapped;
-        var f = fract(x / uniforms.modulus);
-        if (uniforms.useFmod > 0.5) {
-          // fmod(x, m) = x - m * trunc(x / m): keeps the sign of the numerator.
-          f = (x - uniforms.modulus * trunc(x / uniforms.modulus)) / uniforms.modulus;
-        }
-        // Crisp stripes: bright where the remainder clears the width threshold.
-        let v = step(uniforms.width, f);
-        return vec4<f32>(mix(dark, accent, v), 1.0);
+        let uvX = uv.x + uniforms.time * uniforms.speed;
+
+        // fmod(uvX, 1.0) = uvX - trunc(uvX): signed remainder, keeps the sign
+        // of the numerator like HLSL fmod (fract would not).
+        let r = uvX - trunc(uvX);
+        let maskLine = step(uniforms.lineWidth, r);
+
+        return vec4<f32>(mix(tintA, tintB, maskLine), 1.0);
       }
     `,
   },
