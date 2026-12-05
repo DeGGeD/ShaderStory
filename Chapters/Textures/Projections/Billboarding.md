@@ -6,9 +6,9 @@
 
 ```hlsl
 // Rebuild the quad in the view frame, keep only x and y, done:
-float4 viewPos = TransformWorldToView(centerWS);
-viewPos.xyz   += IN.positionOS.xyz;   // local offset, now camera aligned
-OUT.positionCS = TransformViewToHClip(viewPos);
+float3 viewPos = TransformWorldToView(centerWS);  // Unity 6: float3 in, float3 out
+viewPos.xy    += IN.positionOS.xy;   // local offset, now camera aligned
+OUT.positionCS = TransformWViewToHClip(viewPos);
 ```
 
 ---
@@ -21,15 +21,15 @@ The construction the book by Pêcheux walks through, and the one this chapter us
 
 ```hlsl
 // Center of the object, carried along in view space.
-float4 centerVS = TransformWorldToView(TransformObjectToWorld(float3(0, 0, 0)));
+float3 centerVS = TransformWorldToView(TransformObjectToWorld(float3(0, 0, 0)));
 
 // The vertex: same spot, but its local x and y now live in the screen plane.
-float4 posVS = centerVS;
+float3 posVS = centerVS;
 posVS.x += IN.positionOS.x;
 posVS.y += IN.positionOS.y;
 // posVS.z is left alone, so the quad sits at the object's depth
 
-OUT.positionCS = TransformViewToHClip(posVS);
+OUT.positionCS = TransformWViewToHClip(posVS);
 ```
 
 The quad's local z is ignored, because the quad is flat and a full billboard has no depth to speak of. Every vertex ends up on the screen plane at the object's distance, which is exactly "a piece of 2D content anchored at a 3D point".
@@ -67,6 +67,26 @@ The view frame rebuild with a toggle for full, cylindrical, and off, so the diff
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// Billboarding: keeping a quad pointed at the camera.
+//
+// Grass, trees, particles, and UI in 3D space all lean on billboards. The idea
+// is to rebuild the vertex position in the view frame so the quad's local x
+// and y always land in the screen plane while its depth stays put. Three modes
+// cover most needs: off (plain transform), full billboard, and cylindrical
+// (yaw only, so tall objects do not tip over when the camera rises).
+//
+// Unity 6 / URP notes for real projects:
+// - The blend state below is premultiply (Blend One OneMinusSrcAlpha), so the
+//   fragment output must already be multiplied by alpha. If your texture is
+//   straight alpha, either premultiply in the shader or switch to
+//   Blend SrcAlpha OneMinusSrcAlpha. Mixing these up produces halos.
+// - Cylindrical mode assumes world up is +Y and the object has no roll. For
+//   objects on moving platforms, pass the rotation from C# instead of deriving
+//   it from positions.
+// - Sorting: transparent billboards still sort per renderer. For dense fields
+//   (grass) prefer alpha clip with ZWrite On over true transparency; it sorts
+//   for free and plays well with instancing.
+
 Shader "DecompiledArt/Textures/Projections/Billboarding/Billboarding"
 {
     Properties
@@ -79,14 +99,14 @@ Shader "DecompiledArt/Textures/Projections/Billboarding/Billboarding"
     SubShader
     {
         Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent" }
-        Cull Off
+        Cull Off   // billboards can end up facing away depending on mode and pivot
 
         Pass
         {
             Name "ForwardOnly"
             Tags { "LightMode" = "UniversalForward" }
-            Blend One OneMinusSrcAlpha
-            ZWrite Off
+            Blend One OneMinusSrcAlpha   // premultiplied alpha: frag must output rgb * a
+            ZWrite Off                   // standard for transparent quads
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -118,29 +138,37 @@ Shader "DecompiledArt/Textures/Projections/Billboarding/Billboarding"
                 Varyings OUT;
                 OUT.uv = IN.uv;
 
+                // The object's center in world space anchors the billboard.
                 float3 centerWS = TransformObjectToWorld(float3(0, 0, 0));
 
                 if (_Mode < 0.5h)
                 {
-                    // Off: the plain transform.
+                    // Off: the plain transform, useful as a reference mode.
                     OUT.positionCS = TransformObjectToHClip(IN.positionOS.xyz);
                 }
                 else if (_Mode < 1.5h)
                 {
-                    // Full billboard: rebuild in the view frame.
-                    float4 posVS = TransformWorldToView(centerWS);
+                    // Full billboard: move the center into view space, then add
+                    // the local x and y offsets there. In view space those axes
+                    // are already screen aligned, and keeping z untouched holds
+                    // the quad at the object's depth. Unity 6 signatures:
+                    // TransformWorldToView takes and returns float3, and the
+                    // view->clip helper is named TransformWViewToHClip.
+                    float3 posVS = TransformWorldToView(centerWS);
                     posVS.x += IN.positionOS.x;
                     posVS.y += IN.positionOS.y;
-                    OUT.positionCS = TransformViewToHClip(posVS);
+                    OUT.positionCS = TransformWViewToHClip(posVS);
                 }
                 else
                 {
-                    // Cylindrical: swing around world up only.
-                    // Rotate the local offset by the angle from object to camera.
+                    // Cylindrical: rotate around world up only. The angle comes
+                    // from the horizontal direction to the camera, so the quad
+                    // yaws to face you but never pitches or rolls.
                     float3 toCamWS = _WorldSpaceCameraPos - centerWS;
                     float  angle   = atan2(toCamWS.x, toCamWS.z);
                     float  c       = cos(angle);
                     float  s       = sin(angle);
+                    // Standard Y rotation applied to the local offset.
                     float3 rotated = float3(IN.positionOS.x * c - IN.positionOS.z * s,
                                              IN.positionOS.y,
                                              IN.positionOS.x * s + IN.positionOS.z * c);
@@ -152,7 +180,9 @@ Shader "DecompiledArt/Textures/Projections/Billboarding/Billboarding"
             half4 Frag(Varyings IN) : SV_Target
             {
                 half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uv);
-                return half4(_BaseColor.rgb * tex.rgb, _BaseColor.a * tex.a);
+                // Premultiply: the blend state expects rgb already scaled by a.
+                half3 color = _BaseColor.rgb * tex.rgb * (tex.a * _BaseColor.a);
+                return half4(color, tex.a * _BaseColor.a);
             }
 
             ENDHLSL

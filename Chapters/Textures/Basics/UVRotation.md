@@ -24,7 +24,7 @@ float2 pivot = half2(0.5, 0.5);
 float2 d     = uv - pivot;
 half  c      = cos(angle);
 half  s      = sin(angle);
-float2 out   = pivot + float2(dot(half2(c, s), d), dot(half2(-s, c), d));
+float2 rotatedUV = pivot + float2(dot(half2(c, s), d), dot(half2(-s, c), d));
 ```
 
 The dot products are doing the matrix multiply, one row at a time. Writing it this way keeps the code readable and is exactly as fast as the matrix form, because the compiler turns either one into the same two multiplies.
@@ -71,14 +71,32 @@ One texture, one pivot, one angle. The angle comes from a slider by default, and
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// UV rotation: turning a texture around a pivot with a 2x2 matrix.
+//
+// Rotating UVs is the standard trick for spinning fans, conveyor belts, and
+// radar sweeps without touching geometry. The math is a rotation applied to
+// the offset from the pivot: recentre, rotate, add the pivot back. Recentring
+// first is what keeps the texture spinning around its middle instead of
+// orbiting the UV origin in the corner.
+//
+// Unity 6 / URP notes for real projects:
+// - The angle property is in radians to match cos and sin directly. If artists
+//   prefer degrees, convert on the C# side or divide by 57.29578 here.
+// - Spin mode wraps time with frac() so the phase stays bounded; see the Time
+//   Overflow example for why unbounded _Time.y eventually degrades precision.
+// - Rotated UVs leave the 0..1 square, so the texture needs Repeat wrap or
+//   the corners will show clamped streaks while it spins.
+
 Shader "DecompiledArt/Textures/Basics/UVRotation/UVRotation"
 {
     Properties
     {
         _MainTex("Texture", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        // Radians, 0 to two pi. Manual mode reads this value directly.
         _Angle("Angle (radians)", Range(0, 6.2832)) = 0
         [Enum(Manual,0,Spin,1)] _Mode("Mode", Float) = 0
+        // Spin mode only: full turns per second.
         _Speed("Spin Speed", Range(0, 4)) = 1
     }
 
@@ -122,21 +140,31 @@ Shader "DecompiledArt/Textures/Basics/UVRotation/UVRotation"
             {
                 Varyings OUT;
                 OUT.positionCS = TransformObjectToHClip(IN.positionOS.xyz);
-                OUT.uv = IN.uv;
+                OUT.uv = IN.uv;   // rotation happens per fragment: cos/sin in a
+                                  // vertex shader would be cheaper but the UV
+                                  // interpolation across a spinning quad is fine here
                 return OUT;
             }
 
             half4 Frag(Varyings IN) : SV_Target
             {
+                // Spin mode derives the angle from wrapped time so the phase
+                // never grows past float precision concerns.
                 half angle = (_Mode < 0.5h) ? _Angle : frac(_Time.y * _Speed) * 6.2832h;
 
+                // Pivot at the UV center: everything rotates around this point.
                 float2 pivot = half2(0.5, 0.5);
-                float2 d     = IN.uv - pivot;
+                float2 d     = IN.uv - pivot;      // step 1: recentre on the pivot
+
+                // Step 2: the standard 2D rotation, written as two dots so no
+                // matrix constructor is needed. c and s are shared by both rows.
                 half  c      = cos(angle);
                 half  s      = sin(angle);
-                float2 out   = pivot + float2(dot(half2(c, s), d), dot(half2(-s, c), d));
+                // rotatedUV, never "out": that is a reserved HLSL keyword.
+                float2 rotatedUV = pivot + float2(dot(half2(c, s), d), dot(half2(-s, c), d));
 
-                half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, out);
+                // Step 3: add the pivot back so the rotation center is preserved.
+                half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, rotatedUV);
                 return half4(_BaseColor.rgb * tex.rgb, _BaseColor.a);
             }
 

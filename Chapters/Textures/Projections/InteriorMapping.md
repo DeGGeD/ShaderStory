@@ -30,8 +30,9 @@ The classic implementation answers that question with a **cubemap**, sampled fro
 // uv is the window's 0..1 coordinate, recentered:
 float2 c = frac(IN.uv) * 2.0 - 1.0;
 
-// The view direction in the window's tangent frame.
-float3 viewDirT = TBN * normalize(GetWorldSpaceViewDir(positionWS));
+// The view direction in the window's tangent frame. Unity 6's Metal compiler
+// wants mul(), not the matrix-times-vector operator form.
+float3 viewDirT = mul(TBN, normalize(GetWorldSpaceViewDir(positionWS)));
 
 // Dive into the room along the view's z, and out through the window in xy.
 float3 dir   = normalize(float3(c, -viewDirT.z));
@@ -67,21 +68,47 @@ The window quad with the full recenter, dive, sample chain, plus a fade to the f
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// Interior mapping: fake 3D rooms behind flat windows.
+//
+// Interior mapping (also called interior cube mapping) sells depth through a
+// window without any geometry inside the building. The window's UV becomes a
+// direction into a cubemap that stores the room's interior, and the view
+// direction supplies the parallax so the room shifts correctly as you move.
+// Skyboxes and city backdrops use the same family of tricks.
+//
+// Unity 6 / URP notes for real projects:
+// - The cube map must be authored from inside out (or flipped), because we
+//   sample along a direction that dives away from the camera through the pane.
+// - frac(IN.uv) makes each window tile repeat the room, so one facade texture
+//   can serve many window sizes. Remove the frac if your mesh UVs are already
+//   per window in 0..1.
+// - The facing fade below prevents the hard cut you get when a window is seen
+//   nearly edge on and the fake depth collapses. Tune _FadeAngle per art style;
+//   too low flickers at distance, too high kills the effect head on.
+// - TBN construction from GetVertexNormalInputs handles tangent winding for
+//   mirrored meshes; hand building half3x3 from raw tangents will flip on
+//   negative scale transforms.
+
 Shader "DecompiledArt/Textures/Projections/InteriorMapping/InteriorMapping"
 {
     Properties
     {
+        // The wall around the windows: everything that is not fake room.
         _FacadeTex("Facade Texture", 2D) = "white" {}
+        // Room interior stored inside out. Sampled along view dependent dirs.
         _RoomCube("Room Interior (inside of cube)", Cube) = "" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        // Scales how deep the dive into the cube goes. Bigger values stretch
+        // the room away from the pane; keep it near 1 unless you want a tunnel.
         _RoomDepth("Room Depth (fake)", Range(0, 2)) = 1
+        // Dot threshold where the window fades back to facade at grazing angles.
         _FadeAngle("Grading Fade (dot)", Range(0, 1)) = 0.7
     }
 
     SubShader
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
-        Cull Off
+        Cull Off   // facades are often single sided quads seen from both sides in blockouts
 
         Pass
         {
@@ -101,6 +128,9 @@ Shader "DecompiledArt/Textures/Projections/InteriorMapping/InteriorMapping"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
+                // Tangents are required to build the window's local frame.
+                // The mesh importer must calculate them (or use a model with
+                // them) or GetVertexNormalInputs falls back to derivatives.
                 float4 tangentOS  : TANGENT;
                 float2 uv         : TEXCOORD0;
             };
@@ -108,15 +138,17 @@ Shader "DecompiledArt/Textures/Projections/InteriorMapping/InteriorMapping"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float3 positionWS : TEXCOORD0;
+                float3 positionWS : TEXCOORD0;   // world pos for the view direction
                 half3  normalWS   : TEXCOORD1;
-                half3  tangentWS  : TEXCOORD2;
+                half3  tangentWS  : TEXCOORD2;    // TBN basis, all world space
                 half3  bitangentWS: TEXCOORD3;
                 float2 uv         : TEXCOORD4;
             };
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
+                // Depth scale stays float: it multiplies a view direction and
+                // feeds the cube sample, where precision shows as wobble.
                 float _RoomDepth;
                 half  _FadeAngle;
             CBUFFER_END
@@ -128,6 +160,8 @@ Shader "DecompiledArt/Textures/Projections/InteriorMapping/InteriorMapping"
                 OUT.positionWS  = TransformObjectToWorld(IN.positionOS.xyz);
                 OUT.uv          = IN.uv;
 
+                // One call builds the full world space TBN, including the
+                // handedness fix for mirrored UVs.
                 VertexNormalInputs n = GetVertexNormalInputs(IN.normalOS, IN.tangentOS);
                 OUT.normalWS    = n.normalWS;
                 OUT.tangentWS   = n.tangentWS;
@@ -137,19 +171,33 @@ Shader "DecompiledArt/Textures/Projections/InteriorMapping/InteriorMapping"
 
             half4 Frag(Varyings IN) : SV_Target
             {
-                // The facade, for the parts of the mesh that are not windows.
+                // The facade covers the whole mesh; the room only wins where
+                // showRoom says so below.
                 half3 facade = SAMPLE_TEXTURE2D(_FacadeTex, sampler_FacadeTex, IN.uv).rgb;
 
-                // The room: recenter the window, dive along the view, sample the cube.
+                // Recenter the window UV to -1..1 and repeat per tile.
                 float2 c = frac(IN.uv) * 2.0 - 1.0;
-                half3  viewDirT = half3x3(IN.tangentWS, IN.bitangentWS, IN.normalWS)
-                                  * normalize(GetWorldSpaceViewDir(IN.positionWS));
+                // View direction expressed in the window's own tangent frame,
+                // so xy are sideways offsets across the pane and z is depth.
+                // Unity 6's Metal compiler rejects the matrix-times-vector
+                // operator form with "type mismatch", so use the explicit
+                // mul() intrinsic instead; it is also the portable spelling.
+                float3 viewDirWS = normalize(GetWorldSpaceViewDir(IN.positionWS));
+                float3x3 TBN = float3x3(IN.tangentWS, IN.bitangentWS, IN.normalWS);
+                float3 viewDirT = mul(TBN, viewDirWS);
 
+                // Dive direction: out through the window in xy, into the room
+                // along the view's z. This is what creates parallax as the
+                // camera slides sideways.
                 float3 dir = normalize(float3(c, -viewDirT.z * _RoomDepth));
                 half3 room = SAMPLE_TEXTURECUBE(_RoomCube, sampler_RoomCube, dir).rgb;
 
-                // Fade to the facade when the window is viewed nearly edge on.
-                half facing = saturate(dot(normalize(IN.normalWS), -normalize(GetWorldSpaceViewDir(IN.positionWS))));
+                // Fade to facade when the pane is viewed nearly edge on, where
+                // fake depth would look like a flat sticker anyway. The dot uses
+                // the view direction as returned (toward the camera): facing
+                // surfaces land near 1 and grazing ones near 0. Negating it here
+                // would clamp every visible face to 0 and hide the room entirely.
+                half facing = saturate(dot(normalize(IN.normalWS), normalize(GetWorldSpaceViewDir(IN.positionWS))));
                 half showRoom = smoothstep(_FadeAngle * 0.5, _FadeAngle, facing);
 
                 half3 color = lerp(facade, room, showRoom);

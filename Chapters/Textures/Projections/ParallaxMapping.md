@@ -20,8 +20,9 @@ Parallax is a real effect: when you move, near things move fast and far things m
 The tangent space detail is load bearing, and it is the reason this technique lives in the same neighborhood as [Normal Maps](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Foundations/NormalMaps.md). The view direction has to be expressed in the frame where the texture lives, the frame built from the mesh's tangent, bitangent, and normal, or the shift points the wrong way and the surface appears to sink instead of rise.
 
 ```hlsl
-// View direction, carried into the texture's own frame:
-half3  viewDirT = TBN * normalize(GetWorldSpaceViewDir(positionWS));
+// View direction, carried into the texture's own frame. Unity 6's Metal
+// compiler wants mul(), not the matrix-times-vector operator form.
+float3 viewDirT = mul(TBN, normalize(GetWorldSpaceViewDir(positionWS)));
 ```
 
 <p align="center">
@@ -57,16 +58,44 @@ Single step by default, with a stepped mode that runs a short march, and a heigh
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// Parallax mapping: shifting the sample along the view by surface height.
+//
+// Parallax occlusion fakes real depth on a flat surface. A height map says how
+// far each texel sits above the base plane; the view direction says where you
+// are looking from; combining them shifts the color sample so bricks and cobbles
+// slide against each other as the camera moves. Single step mode is nearly free
+// and reads well at moderate angles; stepped (parallax occlusion) mode marches
+// along the ray for correct occlusion at a much higher cost.
+//
+// Unity 6 / URP notes for real projects:
+// - The height map must be imported as linear data, not sRGB color. A decoded
+//   height curve changes the depth profile and makes offsets wrong in ways that
+//   look like lighting bugs.
+// - viewDirT.z approaches zero at grazing angles and the offset formula divides
+//   by it; the max(z, 0.1) clamp below is not optional, it prevents UV explosions
+//   at silhouette edges.
+// - Stepped mode's sample count is a quality knob: 8 to 16 steps is the usual
+//   shipping range on desktop, 4 to 8 on mobile. Consider parallax occlusion
+//   with early out only behind a keyword so low end tiers compile it away.
+// - Clamp the marched UV back into 0..1 (done below) or Repeat wrap will show
+//   neighboring tiles sliding across the surface.
+
 Shader "DecompiledArt/Textures/Projections/ParallaxMapping/ParallaxMapping"
 {
     Properties
     {
         _MainTex("Color Texture", 2D) = "white" {}
+        // Linear data texture: red channel is height, 0 deep and 1 high.
         _HeightMap("Height Map (linear)", 2D) = "bump" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        // Depth of the fake relief in UV shifted units. Above ~0.15 the effect
+        // starts tearing visibly in single step mode.
         _Parallax("Parallax Height", Range(0, 0.3)) = 0.1
         [Enum(SingleStep,0,Stepped,1)] _Mode("Mode", Float) = 0
-        _Steps("Steps (Stepped mode)", Range(1, 16)) = 8
+        // March iterations for Stepped mode. Integer property type keeps the
+        // count a true int; more steps means more accurate occlusion and more
+        // texture reads per pixel.
+        _Steps("Steps (Stepped mode)", Integer) = 8
     }
 
     SubShader
@@ -91,7 +120,7 @@ Shader "DecompiledArt/Textures/Projections/ParallaxMapping/ParallaxMapping"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS   : NORMAL;
-                float4 tangentOS  : TANGENT;
+                float4 tangentOS  : TANGENT;   // needed for the view direction in surface frame
                 float2 uv         : TEXCOORD0;
             };
 
@@ -99,7 +128,7 @@ Shader "DecompiledArt/Textures/Projections/ParallaxMapping/ParallaxMapping"
             {
                 float4 positionCS  : SV_POSITION;
                 float3 positionWS  : TEXCOORD0;
-                half3  normalWS    : TEXCOORD1;
+                half3  normalWS    : TEXCOORD1;   // TBN basis in world space
                 half3  tangentWS   : TEXCOORD2;
                 half3  bitangentWS : TEXCOORD3;
                 float2 uv          : TEXCOORD4;
@@ -107,19 +136,22 @@ Shader "DecompiledArt/Textures/Projections/ParallaxMapping/ParallaxMapping"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
+                // Parallax height stays float: it scales the offset that gets
+                // added to UVs, and half rounding shows as stair steps.
                 float _Parallax;
                 half  _Mode;
-                half  _Steps;
+                int   _Steps;      // matches the Integer property type exactly
             CBUFFER_END
 
             Varyings Vert(Attributes IN)
             {
                 Varyings OUT;
-                VertexPositionInputs p = GetVertexPositionInputs(IN.positionOS);
+                VertexPositionInputs p = GetVertexPositionInputs(IN.positionOS.xyz);
                 OUT.positionCS  = p.positionCS;
                 OUT.positionWS  = p.positionWS;
                 OUT.uv          = IN.uv;
 
+                // Full TBN from one helper call, winding safe on mirrored meshes.
                 VertexNormalInputs n = GetVertexNormalInputs(IN.normalOS, IN.tangentOS);
                 OUT.normalWS    = n.normalWS;
                 OUT.tangentWS   = n.tangentWS;
@@ -129,31 +161,49 @@ Shader "DecompiledArt/Textures/Projections/ParallaxMapping/ParallaxMapping"
 
             half4 Frag(Varyings IN) : SV_Target
             {
-                half3x3 TBN = half3x3(IN.tangentWS, IN.bitangentWS, IN.normalWS);
-                half3  viewDirT = TBN * normalize(GetWorldSpaceViewDir(IN.positionWS));
+                // View direction in the surface's tangent frame: xy slide across
+                // the surface, z measures how head on we are looking. Unity 6's
+                // Metal compiler rejects the matrix-times-vector operator form
+                // with "type mismatch", so use the explicit mul() intrinsic
+                // instead; it is also the portable spelling.
+                float3 viewDirWS = normalize(GetWorldSpaceViewDir(IN.positionWS));
+                float3x3 TBN = float3x3(IN.tangentWS, IN.bitangentWS, IN.normalWS);
+                float3 viewDirT = mul(TBN, viewDirWS);
 
                 float2 uv = IN.uv;
                 if (_Mode < 0.5h)
                 {
-                    // Single step: one height read, one shift.
+                    // Single step: read height once and shift the sample by a
+                    // fraction of it along the view. Cheap, but tall features
+                    // never occlude anything.
                     float h = SAMPLE_TEXTURE2D(_HeightMap, sampler_HeightMap, uv).r;
+                    // The z clamp is load bearing at grazing angles: without it
+                    // the offset blows up near silhouettes.
                     uv += (viewDirT.xy / max(viewDirT.z, 0.1)) * h * _Parallax;
                 }
                 else
                 {
-                    // Stepped: march along the view until the ray crosses the height.
+                    // Stepped mode marches from the surface toward the eye and
+                    // keeps the last candidate that still sits above the height
+                    // ramp. This is what makes deep relief occlude correctly.
                     float stepSize = _Parallax / _Steps;
                     float h = SAMPLE_TEXTURE2D(_HeightMap, sampler_HeightMap, uv).r;
                     for (float i = 1.0; i <= _Steps; i++)
                     {
                         float2 candidate = uv - (viewDirT.xy / max(viewDirT.z, 0.1)) * stepSize * i;
+                        // The ramp test is a heuristic: as the march climbs, the
+                        // height it must beat shrinks, which approximates the ray
+                        // crossing the relief. Exact intersection needs more math
+                        // per step than most projects want to pay.
                         float  hNext = SAMPLE_TEXTURE2D(_HeightMap, sampler_HeightMap, candidate).r;
                         if (hNext < h * (1.0 - i / _Steps) * 0.5)
                             uv = candidate;
                     }
                 }
 
-                uv = clamp(uv, 0.0, 1.0);   // never let the march leave the surface
+                // The march can leave the island; clamp keeps neighboring tiles
+                // from sliding in when Repeat wrap is on.
+                uv = clamp(uv, 0.0, 1.0);
                 half3 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv).rgb;
                 return half4(_BaseColor.rgb * color, _BaseColor.a);
             }
