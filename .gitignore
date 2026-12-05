@@ -5,6 +5,7 @@ site/docs/
 site/out/
 site/mkdocs.yml
 site/.venv/
+site/overrides/partials/changelog-foldouts.html
 
 # Dev-only artifacts (never commit)
 site/serve.log

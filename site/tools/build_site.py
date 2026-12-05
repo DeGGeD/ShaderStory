@@ -515,7 +515,7 @@ def build_chapter_index(dir_name: str, label: str, desc: str) -> str:
 # --------------------------------------------------------------------------- #
 # Landing page
 # --------------------------------------------------------------------------- #
-def build_index() -> str:
+def build_index(changelog_html: str = "") -> str:
     L: list = []
     L += [
         "---",
@@ -558,6 +558,12 @@ def build_index() -> str:
         '<img src="Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="Buy me a coffee"></a>',
         "</div>",
         "",
+    ]
+    # Changelog foldouts: max 3 entries, newest first, newest unfolded.
+    # Rendered by tools/check_changelog.py from site/changelog/*.md.
+    if changelog_html:
+        L += ["## Changelog", "", changelog_html, ""]
+    L += [
         "## Library",
         "",
     ]
@@ -638,9 +644,28 @@ def stage_images() -> int:
 # --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
+def run_changelog_gate() -> str:
+    """Run tools/check_changelog.py; returns the rendered foldouts HTML
+    (empty string if there are no entries). Aborts the build on a gate
+    failure so a bad entry can never reach the site."""
+    import subprocess
+    check = subprocess.run(
+        [sys.executable, str(SITE / "tools" / "check_changelog.py")],
+        capture_output=True, text=True)
+    print(check.stdout.rstrip())
+    if check.returncode != 0:
+        sys.exit("error: changelog failed the humanizer gate; fix site/changelog/ entries")
+    partial = SITE / "overrides" / "partials" / "changelog-foldouts.html"
+    return partial.read_text(encoding="utf-8").strip() if partial.exists() else ""
+
+
 def main() -> None:
     if not CHAPTERS.exists():
         sys.exit(f"error: {CHAPTERS} not found - is this run from inside the ShaderStory repo?")
+
+    # 0) changelog gate: validates site/changelog/*.md and renders the
+    #    foldouts partial used by the landing page.
+    changelog_html = run_changelog_gate()
 
     # Fresh staging tree.
     if DOCS.exists():
@@ -655,7 +680,7 @@ def main() -> None:
         out.write_text(process_md(f), encoding="utf-8")
 
     # 2) landing page + per-chapter hub pages
-    (DOCS / "index.md").write_text(build_index(), encoding="utf-8")
+    (DOCS / "index.md").write_text(build_index(changelog_html), encoding="utf-8")
     for dir_name, label, desc in CATEGORIES:
         idx = DOCS / dir_name / "index.md"
         idx.parent.mkdir(parents=True, exist_ok=True)

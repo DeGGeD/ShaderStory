@@ -1,9 +1,12 @@
 {# Phone-only "On this page" / "Follow & support" disclosure, rendered inside
    the paper so the content column stays single-column on phones.
    Hidden on desktop via CSS (the right rail owns that width). #}
-{% set toc = page.toc %}
-{% if toc and toc | first and toc | first | attr("level") == 1 %}
-  {% set toc = toc[0].children %}
+{# MkDocs 1.6 made TableOfContents an Iterable, not a list: materialise it
+   once so indexing works. #}
+{% set toc_items = page.toc | list %}
+{% set toc = toc_items %}
+{% if toc_items and toc_items[0].level == 1 %}
+  {% set toc = toc_items[0].children | list %}
 {% endif %}
 {% set toc_hidden = page.meta and page.meta.hide and "toc" in page.meta.hide %}
 {% if page and page.meta and page.meta.ss_landing %}

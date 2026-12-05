@@ -525,10 +525,13 @@
     .md-sidebar--secondary:has(.ss-rail) {
       width: 4.5rem;
     }
-    .ss-rail__title { display: none; }
-    .ss-rail__link { font-size: .68rem; }
-    .ss-rail__link span { display: none; }
-    .ss-rail__link { justify-content: center; padding: .5rem .3rem; }
+    /* Icon-only treatment applies to the slim sidebar rail only. The
+       phone disclosure inside the paper reuses .ss-rail__link markup and
+       must keep its text labels. */
+    .md-sidebar--secondary .ss-rail__title { display: none; }
+    .md-sidebar--secondary .ss-rail__link { font-size: .68rem; }
+    .md-sidebar--secondary .ss-rail__link span { display: none; }
+    .md-sidebar--secondary .ss-rail__link { justify-content: center; padding: .5rem .3rem; }
     /* chapter TOC rail on phones: slim it down so the paper keeps the
        width. The rail stays visible (user preference); it just gets narrow. */
     .md-sidebar--secondary:not(:has(.ss-rail)) {
@@ -1029,6 +1032,149 @@
     line-height: 1.55;
     color: rgba(var(--ss-desk-ink-rgb), .45);
   }
+  /* changelog foldouts under the Follow UI. Max five entries, newest
+     first; each entry is a native <details> disclosure. Styled to sit
+     quietly under the follow links: hairline separators, small caps
+     summary, muted body. */
+  .ss-changelog {
+    margin-top: .35rem;
+  }
+  .ss-changelog__title {
+    margin-top: 1rem;
+  }
+  .ss-changelog__entry {
+    border-top: 1px solid rgba(var(--ss-desk-ink-rgb), .12);
+  }
+  .ss-changelog__entry summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .42rem .15rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: rgba(var(--ss-desk-ink-rgb), .72);
+    transition: color var(--ss-t) var(--ss-ease);
+  }
+  .ss-changelog__entry summary::-webkit-details-marker { display: none; }
+  .ss-changelog__entry summary::after {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--ss-t) var(--ss-ease);
+    flex: none;
+  }
+  .ss-changelog__entry[open] > summary::after {
+    transform: rotate(225deg);
+  }
+  .ss-changelog__entry summary:hover {
+    color: var(--ss-accent);
+  }
+  /* the newest entry reads as "current": accent summary text plus a
+     small dot before the label */
+  .ss-changelog__entry--new > summary {
+    color: var(--ss-accent);
+  }
+  .ss-changelog__entry--new > summary > span::before {
+    content: "";
+    display: inline-block;
+    width: .38rem;
+    height: .38rem;
+    border-radius: 50%;
+    background: var(--ss-accent);
+    margin-right: .45rem;
+    vertical-align: .08em;
+  }
+  .ss-changelog__body {
+    padding: 0 .15rem .55rem;
+    font-size: .78rem;
+    line-height: 1.5;
+    color: rgba(var(--ss-desk-ink-rgb), .6);
+  }
+  /* touch: give the foldout summaries a comfortable tap target */
+  @media (pointer: coarse) {
+    .ss-changelog__entry summary {
+      padding: .7rem .15rem;
+    }
+  }
+  .ss-changelog__body p {
+    margin: .3rem 0;
+  }
+  .ss-changelog__body ul {
+    margin: .3rem 0;
+    padding-left: 1rem;
+  }
+  .ss-changelog__body li {
+    margin: .18rem 0;
+  }
+  .ss-changelog__group {
+    margin: .5rem 0 .15rem;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(var(--ss-desk-ink-rgb), .5);
+  }
+  /* light-paper contexts (landing article body, phone disclosure):
+     remap the foldout colors from the dark rail's desk ink to the
+     article's ink variables. Material's .md-typeset details rules paint
+     the container dark navy with a blue-tinted summary, so neutralise
+     them explicitly here. */
+  .md-content__inner .ss-changelog__entry,
+  .ss-mobile-nav .ss-changelog__entry {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid rgba(var(--ss-ink-rgb), .12);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--ss-ink);
+    margin: 0;
+    page-break-inside: auto;
+  }
+  /* Paper typography: title case, bold (Typography, p. 60: bold header +
+     regular body), no uppercase kicker transform, no Material marker. */
+  .md-content__inner .ss-changelog__entry > summary,
+  .ss-mobile-nav .ss-changelog__entry > summary {
+    background: transparent;
+    color: var(--ss-ink);
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .md-content__inner .ss-changelog__entry > summary::before,
+  .ss-mobile-nav .ss-changelog__entry > summary::before,
+  .md-content__inner .ss-changelog__entry > summary::-webkit-details-marker,
+  .ss-mobile-nav .ss-changelog__entry > summary::-webkit-details-marker {
+    display: none;
+    content: none;
+    background: none;
+  }
+  .md-content__inner .ss-changelog__entry > summary:hover,
+  .ss-mobile-nav .ss-changelog__entry > summary:hover {
+    background: transparent;
+    color: var(--ss-accent-deep);
+  }
+  /* newest entry keeps the accent signal, now in title case */
+  .md-content__inner .ss-changelog__entry--new > summary,
+  .ss-mobile-nav .ss-changelog__entry--new > summary {
+    color: var(--ss-accent-deep);
+  }
+  .md-content__inner .ss-changelog__body,
+  .ss-mobile-nav .ss-changelog__body {
+    color: rgba(var(--ss-ink-rgb), .68);
+  }
+  .md-content__inner .ss-changelog__group,
+  .ss-mobile-nav .ss-changelog__group {
+    color: rgba(var(--ss-ink-rgb), .55);
+  }
 
   /* --------------------------------------- clickable article images */
   .ss-zoom-target {
@@ -1432,6 +1578,10 @@
       display: grid;
       gap: .2rem;
       padding: .15rem 0 .1rem;
+      list-style: none;
+    }
+    .md-content__inner .ss-mobile-nav .ss-rail__list li {
+      list-style: none;
     }
     .md-content__inner .ss-mobile-nav .ss-rail__link {
       color: var(--ss-ink) !important;
