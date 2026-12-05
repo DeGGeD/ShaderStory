@@ -1,10 +1,13 @@
 /* ============================================================================
    FloorCeil.js - page-specific config for the interactive demo.
+   Part of Shader Story, an open educational shader library by
+   Decompiled Art (https://github.com/DeGGeD/ShaderStory),
+   licensed under CC BY-NC 4.0.
    Backend (shared, common): ../webgpu-demo.js
 
    Faithful port of S_Func_FloorCeil.shader from the chapter:
      uvs = saturate(frac(uv * UVTile) - 0.5)
-     uvs_remap = map(uvs, 0, 1, 0, RemapFactor)
+     uvs_remap = The remap helper maps the uvs from 0..1 into 0..RemapFactor.
      ceil / floor applied in that order, then col = saturate(mul(uvs, q))
    (HLSL mul(float2, float2) is a dot product.) Grayscale output. Properties
    mirror the URP block: _UVTile, _RemapFactor, [Toggle(USE_CEIL)],
@@ -44,7 +47,7 @@ createWebGPUDemo({
         var uvs = fract(uv * uniforms.uVTile) - vec2<f32>(0.5);
         uvs = clamp(uvs, vec2<f32>(0.0), vec2<f32>(1.0));
 
-        // map(uvs, 0, 1, 0, RemapFactor)
+        // The remap helper maps the uvs from 0..1 into 0..RemapFactor.
         var q = uvs * uniforms.remapFactor;
 
         if (uniforms.useCeil > 0.5) {

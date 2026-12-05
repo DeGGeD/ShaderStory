@@ -1,5 +1,8 @@
 /* ============================================================================
    canvas2d-demo.js - shared 2D interactive demo backend (Shader Story)
+   Part of Shader Story, an open educational shader library by
+   Decompiled Art (https://github.com/DeGGeD/ShaderStory),
+   licensed under CC BY-NC 4.0.
    ============================================================================
    The *common* half of every 2D interactive demo page. It knows nothing
    about any particular pattern, chapter or geometry - it only knows how to:
@@ -50,11 +53,11 @@
 (function () {
   'use strict';
 
-  // ---------- small math helpers ----------
+  // The small math helpers are shared by every page config.
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
-  // ---------- panel / shell UI ----------
+  // Panel and shell UI: the DOM half every demo card shares.
 
   const STYLES = `
 .wgl-demo {--wgl-accent:#3fd673;--wgl-accent-deep:#0a6b47;--wgl-ink:#101823;--wgl-ink-rgb:16,24,35;--wgl-paper:#f6f8fa;--wgl-code:#0d1320;--wgl-radius:14px;--wgl-shadow:0 6px 20px rgba(0,0,0,.35),0 18px 48px rgba(0,0,0,.45);box-sizing:border-box;margin:1.4rem 0 1.8rem;border:1px solid rgba(var(--wgl-ink-rgb),.16);border-radius:var(--wgl-radius);overflow:hidden;background:var(--wgl-code);box-shadow:var(--wgl-shadow);color:var(--wgl-ink)}
@@ -146,7 +149,7 @@
     ].join('\n');
   }
 
-  // ---------- main entry ----------
+  // Main entry point; page configs call this with their own shaders.
 
   function createCanvas2DDemo(config) {
     if (!config || !Array.isArray(config.properties) || typeof config.transform !== 'function') {
@@ -195,7 +198,7 @@
     const subtitle = config.subtitle || '';
     const objectSize = (config.geometryOptions && config.geometryOptions.size) || 1.4;
 
-    // self-diagnosing status badge (visible over the viewport)
+    // A self-diagnosing status badge overlays the viewport so failures stay visible.
     let statusEl = null;
     function setStatus(text, kind) {
       if (!statusEl) return;
@@ -206,7 +209,7 @@
       statusEl = root.querySelector('.wgl-status--viewport');
     }
 
-    // --- shell ---
+    // The shell holds the viewport, canvas, status badge and property panel.
     injectStyles();
     root.classList.add('wgl-demo');
     root.replaceChildren();
@@ -256,7 +259,7 @@
     root.appendChild(shell);
     showStatus();
 
-    // --- property controls ---
+    // Property controls: one row per config property, wired into the uniforms.
     const ui = {};   // id -> { input, output } | { group } | { input }
     for (const p of props) {
       const row = el('label', 'wgl-prop' + (p.type === 'checkbox' ? ' wgl-checkbox' : ''));
@@ -315,7 +318,7 @@
       propsWrap.appendChild(row);
     }
 
-    // --- camera state ---
+    // Camera state and the framing math that keeps the object on screen.
     const camera = { scale: 64 };           // pixels per world unit
     const defaultCamera = Object.assign({}, camera);
     let dpr = 1;
@@ -345,7 +348,7 @@
       return [(px - cx) / (camera.scale * dpr), (cy - py) / (camera.scale * dpr)];
     }
 
-    // --- 2D state ---
+    // 2D state: pan and zoom while the view stays flat.
     let ctx = null;
     let rafId = 0;
     let running = true;
@@ -354,7 +357,7 @@
     let last = 0;
     let firstFrameLogged = false;
 
-    // --- events ---
+    // Events: pointer and wheel input drive the camera and zoom.
     let dragging = false;
     let lastPointer = { x: 0, y: 0 };
 
@@ -370,7 +373,7 @@
       const dxPx = e.clientX - lastPointer.x;
       const dyPx = e.clientY - lastPointer.y;
       lastPointer = { x: e.clientX, y: e.clientY };
-      // convert CSS px delta to world units (y flips)
+      // Convert the CSS pixel delta into world units; y flips on screen.
       const dx = dxPx / camera.scale;
       const dy = -dyPx / camera.scale;
       const [tx, ty] = dragProps;
@@ -436,7 +439,7 @@
     resetViewBtn.addEventListener('click', resetCamera);
     resetValBtn.addEventListener('click', resetValues);
 
-    // --- init ---
+    // Initialization: create the device, buffers and pipeline, then start rendering.
     try {
       ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('getContext("2d") returned null');
@@ -465,21 +468,21 @@
       return;
     }
 
-    // --- drawing ---
+    // Drawing order: background, grid, axes, the ghost, the object and the readout.
 
     function draw() {
       const w = canvas.width;
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // background
+      // The background fill paints the viewport before the scene draws.
       ctx.fillStyle = '#0d1320';
       ctx.fillRect(0, 0, w, h);
 
       const scale = camera.scale * dpr;
       const half = Math.max(w, h) / scale / 2 + 1;
 
-      // grid
+      // The unit grid is drawn behind the object as a reference.
       if (scene.grid) {
         ctx.strokeStyle = 'rgba(228, 236, 245, 0.08)';
         ctx.lineWidth = 1;
@@ -495,17 +498,17 @@
         ctx.stroke();
       }
 
-      // axes
+      // World axes are drawn through the origin as a reference.
       if (scene.axes) {
         ctx.lineWidth = 2;
-        // X axis
+        // The X axis line runs horizontally through the world origin.
         ctx.strokeStyle = '#e05348';
         ctx.beginPath();
         const [ax1, ay1] = worldToScreen(-half, 0);
         const [ax2, ay2] = worldToScreen(half, 0);
         ctx.moveTo(ax1, ay1); ctx.lineTo(ax2, ay2);
         ctx.stroke();
-        // Y axis
+        // The Y axis line runs vertically through the world origin.
         ctx.strokeStyle = '#4ad85c';
         ctx.beginPath();
         const [ay1b, ay2b] = worldToScreen(0, -half);
@@ -514,7 +517,7 @@
         ctx.stroke();
       }
 
-      // ghost (identity transform reference)
+      // A ghost of the object shows where the identity transform lands.
       const M = config.transform(values);
       if (scene.ghost) {
         drawSquare(ctx, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, objectSize, {
@@ -527,7 +530,7 @@
         });
       }
 
-      // object
+      // The transformed object itself is drawn through the page matrix.
       drawSquare(ctx, M, objectSize, {
         fill: '#e0a458',
         stroke: 'rgba(255,255,255,0.65)',
@@ -537,7 +540,7 @@
         tick: true,
       });
 
-      // matrix readout
+      // The matrix readout lists the current affine values as text.
       if (matrixText && M) {
         matrixText.textContent = formatMatrix(M);
       }
@@ -578,7 +581,7 @@
       }
 
       if (style.tick) {
-        // orientation dot at the top-left corner (world (-s, +s))
+        // An orientation dot marks the top-left corner of the object.
         const [tx, ty] = worldToScreen(
           M.a * -s + M.c * s + M.e,
           M.b * -s + M.d * s + M.f
@@ -592,7 +595,7 @@
       ctx.restore();
     }
 
-    // --- frame loop ---
+    // The frame loop advances time and repaints while the demo runs.
 
     function frame(now) {
       if (!running) return;

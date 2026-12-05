@@ -1,5 +1,8 @@
 /* ============================================================================
    ClampSaturate.js - page-specific config for the interactive demo.
+   Part of Shader Story, an open educational shader library by
+   Decompiled Art (https://github.com/DeGGeD/ShaderStory),
+   licensed under CC BY-NC 4.0.
    Backend (shared, common): ../webgpu-demo.js
 
    Faithful port of S_Func_ClampSaturate.shader from the chapter:
@@ -40,7 +43,7 @@ createWebGPUDemo({
     `,
 
     fragment: `
-      // Frozen presentation constants from the URP Properties block.
+      // The tint constants are frozen here; URP exposes them as properties.
       const tint = vec3<f32>(1.0);
       const glowFalloff = 0.3;
 

@@ -1,5 +1,8 @@
 /* ============================================================================
    webgl-demo.js - shared WebGL interactive demo backend (Shader Story)
+   Part of Shader Story, an open educational shader library by
+   Decompiled Art (https://github.com/DeGGeD/ShaderStory),
+   licensed under CC BY-NC 4.0.
    ============================================================================
    This file is the *common* half of every WebGL interactive demo page. It
    knows nothing about any particular pattern, shader or chapter - it only
@@ -59,7 +62,7 @@
 (function () {
   'use strict';
 
-  // ---------- small math helpers (column-major mat4) ----------
+  // The small math helpers below use column-major matrices to match WGSL.
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
@@ -91,7 +94,7 @@
   }
 
   function lookAt(eye, target, up) {
-    // z = normalize(eye - target)
+    // lookAt builds its basis from the eye direction: z = normalize(eye - target).
     const z = norm(sub(eye, target));
     const x = norm(cross(up, z));
     const y = cross(z, x);
@@ -121,7 +124,7 @@
     return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   }
 
-  // ---------- geometry generation ----------
+  // Geometry generation: a subdivided plane carrying position, normal and uv.
 
   function createCubeGeometry(size) {
     const s = size / 2;
@@ -193,14 +196,14 @@
       pushSegment(i, GRID_Y, -GRID_HALF, i, GRID_Y, GRID_HALF, ...gridColor);
       pushSegment(-GRID_HALF, GRID_Y, i, GRID_HALF, GRID_Y, i, ...gridColor);
     }
-    // world axes through the origin
+    // The world axes are drawn through the origin for reference.
     pushSegment(-AXIS_HALF, 0, 0, AXIS_HALF, 0, 0, 0.92, 0.26, 0.22); // x
     pushSegment(0, -AXIS_HALF, 0, 0, AXIS_HALF, 0, 0.30, 0.86, 0.36); // y
     pushSegment(0, 0, -AXIS_HALF, 0, 0, AXIS_HALF, 0.34, 0.56, 0.96); // z
     return new Float32Array(verts);
   }
 
-  // ---------- shader assembly (shared contract) ----------
+  // Shader assembly splices the page code into the shared prelude.
 
   function buildPrelude(props) {
     const members = props.map((p) => `uniform float u_${p.id};`).join('\n');
@@ -269,7 +272,7 @@ void main() {
 }
 `;
 
-  // ---------- panel / shell UI ----------
+  // Panel and shell UI: the DOM half every demo card shares.
 
   const STYLES = `
 .wgl-demo {--wgl-accent:#3fd673;--wgl-accent-deep:#0a6b47;--wgl-ink:#101823;--wgl-ink-rgb:16,24,35;--wgl-paper:#f6f8fa;--wgl-code:#0d1320;--wgl-radius:14px;--wgl-shadow:0 6px 20px rgba(0,0,0,.35),0 18px 48px rgba(0,0,0,.45);box-sizing:border-box;margin:1.4rem 0 1.8rem;border:1px solid rgba(var(--wgl-ink-rgb),.16);border-radius:var(--wgl-radius);overflow:hidden;background:var(--wgl-code);box-shadow:var(--wgl-shadow);color:var(--wgl-ink)}
@@ -350,7 +353,7 @@ void main() {
     return v.toFixed(decimals) + (suffix || '');
   }
 
-  // ---------- main entry ----------
+  // Main entry point; page configs call this with their own shaders.
 
   function createWebGLDemo(config) {
     if (!config || !Array.isArray(config.properties) || !config.shaders || !config.shaders.vertex || !config.shaders.fragment) {
@@ -396,7 +399,7 @@ void main() {
     const title = config.title || 'Interactive demo';
     const subtitle = config.subtitle || '';
 
-    // self-diagnosing status badge (visible over the viewport)
+    // A self-diagnosing status badge overlays the viewport so failures stay visible.
     let statusEl = null;
     function setStatus(text, kind) {
       if (!statusEl) return;
@@ -407,7 +410,7 @@ void main() {
       statusEl = root.querySelector('.wgl-status--viewport');
     }
 
-    // --- shell ---
+    // The shell holds the viewport, canvas, status badge and property panel.
     injectStyles();
     root.classList.add('wgl-demo');
     root.replaceChildren();
@@ -448,7 +451,7 @@ void main() {
     root.appendChild(shell);
     showStatus();
 
-    // --- property controls ---
+    // Property controls: one row per config property, wired into the uniforms.
     const ui = {};   // id -> { input, output }
     for (const p of props) {
       const row = el('label', 'wgl-prop' + (p.type === 'checkbox' ? ' wgl-checkbox' : ''));
@@ -507,7 +510,7 @@ void main() {
       propsWrap.appendChild(row);
     }
 
-    // --- camera state ---
+    // Camera state and the framing math that keeps the object on screen.
     const camera = { yaw: 0.65, pitch: 0.72, distance: 5.2 };
     const defaultCamera = Object.assign({}, camera);
     let aspect = 1;
@@ -525,7 +528,7 @@ void main() {
       viewProj = matMul(perspective((45 * Math.PI) / 180, aspect, 0.1, 100), view);
     }
 
-    // --- WebGL state ---
+    // WebGL state: device, buffers and programs for the canvas view.
     let gl = null;
     let program = null;
     let lineProgram = null;
@@ -544,7 +547,7 @@ void main() {
     let last = 0;
     let firstFrameLogged = false;
 
-    // --- events ---
+    // Events: pointer and wheel input drive the camera and zoom.
     let dragging = false;
     let lastPointer = { x: 0, y: 0 };
 
@@ -616,7 +619,7 @@ void main() {
     resetViewBtn.addEventListener('click', resetCamera);
     resetValBtn.addEventListener('click', resetValues);
 
-    // --- init ---
+    // Initialization: create the device, buffers and pipeline, then start rendering.
     try {
       gl = canvas.getContext('webgl', { antialias: true, alpha: false });
       if (!gl) throw new Error('getContext("webgl") returned null');
@@ -626,7 +629,7 @@ void main() {
       program = linkProgram(gl, vertexShader, fragmentShader, '[webgl-demo] shader');
       lineProgram = linkProgram(gl, LINE_VERT, LINE_FRAG, '[webgl-demo] line shader');
 
-      // uniform locations
+      // Uniform locations are cached once instead of looked up per frame.
       locs = {
         time: gl.getUniformLocation(program, 'u_time'),
         viewProj: gl.getUniformLocation(program, 'u_viewProj'),
@@ -640,7 +643,7 @@ void main() {
         viewProj: gl.getUniformLocation(lineProgram, 'u_viewProj'),
       };
 
-      // geometry
+      // Geometry buffers hold the vertex data for the subdivided plane.
       const geo = buildGeometry(config.geometry || 'cube', config.geometryOptions || {});
       indexCount = geo.indices.length;
       indexType = geo.indexType === 'u32' ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
@@ -651,7 +654,7 @@ void main() {
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.indices, gl.STATIC_DRAW);
 
-      // scene furniture
+      // Scene furniture: grid lines and axes that frame the object.
       let sceneGeometry = null;
       if (scene.grid || scene.axes) {
         sceneGeometry = buildSceneGeometry();
@@ -689,7 +692,7 @@ void main() {
       return;
     }
 
-    // --- frame loop ---
+    // The frame loop advances time and repaints while the demo runs.
 
     function resize() {
       const rect = viewport.getBoundingClientRect();
@@ -736,7 +739,7 @@ void main() {
       gl.clearColor(0.05, 0.08, 0.13, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      // cube
+      // The cube geometry provides six faces, each with its own normals.
       gl.useProgram(program);
       gl.uniform1f(locs.time, time);
       for (const p of props) {
@@ -757,7 +760,7 @@ void main() {
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
       gl.drawElements(gl.TRIANGLES, indexCount, indexType, 0);
 
-      // grid + axes
+      // The grid lines and axes are drawn behind the cube.
       if (sceneBuffer && sceneCount > 0) {
         gl.useProgram(lineProgram);
         gl.uniformMatrix4fv(lineLocs.model, false, identity());

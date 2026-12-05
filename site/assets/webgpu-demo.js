@@ -1,5 +1,8 @@
 /* ============================================================================
    webgpu-demo.js - shared WebGPU interactive demo backend (Shader Story)
+   Part of Shader Story, an open educational shader library by
+   Decompiled Art (https://github.com/DeGGeD/ShaderStory),
+   licensed under CC BY-NC 4.0.
    ============================================================================
    This file is the *common* half of every interactive demo page. It knows
    nothing about any particular pattern, shader or chapter - it only knows
@@ -44,7 +47,19 @@
      },
      geometry: { width: 4, depth: 4, segments: 96 },  // optional
      autoPauseOnReducedMotion: true,                  // optional (default true)
-   }
+
+     // Optional procedurally generated textures for fragment-stage sampling:
+     textures: [
+       { id: 'mainTex',                 // valid WGSL identifier
+         size: 256,                      // square texture edge in texels (default 256)
+         wrap: 'repeat' | 'clamp',        // default 'repeat'
+         filter: 'linear' | 'nearest',   // default 'linear'
+         generate(u, v) { return [r, g, b, a]; }, // u,v in [0,1), returns floats 0..1
+       },
+     ],
+     // Each texture entry gets its own texture + sampler binding, exposed in
+     // the fragment shader as texture_<id> / sampler_<id>. The sampler
+     // address mode and filter come from wrap / filter above.
 
    The backend assembles both shader stages as
      <prelude: Uniforms/Camera/VertexOut structs + bindings> + page code + entry point
@@ -53,7 +68,7 @@
 (function () {
   'use strict';
 
-  // ---------- small math helpers (column-major mat4, WGSL-compatible) ----------
+  // The small math helpers below use column-major matrices to match WGSL.
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
   function roundUp(v, to) { return Math.ceil(v / to) * to; }
@@ -73,7 +88,7 @@
   }
 
   function lookAt(eye, target, up) {
-    // z = normalize(eye - target)
+    // lookAt builds its basis from the eye direction: z = normalize(eye - target).
     let z = norm(sub(eye, target));
     let x = norm(cross(up, z));
     let y = cross(z, x);
@@ -113,7 +128,7 @@
     return { x: v.x / len, y: v.y / len, z: v.z / len };
   }
 
-  // ---------- mesh generation ----------
+  // Mesh generation: a subdivided plane carrying position, normal and uv.
 
   function createPlaneGeometry(width, depth, segments) {
     const segs = Math.max(8, segments | 0);
@@ -125,7 +140,7 @@
         // uv.y runs toward screen-up in the flat top-down view, so graph-like
         // patterns read with the same orientation as a front-facing Unity quad.
         const z = depth / 2 - (iy / segs) * depth;
-        // position (xyz), normal (xyz), uv (xy)
+        // Each vertex stores position (xyz), normal (xyz) and uv (xy).
         verts.push(x, 0, z, 0, 1, 0, ix / segs, iy / segs);
       }
     }
@@ -141,7 +156,7 @@
     return { verts: new Float32Array(verts), indices: new Uint32Array(indices) };
   }
 
-  // ---------- wireframe index generation ----------
+  // Wireframe indices: every triangle becomes its three edges as line segments.
 
   // Turns the triangle soup into line segments (a triangle becomes its three
   // edges) so the same displaced mesh can be drawn as a line-list overlay.
@@ -154,7 +169,7 @@
     return new Uint32Array(out);
   }
 
-  // ---------- WGSL prelude (shared contract) ----------
+  // The WGSL prelude is the shared contract between backend and page configs.
 
   function buildPrelude(props, withVertexOut) {
     const members = props.map((p) => `  ${p.id}: f32,`).join('\n');
@@ -196,8 +211,16 @@ fn main(
 `;
   }
 
-  function assembleFragmentShader(props, pageCode) {
+  function textureDeclarations(textures) {
+    if (!textures || !textures.length) return '';
+    const texLines = textures.map((t) => `@group(2) @binding(${textures.indexOf(t)}) var tex_${t.id}: texture_2d<f32>;`);
+    const sampLines = textures.map((t, i) => `@group(3) @binding(${i}) var samp_${t.id}: sampler;`);
+    return `${texLines.join('\n')}\n${sampLines.join('\n')}\n`;
+  }
+
+  function assembleFragmentShader(props, pageCode, textures) {
     return `${buildPrelude(props, false)}
+${textureDeclarations(textures || [])}
 ${pageCode}
 
 @fragment
@@ -211,7 +234,7 @@ fn main(
 `;
   }
 
-  // ---------- panel / shell UI ----------
+  // Panel and shell UI: the DOM half every demo card shares.
 
   const STYLES = `
 .wgpu-demo {--wgpu-accent:#3fd673;--wgpu-accent-deep:#0a6b47;--wgpu-ink:#101823;--wgpu-ink-rgb:16,24,35;--wgpu-paper:#f6f8fa;--wgpu-code:#0d1320;--wgpu-radius:14px;--wgpu-shadow:0 6px 20px rgba(0,0,0,.35),0 18px 48px rgba(0,0,0,.45);box-sizing:border-box;margin:1.4rem 0 1.8rem;border:1px solid rgba(var(--wgpu-ink-rgb),.16);border-radius:var(--wgpu-radius);overflow:hidden;background:var(--wgpu-code);box-shadow:var(--wgpu-shadow);color:var(--wgpu-ink)}
@@ -298,7 +321,7 @@ fn main(
     return v.toFixed(decimals);
   }
 
-  // ---------- main entry ----------
+  // Main entry point; page configs call this with their own shaders.
 
   function createWebGPUDemo(config) {
     if (!config || !Array.isArray(config.properties) || !config.shaders) {
@@ -344,7 +367,7 @@ fn main(
       else values[p.id] = p.default !== undefined ? p.default : 0;
     });
 
-    // self-diagnosing status badge (visible over the viewport)
+    // A self-diagnosing status badge overlays the viewport so failures stay visible.
     let statusEl = null;
     function setStatus(text, kind) {
       if (!statusEl) return;
@@ -352,16 +375,17 @@ fn main(
       statusEl.className = 'wgpu-status wgpu-status--viewport' + (kind ? ' wgpu-status--' + kind : '');
     }
     function showStatus() {
-      // shell is built above; grab the overlay element
+      // The shell is already built by this point, so grab the badge now.
       statusEl = root.querySelector('.wgpu-status--viewport');
     }
 
     const flat = config.view === 'flat';
+    const textures = Array.isArray(config.textures) ? config.textures : [];
     const geo = Object.assign({ width: 4, depth: 4, segments: 96 }, config.geometry || {});
     const reducedMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const autoPause = config.autoPauseOnReducedMotion !== false;
 
-    // --- graceful degradation: no WebGPU ---
+    // Graceful degradation: browsers without WebGPU get a readable fallback card.
     if (!('gpu' in navigator)) {
       renderFallback(
         root,
@@ -375,7 +399,7 @@ fn main(
     root.classList.add('wgpu-demo');
     root.replaceChildren();
 
-    // --- shell ---
+    // The shell holds the viewport, canvas, status badge and property panel.
     const shell = el('div', 'wgpu-shell');
     const viewport = el('div', 'wgpu-viewport');
     const canvas = el('canvas');
@@ -421,7 +445,7 @@ fn main(
     root.appendChild(shell);
     showStatus();
 
-    // --- property controls ---
+    // Property controls: one row per config property, wired into the uniforms.
     const ui = {};
     for (const p of props) {
       const row = el('label', 'wgpu-prop' + (p.type === 'checkbox' ? ' wgpu-checkbox' : ''));
@@ -478,7 +502,7 @@ fn main(
       propsWrap.appendChild(row);
     }
 
-    // --- camera state ---
+    // Camera state and the framing math that keeps the object on screen.
     const camera = { yaw: flat ? 0 : 0.6, pitch: flat ? Math.PI / 2 : 0.85, distance: 7.5 };
     const defaultCamera = Object.assign({}, camera);
     let zoom = 1;
@@ -516,7 +540,7 @@ fn main(
       viewProj = matMul(perspective((45 * Math.PI) / 180, aspect, 0.1, 100), view);
     }
 
-    // --- WebGPU setup (async) ---
+    // WebGPU setup: request the adapter and device, then build the pipeline.
     let device = null;
     let uniformBuffer = null;
     let cameraBuffer = null;
@@ -530,6 +554,8 @@ fn main(
     let wireframeIndexBuffer = null;
     let wireframeIndexCount = 0;
     let depthTexture = null;
+    let textureBindGroup = null;
+    let samplerBindGroup = null;
     let displayMode = 'shaded';
     let indexCount = 0;
     let context = null;
@@ -606,6 +632,10 @@ fn main(
         pass.setPipeline(pipeline);
         pass.setBindGroup(0, uniformBindGroup);
         pass.setBindGroup(1, cameraBindGroup);
+        if (textureBindGroup) {
+          pass.setBindGroup(2, textureBindGroup);
+          pass.setBindGroup(3, samplerBindGroup);
+        }
         pass.setVertexBuffer(0, vertexBuffer);
         pass.setIndexBuffer(indexBuffer, 'uint32');
         pass.drawIndexed(indexCount);
@@ -692,7 +722,7 @@ fn main(
       setStatus(paused ? 'Paused' : 'Rendering ✓', paused ? 'paused' : 'ok');
     }
 
-    // --- events ---
+    // Events: pointer and wheel input drive the camera and zoom.
     let dragging = false;
     let lastPointer = { x: 0, y: 0 };
 
@@ -731,7 +761,7 @@ fn main(
     resetBtn.addEventListener('click', resetCamera);
     resetValBtn.addEventListener('click', resetValues);
 
-    // --- init ---
+    // Initialization: create the device, buffers and pipeline, then start rendering.
     const errors = [];
     (async () => {
       try {
@@ -753,7 +783,7 @@ fn main(
         const format = navigator.gpu.getPreferredCanvasFormat();
         context.configure({ device, format, alphaMode: 'premultiplied' });
 
-        // geometry
+        // Geometry buffers hold the vertex data for the subdivided plane.
         const { verts, indices } = createPlaneGeometry(geo.width, geo.depth, geo.segments);
         indexCount = indices.length;
         vertexBuffer = device.createBuffer({ size: verts.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
@@ -776,7 +806,7 @@ fn main(
           device.queue.writeBuffer(wireframeIndexBuffer, 0, wireIndices);
         }
 
-        // uniforms
+        // The uniform buffer holds time plus one float per property.
         uniformBuffer = device.createBuffer({ size: uniformFloats * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
         cameraBuffer = device.createBuffer({ size: cameraFloats * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 
@@ -786,7 +816,9 @@ fn main(
         const cameraLayout = device.createBindGroupLayout({
           entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } }],
         });
-        const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [uniformLayout, cameraLayout] });
+
+        // Bind group layouts beyond uniforms and camera come from page-declared textures.
+        const extraLayouts = [];
 
         uniformBindGroup = device.createBindGroup({
           layout: uniformLayout,
@@ -797,9 +829,74 @@ fn main(
           entries: [{ binding: 0, resource: { buffer: cameraBuffer } }],
         });
 
-        // shaders
+        // Procedurally generated textures (optional): built on the CPU from the
+        // page config's generate(u, v) callbacks, uploaded once, sampled with a
+        // per-texture sampler that honours the configured wrap mode / filter.
+        if (textures.length) {
+          const gpuTextures = [];
+          const samplers = [];
+          for (const t of textures) {
+            const size = Math.max(1, t.size || 256);
+            const data = new Uint8Array(size * size * 4);
+            for (let y = 0; y < size; y++) {
+              for (let x = 0; x < size; x++) {
+                // Sample at texel centers, the way a real texture sampler would.
+                const rgba = t.generate((x + 0.5) / size, (y + 0.5) / size) || [0, 0, 0, 1];
+                const o = (y * size + x) * 4;
+                for (let c = 0; c < 4; c++) {
+                  const v = rgba[c] === undefined ? (c === 3 ? 1 : 0) : rgba[c];
+                  data[o + c] = Math.round(Math.min(1, Math.max(0, v)) * 255);
+                }
+              }
+            }
+            gpuTextures.push(device.createTexture({
+              size: [size, size],
+              format: 'rgba8unorm',
+              usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+            }));
+            device.queue.writeTexture({ texture: gpuTextures[gpuTextures.length - 1] }, data,
+              { offset: 0, bytesPerRow: size * 4 }, [size, size]);
+            const wrap = t.wrap === 'clamp' ? 'clamp-to-edge' : 'repeat';
+            const filter = t.filter === 'nearest' ? 'nearest' : 'linear';
+            samplers.push(device.createSampler({
+              addressModeU: wrap,
+              addressModeV: wrap,
+              magFilter: filter,
+              minFilter: filter,
+            }));
+          }
+          const textureLayout = device.createBindGroupLayout({
+            entries: textures.map((t, i) => ({
+              binding: i,
+              visibility: GPUShaderStage.FRAGMENT,
+              texture: { sampleType: 'float', viewDimension: '2d' },
+            })),
+          });
+          const samplerLayout = device.createBindGroupLayout({
+            entries: textures.map((t, i) => ({
+              binding: i,
+              visibility: GPUShaderStage.FRAGMENT,
+              sampler: { type: 'filtering' },
+            })),
+          });
+          textureBindGroup = device.createBindGroup({
+            layout: textureLayout,
+            entries: gpuTextures.map((texture, i) => ({ binding: i, resource: texture.createView() })),
+          });
+          samplerBindGroup = device.createBindGroup({
+            layout: samplerLayout,
+            entries: samplers.map((sampler, i) => ({ binding: i, resource: sampler })),
+          });
+          extraLayouts.push(textureLayout, samplerLayout);
+        }
+
+        // The shaded pipeline layout must be created after the texture block so
+        // the texture + sampler group layouts are actually present in it.
+        const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [uniformLayout, cameraLayout, ...extraLayouts] });
+
+        // Shader modules: the page code is spliced into the prelude here.
         const vertexShader = assembleVertexShader(uniformProps, config.shaders.vertex);
-        const fragmentShader = assembleFragmentShader(uniformProps, config.shaders.fragment);
+        const fragmentShader = assembleFragmentShader(uniformProps, config.shaders.fragment, textures);
         const vertexModule = device.createShaderModule({ code: vertexShader });
         const fragmentModule = device.createShaderModule({ code: fragmentShader });
 
@@ -841,8 +938,9 @@ fn main() -> @location(0) vec4<f32> {
 }
 `;
           const wireframeFragmentModule = device.createShaderModule({ code: wireframeFragmentShader });
+          const wireframePipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [uniformLayout, cameraLayout] });
           wireframePipeline = device.createRenderPipeline({
-            layout: pipelineLayout,
+            layout: wireframePipelineLayout,
             vertex: {
               module: vertexModule,
               entryPoint: 'main',
@@ -867,7 +965,7 @@ fn main() -> @location(0) vec4<f32> {
 
         setStatus(paused ? 'Paused' : 'Rendering…', paused ? 'paused' : 'ok');
 
-        // resize handling
+        // Resize handling keeps the canvas backing store in sync with the layout.
         const observer = new ResizeObserver(resize);
         observer.observe(viewport);
         resize();
@@ -882,7 +980,7 @@ fn main() -> @location(0) vec4<f32> {
       }
     })();
 
-    // keep the demo alive across soft navigations
+    // Stop the frame loop on pagehide so soft navigations do not leak it.
     window.addEventListener('pagehide', () => {
       running = false;
       if (rafId) cancelAnimationFrame(rafId);

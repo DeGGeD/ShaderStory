@@ -1,5 +1,8 @@
 /* ============================================================================
    Smoothstep.js - page-specific config for the interactive demo.
+   Part of Shader Story, an open educational shader library by
+   Decompiled Art (https://github.com/DeGGeD/ShaderStory),
+   licensed under CC BY-NC 4.0.
    Backend (shared, common): ../webgpu-demo.js
 
    Faithful port of S_Func_Smoothstep.shader from the chapter:
@@ -38,12 +41,12 @@ createWebGPUDemo({
     `,
 
     fragment: `
-      // Frozen presentation constants from the URP Properties block.
+      // The tint constants are frozen here; URP exposes them as properties.
       const tintA = vec3<f32>(0.063, 0.094, 0.137);
       const tintB = vec3<f32>(0.247, 0.839, 0.451);
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        // smoothstep(edgeStart, edgeEnd, x), hand-written for reversed edges.
+        // This is the smoothstep(edgeStart, edgeEnd, x) formula, written by hand so reversed edges behave.
         let t = clamp((uv.x - uniforms.edgeStart) / max(uniforms.edgeEnd - uniforms.edgeStart, 1e-4), 0.0, 1.0);
         let edgeStep = t * t * (3.0 - 2.0 * t);
 

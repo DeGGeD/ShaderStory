@@ -1,5 +1,8 @@
 /* ============================================================================
    Matrices.js - page-specific config for the interactive TRS demo (2D).
+   Part of Shader Story, an open educational shader library by
+   Decompiled Art (https://github.com/DeGGeD/ShaderStory),
+   licensed under CC BY-NC 4.0.
    Backend (shared, common): ../canvas2d-demo.js
 
    This file is the ONLY page-specific part of the demo:
@@ -51,11 +54,11 @@ createCanvas2DDemo({
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
 
-    // Translation lives in the last column.
+    // The translation lives in the last column of the matrix.
     const T = { a: 1, b: 0, c: 0, d: 1, e: values.translateX, f: values.translateY };
-    // Scale lives on the diagonal.
+    // The scale factors sit on the diagonal, one per axis.
     const S = { a: values.scaleX, b: 0, c: 0, d: values.scaleY, e: 0, f: 0 };
-    // Rotation mixes the axes off-diagonal.
+    // Rotation mixes the axes through the off-diagonal terms of the matrix.
     const R = { a: cos, b: sin, c: -sin, d: cos, e: 0, f: 0 };
 
     // Matrix multiply: result = A * B (B applies first).

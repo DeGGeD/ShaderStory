@@ -1,5 +1,8 @@
 /* ============================================================================
    SineWaveOffset.js - page-specific config for the interactive demo.
+   Part of Shader Story, an open educational shader library by
+   Decompiled Art (https://github.com/DeGGeD/ShaderStory),
+   licensed under CC BY-NC 4.0.
    Backend (shared, common): ../webgpu-demo.js
 
    This file is the ONLY page-specific part of the demo:
@@ -51,7 +54,7 @@ createWebGPUDemo({
         return out;
       }
 
-      // Finite-difference normal from displaced neighbors (the fix).
+      // The normal is rebuilt from finite differences of displaced neighbors.
       fn reconstructNormal(base: vec3<f32>, eps: f32) -> vec3<f32> {
         let p = displacedPosition(base);
         let px = displacedPosition(base + vec3<f32>(eps, 0.0, 0.0));

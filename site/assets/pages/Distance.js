@@ -1,5 +1,8 @@
 /* ============================================================================
    Distance.js - page-specific config for the interactive demo.
+   Part of Shader Story, an open educational shader library by
+   Decompiled Art (https://github.com/DeGGeD/ShaderStory),
+   licensed under CC BY-NC 4.0.
    Backend (shared, common): ../webgpu-demo.js
 
    Faithful port of S_Func_Distance.shader from the chapter:
@@ -40,7 +43,7 @@ createWebGPUDemo({
     `,
 
     fragment: `
-      // Frozen presentation constant from the URP Properties block.
+      // The tint constants are frozen here; URP exposes them as properties.
       const posZ = 0.75;
 
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
