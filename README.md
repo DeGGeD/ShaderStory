@@ -120,12 +120,24 @@ Time:
 - [Hex Grid](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/HexGrid.md)
 
 Noises:
-- [Perlin](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Perlin.md)
-- [Simplex](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Simplex.md)
-- [Value](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Value.md)
-- [Voronoi](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Voronoi.md)
-- [Worley](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Worley.md)
-- [Turbulence](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Turbulence.md)
+- Perlin
+  - [2D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Perlin/2D.md)
+  - [3D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Perlin/3D.md)
+- Simplex
+  - [2D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Simplex/2D.md)
+  - [3D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Simplex/3D.md)
+- Value
+  - [2D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Value/2D.md)
+  - [3D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Value/3D.md)
+- Voronoi
+  - [2D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Voronoi/2D.md)
+  - [3D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Voronoi/3D.md)
+- Worley
+  - [2D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Worley/2D.md)
+  - [3D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Worley/3D.md)
+- Turbulence
+  - [2D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Turbulence/2D.md)
+  - [3D](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Turbulence/3D.md)
 
 ### Lighting Models
 - [Lambertian](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Lighting/Models/Lambertian.md)
