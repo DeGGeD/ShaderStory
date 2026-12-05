@@ -2,24 +2,21 @@
    Abs.js - page-specific config for the interactive demo.
    Backend (shared, common): ../webgpu-demo.js
 
-   This file is the ONLY page-specific part of the demo:
-     - the shader representation (WGSL, via the shared contract)
-     - the property definitions (drives the panel + uniform buffer)
-
-   Shaders use the contract provided by the backend:
-     - `uniforms.<id>` for each property, plus `uniforms.time` (seconds)
-     - `camera.viewProj` (mat4x4<f32>) and `camera.eye` (vec3<f32>)
-     - `VertexOut` struct (backend-defined) - do NOT redefine it
+   Faithful port of S_Func_Abs.shader from the chapter:
+     abs_output = abs(frac(uv * UVTile) - 0.5)   (or without abs)
+     col = max(abs_output.x, abs_output.y)       grayscale output
+   Properties mirror the URP Properties block: _UVTile, [Toggle(USE_ABS)].
    ============================================================================ */
 createWebGPUDemo({
   root: '#wgpu-demo',
   title: 'Abs',
-  subtitle: 'Mirrored gradient around the center. Toggle the abs.',
+  subtitle: 'Mirrors the tiled UV space around the center into diamonds. Toggle abs and drag the tiling.',
 
   view: 'flat',
 
   properties: [
-    { id: 'useAbs', label: 'Use Abs', type: 'checkbox', default: true },
+    { id: 'uVTile', label: 'UV Tile', type: 'slider', min: 0.5, max: 10.0, step: 0.1, default: 1.0 },
+    { id: 'useAbs', label: 'Use Abs', type: 'checkbox', default: false },
   ],
 
   shaders: {
@@ -38,17 +35,15 @@ createWebGPUDemo({
     `,
 
     fragment: `
-
-      const dark = vec3<f32>(0.051, 0.075, 0.125);
-      const accent = vec3<f32>(0.247, 0.839, 0.451);
-
-
       fn fragmentMain(worldPos: vec3<f32>, normalWS: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-        var x = uv.x;
+        var absOutput = fract(uv * uniforms.uVTile) - vec2<f32>(0.5);
         if (uniforms.useAbs > 0.5) {
-          x = abs(uv.x - 0.5) * 2.0;
+          absOutput = abs(absOutput);
         }
-        return vec4<f32>(mix(dark, accent, clamp(x, 0.0, 1.0)), 1.0);
+        // max of the two axes, grayscale. Negative values clip to black on
+        // screen exactly like they do in the Unity render target.
+        let col = max(absOutput.x, absOutput.y);
+        return vec4<f32>(col, col, col, 1.0);
       }
     `,
   },

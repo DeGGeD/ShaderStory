@@ -121,6 +121,19 @@ def pretty(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", " ", name)
 
 
+def disambiguate(names: list[str], parents: list[Path]) -> list[str]:
+    """Prefix duplicated labels with their parent folder's pretty name.
+
+    Nested sections can hold files that share a title (e.g. 2D.md / 3D.md
+    under several noise folders); on the flat generated lists the parent
+    folder keeps them distinguishable."""
+    counts: dict[str, int] = {}
+    for n in names:
+        counts[n] = counts.get(n, 0) + 1
+    return [f"{pretty(p.name)} {n}" if counts[n] > 1 else n
+            for n, p in zip(names, parents)]
+
+
 def _first_h2(raw: str) -> str | None:
     m = re.search(r"^##\s+(.+?)\s*$", raw, re.M)
     return m.group(1).strip() if m else None
@@ -488,8 +501,11 @@ def build_chapter_index(dir_name: str, label: str, desc: str) -> str:
         L.append("")
     for sub_name, files in _sub_groups(dir_name):
         L += [f"## {sub_name}", ""]
-        for f in files:
-            name = short_title(f.read_text(encoding="utf-8"), f.stem.replace("_", " "))
+        names = disambiguate(
+            [short_title(f.read_text(encoding="utf-8"), f.stem.replace("_", " ")) for f in files],
+            [f.parent for f in files],
+        )
+        for f, name in zip(files, names):
             link = rel_link(from_dir, rel_docs(f))
             L.append(f"- [{name}]({link})")
         L.append("")
@@ -552,9 +568,12 @@ def build_index() -> str:
         L.append("")
         L.append(f"_{desc}_")
         L.append("")
-        for f in files:
+        names = disambiguate(
+            [f.stem.replace("_", " ").strip() for f in files],
+            [f.parent for f in files],
+        )
+        for f, name in zip(files, names):
             link = rel_link(".", rel_docs(f))       # from root -> .md (MkDocs rewrites)
-            name = f.stem.replace("_", " ").strip()
             L.append(f"- [{name}]({link})")
         L.append("")
 

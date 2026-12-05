@@ -24,10 +24,12 @@
      properties: [                      // drives panel + uniform buffer
        { id: 'amplitude',               // valid WGSL identifier
          label: 'Amplitude',
-         type: 'slider' | 'checkbox',
+         type: 'slider' | 'checkbox' | 'color',
          min: 0, max: 1, step: 0.01,   // slider only
-         default: 0.2 },
+         default: 0.2 },               // color: '#rrggbb'
      ],
+     // A 'color' property occupies three f32 uniform slots and is exposed in
+     // WGSL as uniforms.<id>R / <id>G / <id>B (each 0..1).
      shaders: {
        // WGSL for the vertex stage. Must define:
        //   fn vertexMain(position: vec3<f32>, normal: vec3<f32>, uv: vec2<f32>) -> VertexOut
@@ -120,7 +122,9 @@
     for (let iy = 0; iy <= segs; iy++) {
       for (let ix = 0; ix <= segs; ix++) {
         const x = -width / 2 + (ix / segs) * width;
-        const z = -depth / 2 + (iy / segs) * depth;
+        // uv.y runs toward screen-up in the flat top-down view, so graph-like
+        // patterns read with the same orientation as a front-facing Unity quad.
+        const z = depth / 2 - (iy / segs) * depth;
         // position (xyz), normal (xyz), uv (xy)
         verts.push(x, 0, z, 0, 1, 0, ix / segs, iy / segs);
       }
@@ -238,6 +242,11 @@ fn main(
 .wgpu-demo .wgpu-prop input[type="checkbox"]:checked + .wgpu-checkbox-box::after {content:"";width:.4rem;height:.4rem;background:#fff;border-radius:.1rem}
 .wgpu-demo .wgpu-prop input[type="checkbox"]:focus-visible + .wgpu-checkbox-box {outline:2px solid var(--wgpu-accent-deep);outline-offset:3px}
 .wgpu-demo .wgpu-checkbox-text {font-size:.76rem;font-weight:600;color:var(--wgpu-ink);letter-spacing:.01em}
+.wgpu-demo .wgpu-prop input[type="color"] {-webkit-appearance:none;appearance:none;width:100%;height:1.45rem;padding:0;border:1px solid rgba(var(--wgpu-ink-rgb),.28);border-radius:.45rem;background:#fff;cursor:pointer}
+.wgpu-demo .wgpu-prop input[type="color"]::-webkit-color-swatch-wrapper {padding:2px}
+.wgpu-demo .wgpu-prop input[type="color"]::-webkit-color-swatch {border:none;border-radius:.3rem}
+.wgpu-demo .wgpu-prop input[type="color"]::-moz-color-swatch {border:none;border-radius:.3rem}
+.wgpu-demo .wgpu-prop input[type="color"]:focus-visible {outline:2px solid var(--wgpu-accent-deep);outline-offset:2px}
 .wgpu-demo .wgpu-actions {display:flex;gap:.4rem;flex-wrap:wrap;border-top:1px solid rgba(var(--wgpu-ink-rgb),.14);padding-top:.6rem;margin-top:auto}
 .wgpu-demo .wgpu-btn {font-family:inherit;font-size:.7rem;font-weight:600;letter-spacing:.02em;color:var(--wgpu-ink);background:#fff;border:1px solid rgba(var(--wgpu-ink-rgb),.22);border-radius:.5rem;padding:.32rem .55rem;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .wgpu-demo .wgpu-btn:hover {transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.18);border-color:rgba(var(--wgpu-ink-rgb),.38)}
@@ -305,9 +314,33 @@ fn main(
     const props = config.properties;
     const title = config.title || 'Interactive demo';
     const subtitle = config.subtitle || '';
+
+    // Color properties expand into three f32 uniform slots (<id>R/_G/_B) so the
+    // buffer layout stays one float per slot. The panel shows a single swatch.
+    const uniformProps = [];
+    props.forEach((p) => {
+      if (p.type === 'color') {
+        uniformProps.push({ id: p.id + 'R' }, { id: p.id + 'G' }, { id: p.id + 'B' });
+      } else {
+        uniformProps.push(p);
+      }
+    });
+
+    function hexToRgb(hex) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+      const n = m ? parseInt(m[1], 16) : 0;
+      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    }
+
     const values = {};
     props.forEach((p) => {
       if (p.type === 'checkbox') values[p.id] = p.default ? 1 : 0;
+      else if (p.type === 'color') {
+        const rgb = hexToRgb(p.default);
+        values[p.id + 'R'] = rgb[0];
+        values[p.id + 'G'] = rgb[1];
+        values[p.id + 'B'] = rgb[2];
+      }
       else values[p.id] = p.default !== undefined ? p.default : 0;
     });
 
@@ -405,6 +438,22 @@ fn main(
           values[p.id] = input.checked ? 1 : 0;
         });
         ui[p.id] = { input };
+      } else if (p.type === 'color') {
+        const label = el('span', 'wgpu-prop-label');
+        label.appendChild(el('span', null, p.label));
+        const input = document.createElement('input');
+        input.type = 'color';
+        input.value = /^#[0-9a-f]{6}$/i.test(String(p.default)) ? p.default : '#ffffff';
+        input.setAttribute('aria-label', p.label);
+        input.addEventListener('input', () => {
+          const rgb = hexToRgb(input.value);
+          values[p.id + 'R'] = rgb[0];
+          values[p.id + 'G'] = rgb[1];
+          values[p.id + 'B'] = rgb[2];
+        });
+        row.appendChild(label);
+        row.appendChild(input);
+        ui[p.id] = { input };
       } else {
         const label = el('span', 'wgpu-prop-label');
         label.appendChild(el('span', null, p.label));
@@ -490,7 +539,7 @@ fn main(
     let time = 0;
     let last = 0;
 
-    const uniformCount = 1 + props.length;               // time + one f32 per property
+    const uniformCount = 1 + uniformProps.length;         // time + one f32 per uniform slot
     const uniformFloats = roundUp(uniformCount, 4);      // round to 16 bytes
     const cameraFloats = 20;                             // mat4 + vec3 + pad
 
@@ -506,7 +555,7 @@ fn main(
     function buildUniformData() {
       const data = new Float32Array(uniformFloats);
       data[0] = time;
-      props.forEach((p, i) => { data[1 + i] = values[p.id]; });
+      uniformProps.forEach((p, i) => { data[1 + i] = values[p.id]; });
       return data;
     }
 
@@ -614,11 +663,20 @@ fn main(
 
     function resetValues() {
       for (const p of props) {
-        values[p.id] = p.type === 'checkbox' ? (p.default ? 1 : 0) : (p.default !== undefined ? p.default : 0);
+        if (p.type === 'checkbox') values[p.id] = p.default ? 1 : 0;
+        else if (p.type === 'color') {
+          const rgb = hexToRgb(p.default);
+          values[p.id + 'R'] = rgb[0];
+          values[p.id + 'G'] = rgb[1];
+          values[p.id + 'B'] = rgb[2];
+        }
+        else values[p.id] = p.default !== undefined ? p.default : 0;
         const u = ui[p.id];
         if (!u) continue;
         if (p.type === 'checkbox') {
           u.input.checked = Boolean(values[p.id]);
+        } else if (p.type === 'color') {
+          u.input.value = /^#[0-9a-f]{6}$/i.test(String(p.default)) ? p.default : '#ffffff';
         } else {
           u.input.value = String(values[p.id]);
           u.output.textContent = formatValue(values[p.id], p.step);
@@ -740,8 +798,8 @@ fn main(
         });
 
         // shaders
-        const vertexShader = assembleVertexShader(props, config.shaders.vertex);
-        const fragmentShader = assembleFragmentShader(props, config.shaders.fragment);
+        const vertexShader = assembleVertexShader(uniformProps, config.shaders.vertex);
+        const fragmentShader = assembleFragmentShader(uniformProps, config.shaders.fragment);
         const vertexModule = device.createShaderModule({ code: vertexShader });
         const fragmentModule = device.createShaderModule({ code: fragmentShader });
 
