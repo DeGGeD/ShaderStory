@@ -57,6 +57,9 @@ The merged canopy with its packed pivot data: every leaf rotates from its own ba
 The full decode + rotate + debug ladder. The vertex-color gamma knob matters in practice: DCC tools often store colors in sRGB space, and skipping the correction shifts every pivot.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/PivotMotion/MultipleObjectsPivotBake/MultipleObjectsPivotBake"
 {
     Properties

@@ -50,6 +50,9 @@ One object, one pivot, and a painted influence in the vertex alpha channel. The 
 The complete pivot pattern with a property pivot, a painted influence mask, and the debug glow.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/PivotMotion/SingleObjectPivotData/SingleObjectPivotData"
 {
     Properties

@@ -46,6 +46,9 @@ Push the motion until displaced vertices leave the original bounds: the object p
 A wind deformation plus the bounds-risk visualizer: the shader measures the animated position against a bounds box (original extents + padding) and flags the vertices that would be culled.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Shipping/Bounds/Bounds"
 {
     Properties

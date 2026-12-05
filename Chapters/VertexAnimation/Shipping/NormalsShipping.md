@@ -39,6 +39,9 @@ The same deformed mesh under different normal strategies: original, bent, and re
 A bending mesh with the full decision: a wind deformation that also bends the normal (the cheap "bias" answer), a finite-difference reconstruction, and the blend between them, the one knob that ships most assets.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Shipping/NormalsShipping/NormalsShipping"
 {
     Properties

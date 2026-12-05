@@ -52,6 +52,9 @@ Three anchors, one angle. The offset slides the whole mesh in place; the rotatio
 Offset vs pivot rotation as one live switch, with a debug marker at the pivot so the anchor can be *seen*.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/PivotMotion/SingleObjectMeshPivot/SingleObjectMeshPivot"
 {
     Properties

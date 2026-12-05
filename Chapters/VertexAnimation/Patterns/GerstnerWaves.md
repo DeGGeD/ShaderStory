@@ -56,6 +56,9 @@ One wave → layered Gerstner. As waves stack with different directions, amplitu
 Up to four independent layers, all sampled from the same base position. The detail normal map only rides on top of a repaired geometric normal, large motion from geometry, micro-detail from shading.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Patterns/GerstnerWaves/GerstnerWaves"
 {
     Properties

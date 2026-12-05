@@ -52,6 +52,9 @@ Same displaced Gerstner geometry, four repair strategies on one switch. The orig
 One Gerstner surface, four methods, one honest comparison, same waves, same light, only the repair strategy changes. The final blend keeps the artistic control.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Patterns/NormalsReconstruction/NormalsReconstruction"
 {
     Properties

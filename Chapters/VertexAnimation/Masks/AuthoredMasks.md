@@ -50,6 +50,9 @@ And the data it comes from, painted in the DCC before it ever reaches the shader
 The mask-debug tool: per-channel toggles with a full-color fallback. This is the first thing to build for any authored-mask workflow; inspect the data before the data drives motion.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Masks/AuthoredMasks/AuthoredMasks"
 {
     Properties

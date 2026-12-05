@@ -38,6 +38,9 @@ A live field, moved through a surface: only the vertices inside the radius respo
 The sphere mask as a complete URP shader. The field parameters live in the material CBUFFER, so a single `MaterialPropertyBlock` from C# drives the whole population without splitting batches.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Masks/RuntimeMasks/RuntimeMasks"
 {
     Properties

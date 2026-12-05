@@ -56,6 +56,9 @@ The leaves move, but the shadow doesn't: the forward pass is deformed while the 
 The structural fix as a minimal shader: one deformation function in `HLSLINCLUDE`, three passes, two live toggles. Untoggle the shadow fix and watch the shadow detach; untoggle the depth fix and the depth buffer lies.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Shipping/PassConsistency/PassConsistency"
 {
     Properties

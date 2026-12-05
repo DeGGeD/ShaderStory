@@ -61,6 +61,9 @@ And the production side of that, where the data actually comes from. This is the
 Four data scopes, one wave. Each scope drives its own layer of displacement so you can see exactly what each ownership model does, and where the conventions have to be written down.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/DataSources/DataSources"
 {
     Properties

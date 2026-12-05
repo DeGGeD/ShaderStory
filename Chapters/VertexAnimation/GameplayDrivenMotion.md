@@ -69,6 +69,9 @@ finalMove = lerp(idleMove, animatedMove, activation) + turnTrail;
 The four states as one enum, with the mask source switchable between vertex color and UV gradient, and the gameplay inputs arriving as smoothed globals from C#.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/GameplayDrivenMotion/GameplayDrivenMotion"
 {
     Properties

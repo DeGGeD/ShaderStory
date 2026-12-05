@@ -44,6 +44,9 @@ Repetition made visible: a field running on one shared phase moves as one organi
 One wave, three desync levers exposed: per-vertex noise jitter, a per-instance band of speeds, and a masked secondary flutter. Turn the levers in order and watch the "machine" dissolve.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Patterns/ControlledIrregularity/ControlledIrregularity"
 {
     Properties

@@ -44,6 +44,9 @@ A forest LOD ladder with motion simplified by distance: full near-field detail u
 Distance-based motion LOD: three wind layers, each with its own per-LOD strength, all driven by one distance step.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Shipping/Lods/Lods"
 {
     Properties

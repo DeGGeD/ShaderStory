@@ -58,6 +58,9 @@ One object, one distance, seven curves. Flip through the modes: identical endpoi
 A short, readable demo enum: the full easing library lives in the shared include, exactly as it should in a real project.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Time/EasingFunctions/EasingFunctions"
 {
     Properties

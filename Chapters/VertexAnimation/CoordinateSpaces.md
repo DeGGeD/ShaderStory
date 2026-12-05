@@ -65,6 +65,9 @@ One mesh, one wave, three owners. Rotate or move the asset: in object space the 
 One wave, three spaces, one enum, so you can live-toggle the difference. The displacement always follows the normal of the space it is evaluated in, so the three modes stay comparable.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/CoordinateSpaces/CoordinateSpaces"
 {
     Properties

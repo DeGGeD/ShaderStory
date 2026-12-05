@@ -41,6 +41,9 @@ The current frame looks right, but TAA ghosts and smears the foliage: the motion
 A `MotionVectors` pass with both states: broken (zero vectors, on purpose) and fixed (same deformation evaluated at current and previous time).
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/VertexAnimation/Shipping/MotionVectorsTaa/MotionVectorsTaa"
 {
     Properties
