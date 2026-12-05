@@ -36,7 +36,7 @@ float2 uv = IN.uv + frac(_Time.y * _Speed) * _Flow;
 
 For scrolling specifically the wrap is not even visually necessary in many cases, because the Repeat mode hides the period, but it keeps the numbers small, which is a habit worth having before you meet a precision problem you cannot explain. The full treatment, why the waver happens and when it shows up, is in [Time Overflow](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Textures/Time/TimeOverflow.md).
 
-Two compositions to try once you have the line. Add a second texture with the opposite flow and blend them, and you get the interference shimmer of two currents, a water and energy staple. Or drive the flow with a [noise](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Perlin.md) sample, and the uniform drift becomes a drifting that wobbles, which is the difference between a conveyor belt and a liquid.
+Two compositions to try once you have the line. Add a second texture with the opposite flow and blend them, and you get the interference shimmer of two currents, a water and energy staple. Or drive the flow with a [noise](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Patterns/Noises/Perlin/2D.md) sample, and the uniform drift becomes a drifting that wobbles, which is the difference between a conveyor belt and a liquid.
 
 ---
 
