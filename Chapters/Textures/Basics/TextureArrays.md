@@ -57,6 +57,9 @@ The shader samples an array of textures by a slice coordinate. Whole numbers swi
 One array, one slice value, one sample. The slider runs past 3 and wraps with `frac` so the demo loops smoothly.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/TextureArrays/TextureArrays"
 {
     Properties

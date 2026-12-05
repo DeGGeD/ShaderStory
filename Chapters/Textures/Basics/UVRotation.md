@@ -52,6 +52,15 @@ The shader rotates a circular texture on a quad through a rotation property, wit
 </p>
 <p align="center"><em>Illustrative schematic: Repeat wraps seamlessly; clamp smears the corners.</em></p>
 
+
+### Try it live
+
+> Rotate the UVs around their center, manually or with spin mode.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/UVRotation.js"></script>
+
 ---
 
 ### Unity URP Shader Code
@@ -59,6 +68,9 @@ The shader rotates a circular texture on a quad through a rotation property, wit
 One texture, one pivot, one angle. The angle comes from a slider by default, and the wrap mode on the texture import decides the edge behavior.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/UVRotation/UVRotation"
 {
     Properties

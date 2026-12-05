@@ -48,6 +48,9 @@ The shader samples a color texture and shows its four channels one at a time. A 
 One texture, four views. The enum isolates a single channel of the sample into the output, and a second toggle picks the decode so you can compare the two interpretations on the same surface.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/ColorData/ColorData"
 {
     Properties

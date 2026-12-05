@@ -51,6 +51,9 @@ The shader reads the mesh's two UV sets. The enum isolates the first set (main U
 One mesh, two UV sets, one toggle. The vertex stage unpacks the float4 into the pair you asked for, and the fragment stage samples a texture with it.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/BasicUVs/BasicUVs"
 {
     Properties

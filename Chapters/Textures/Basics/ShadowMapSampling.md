@@ -71,6 +71,9 @@ The shader renders one caster and one receiver, sampling the shadow map with a c
 The pipeline provides the shadow coordinate and the bias, and this pass does the compare by hand so you can see the texture side. A tap count slider runs it from one hard sample to a small PCF.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/ShadowMapSampling/ShadowMapSampling"
 {
     Properties

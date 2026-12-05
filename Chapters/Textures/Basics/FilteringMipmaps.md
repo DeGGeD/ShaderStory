@@ -53,6 +53,9 @@ The shader samples the same fine texture with a point, bilinear, trilinear or an
 The filtering behavior lives on the sampler, which the pipeline builds from the import settings, so the shader side is just a sample. To make the effect explicit, this pass also gives a fixed level of detail through `SAMPLE_TEXTURE2D_LOD`, which samples a chosen mip directly, handy for previews and for effects that want a specific amount of blur.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/FilteringMipmaps/FilteringMipmaps"
 {
     Properties

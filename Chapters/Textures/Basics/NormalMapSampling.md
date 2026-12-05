@@ -57,6 +57,9 @@ The shader samples and unpacks a normal map the standard way. A toggle switches 
 Sample, unpack, and display. One toggle compares the two import interpretations on the same map.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/NormalMapSampling/NormalMapSampling"
 {
     Properties

@@ -56,6 +56,9 @@ The shader samples a cubemap by direction and applies a Fresnel falloff, so the 
 View direction, reflect, sample, and a Fresnel edge so the sky appears where it should. The [Fresnel](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/Lighting/Models/Fresnel.md) chapter is the reference for that last step.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/Cubemaps/Cubemaps"
 {
     Properties

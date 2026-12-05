@@ -61,6 +61,9 @@ The shader applies a manual blur masked by a painted mask: the masked region get
 Sharp and manual blur, blended by a mask. Nine taps at one texel apart, radius and strength on the material.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/ManualFiltering/ManualFiltering"
 {
     Properties

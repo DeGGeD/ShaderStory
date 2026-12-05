@@ -51,6 +51,9 @@ The shader multiplies a texture by a base color: the texture provides the patter
 The canonical first texture material. One sample, one multiply, and an alpha pass through from the base color.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/SamplingTinting/SamplingTinting"
 {
     Properties

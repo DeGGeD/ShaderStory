@@ -47,6 +47,15 @@ The shader tiles and offsets a single texture through four properties: tiling X 
 </p>
 <p align="center"><em>Illustrative schematic: Tiling and offset shift the pattern.</em></p>
 
+
+### Try it live
+
+> Scale first, then shift: the order changes the surface. Drag tiling and offset.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/TilingOffset.js"></script>
+
 ---
 
 ### Unity URP Shader Code
@@ -54,6 +63,9 @@ The shader tiles and offsets a single texture through four properties: tiling X 
 The standard tiling and offset material. One texture, one color, four sliders, and the wrap mode on the texture import does the repeating.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/TilingOffset/TilingOffset"
 {
     Properties

@@ -55,6 +55,9 @@ The shader samples a high-resolution texture from a virtual pool. Reducing the p
 Intentionally ordinary. This pass samples a texture the standard way, because that is the lesson. The virtual or sparse behavior, when the platform and the project have it on, happens below this line, and the shader that works with it is the same shader that works with a plain texture.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Basics/VirtualTextures/VirtualTextures"
 {
     Properties
