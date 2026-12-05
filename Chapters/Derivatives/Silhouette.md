@@ -30,6 +30,9 @@ The stronger the difference, the brighter the output, making silhouettes pop nat
 ### Unity URP Shader Code
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 
 Shader "DecompiledArt/Derivatives/Silhouette/Silhouette"
 {

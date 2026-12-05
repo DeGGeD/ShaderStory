@@ -60,6 +60,9 @@ The shader makes the quiet middle stage, the rasterizer, visible. In Interpolate
 The same mesh, two views of the pipeline. In *interpolated* mode the fragment colors by the blended object position, which is the rasterizer doing its work. In *lit* mode the fragment applies a normal, and you see the vertex stage and the fragment stage cooperating.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Foundations/RenderPipeline/RenderPipeline"
 {
     Properties

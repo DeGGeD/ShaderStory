@@ -64,6 +64,9 @@ The shader blends a base map with a normal map and lights it. The Normal Scale p
 A base color, an optional base map, and a normal map. The vertex stage builds the world-space frame, the fragment stage unpacks and transforms the map's normals, and a toggle lets you compare the flat geometric normal against the perturbed one on the same surface.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Foundations/NormalMaps/NormalMaps"
 {
     Properties

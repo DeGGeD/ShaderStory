@@ -57,6 +57,9 @@ The shader renders two objects from the light's point of view: the front one cas
 This is the receiver. The vertex stage projects each vertex into light space, the fragment stage pulls the main light together with its shadow attenuation, and a single multiply applies the result. The caster pass and the bias and PCF are provided by the pipeline and the light, so the shader stays clean.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Foundations/ShadowMapping/ShadowMapping"
 {
     Properties

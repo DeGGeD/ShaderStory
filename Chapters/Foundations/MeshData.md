@@ -63,6 +63,9 @@ The shader colors each pixel by a single attribute, selected by an enum: Positio
 One mesh, five attributes, one toggle. The vertex stage reads the attribute, moves it to the space the pass needs, and hands it to the fragment stage, where the rasterizer's interpolation is visible as a smooth gradient across each triangle.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Foundations/MeshData/MeshData"
 {
     Properties
