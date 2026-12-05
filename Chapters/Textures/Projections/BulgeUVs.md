@@ -63,6 +63,9 @@ The shader displaces the top layer radially around a bulge center while the bott
 Center, radius, strength, and the reveal blend between a displaced top texture and a static hidden one.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Projections/BulgeUVs/BulgeUVs"
 {
     Properties

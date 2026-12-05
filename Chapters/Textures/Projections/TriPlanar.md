@@ -67,6 +67,9 @@ The shader projects the same texture through tri-planar blending with a blend po
 Three projections, normal weighted, with the blend power on the material.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Projections/TriPlanar/TriPlanar"
 {
     Properties

@@ -64,6 +64,9 @@ The shader samples a single cubemap authored as the inside of a small furnished 
 The window quad with the full recenter, dive, sample chain, plus a fade to the facade at grazing angles to hide the projection's edge.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Projections/InteriorMapping/InteriorMapping"
 {
     Properties

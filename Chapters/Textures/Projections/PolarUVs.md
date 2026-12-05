@@ -57,6 +57,9 @@ The shader cycles through radius rings, angle spokes, spirals, and a polar-warpe
 The polar conversion as the base, with a mode enum that picks which two functions of `(r, a)` to display.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Projections/PolarUVs/PolarUVs"
 {
     Properties

@@ -58,6 +58,9 @@ The shader has three modes on a toggle: mesh UVs, sprite space (the texture fill
 Local position normalized to the sprite size, with an optional frame rectangle for atlas work.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Projections/SpriteSpaceUVs/SpriteSpaceUVs"
 {
     Properties

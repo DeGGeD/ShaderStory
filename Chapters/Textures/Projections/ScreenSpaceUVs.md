@@ -52,6 +52,9 @@ The shader samples a window-sized texture in screen space, so the pattern stays 
 Clip position to screen UV, one division, and a ripple that bends the sample point.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Projections/ScreenSpaceUVs/ScreenSpaceUVs"
 {
     Properties

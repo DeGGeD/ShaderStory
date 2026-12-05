@@ -51,6 +51,9 @@ The shader drives the texture by object space position, so the same asset at thr
 Position times scale, in object space by default, with a toggle to world space so you can feel the difference in anchoring.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Projections/ObjectScaledUVs/ObjectScaledUVs"
 {
     Properties

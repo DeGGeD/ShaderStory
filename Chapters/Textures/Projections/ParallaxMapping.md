@@ -54,6 +54,9 @@ The shader applies parallax mapping to a bumpy texture on a flat plane, with a s
 Single step by default, with a stepped mode that runs a short march, and a height map that drives everything.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Projections/ParallaxMapping/ParallaxMapping"
 {
     Properties

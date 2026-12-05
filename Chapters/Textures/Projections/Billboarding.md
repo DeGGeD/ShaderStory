@@ -64,6 +64,9 @@ The shader billboards the mesh to face the camera, with a cylindrical variant th
 The view frame rebuild with a toggle for full, cylindrical, and off, so the difference is visible on the same quad.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Projections/Billboarding/Billboarding"
 {
     Properties
