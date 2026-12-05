@@ -29,10 +29,23 @@ It ensures clean anti-aliased lines across all resolutions and zoom levels.
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Grid_Schematic_01.png" alt="Shader Story: Patterns - Grid" title="Shader Story: Patterns - Grid">
 </p>
 
+
+### Try it live
+
+> frac() tiles the UVs and fwidth() keeps every cell border one pixel wide.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Grid.js"></script>
+
 ---
+
 ### Unity URP Shader Code
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 
 Shader "DecompiledArt/Patterns/Grid/Grid"
 {

@@ -30,10 +30,23 @@ This shader converts UVs into polar coordinates, then modulates the pattern by c
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Whirl_Schematic_01.png" alt="Shader Story: Patterns - Whirl" title="Shader Story: Patterns - Whirl">
 </p>
 
+
+### Try it live
+
+> Density and twist drive the spiral wedges, exactly like the URP knobs.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Whirl.js"></script>
+
 ---
+
 ### Unity URP Shader Code
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 
 Shader "DecompiledArt/Patterns/Whirl/Whirl"
 {

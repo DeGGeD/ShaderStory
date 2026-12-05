@@ -49,6 +49,15 @@ The shader scrolls a texture by a flow vector (direction times speed), with a mo
 </p>
 <p align="center"><em>Illustrative schematic: One flow vector drives the drift.</em></p>
 
+
+### Try it live
+
+> Flow direction and speed are just two sliders; counter drift blends a second scrolling texture.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/ScrollingUVs.js"></script>
+
 ---
 
 ### Unity URP Shader Code
@@ -56,6 +65,9 @@ The shader scrolls a texture by a flow vector (direction times speed), with a mo
 One texture, a flow vector, a wrapped time, and a counter current toggle.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Time/ScrollingUVs/ScrollingUVs"
 {
     Properties

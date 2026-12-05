@@ -28,10 +28,23 @@ Using fwidth() ensures the edges stay consistent across varying screen resolutio
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Square_Schematic_01.png" alt="Shader Story: Patterns - Square" title="Shader Story: Patterns - Square">
 </p>
 
+
+### Try it live
+
+> One knob: EdgeLength widens or shrinks the fwidth() frame.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Square.js"></script>
+
 ---
+
 ### Unity URP Shader Code
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 
 Shader "DecompiledArt/Patterns/Square/Square"
 {

@@ -51,6 +51,15 @@ The shader dissolves a texture from a noise mask, with a progress property, an e
 </p>
 <p align="center"><em>Illustrative schematic: Pixels die in noise order; the hot ring traces the cut line.</em></p>
 
+
+### Try it live
+
+> Push the progress and watch the noise threshold eat the texture; the frontier glows.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Dissolve.js"></script>
+
 ---
 
 ### Unity URP Shader Code
@@ -58,6 +67,9 @@ The shader dissolves a texture from a noise mask, with a progress property, an e
 One texture, one noise mask, a progress value with an auto loop, and a hot edge.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Time/Dissolve/Dissolve"
 {
     Properties

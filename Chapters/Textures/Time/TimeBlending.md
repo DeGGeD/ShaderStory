@@ -53,6 +53,15 @@ The shader blends two textures on a surface, with a duration property and a mode
 </p>
 <p align="center"><em>Illustrative schematic: One-way pops at the restart; ping-pong eases at both ends.</em></p>
 
+
+### Try it live
+
+> Set the cycle duration and flip between one-way and ping pong blending.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/TimeBlending.js"></script>
+
 ---
 
 ### Unity URP Shader Code
@@ -60,6 +69,9 @@ The shader blends two textures on a surface, with a duration property and a mode
 Two textures, a duration, and the mode toggle between one way and ping pong.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Time/TimeBlending/TimeBlending"
 {
     Properties

@@ -28,10 +28,23 @@ This pattern uses fractional tiling of UVs to repeat a shape, then masks out the
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Stripes_Schematic_01.png" alt="Shader Story: Patterns - Stripes" title="Shader Story: Patterns - Stripes">
 </p>
 
+
+### Try it live
+
+> Two step()s per axis carve the cells. Drag the tiling and the edge offset.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Stripes.js"></script>
+
 ---
+
 ### Unity URP Shader Code
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 
 Shader "DecompiledArt/Patterns/Stripes/Stripes"
 {

@@ -26,10 +26,23 @@ This pattern divides UV space into a grid by flooring scaled UVs, then uses the 
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Checkerboard_Schematic_01.png" alt="Shader Story: Patterns - Checkerboard" title="Shader Story: Patterns - Checkerboard">
 </p>
 
+
+### Try it live
+
+> The same checker in your browser: change the board scale and both tints.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Checkerboard.js"></script>
+
 ---
+
 ### Unity URP Shader Code
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 
 Shader "DecompiledArt/Patterns/Checkerboard/Checkerboard"
 {

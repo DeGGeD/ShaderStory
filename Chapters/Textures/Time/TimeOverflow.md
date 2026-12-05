@@ -56,6 +56,9 @@ The shader draws two waves from the same motion, one from raw time and one from 
 Two scanline waves, one session slider, and the precision difference made visible.
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 Shader "DecompiledArt/Textures/Time/TimeOverflow/TimeOverflow"
 {
     Properties

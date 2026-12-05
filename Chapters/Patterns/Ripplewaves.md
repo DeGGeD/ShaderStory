@@ -29,10 +29,23 @@ This shader calculates the distance from the UV center, applies a sine wave modu
 <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Chapters/Patterns/DA_Patterns_Ripplewaves_Schematic_01.png" alt="Shader Story: Patterns - Ripplewaves" title="Shader Story: Patterns - Ripplewaves">
 </p>
 
+
+### Try it live
+
+> sin(distance * frequency) makes the rings; thickness shapes them.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/Ripplewaves.js"></script>
+
 ---
+
 ### Unity URP Shader Code
 
 ```hlsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
 
 Shader "DecompiledArt/Patterns/RippleWaves/RippleWaves"
 {
