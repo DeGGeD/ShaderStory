@@ -1499,6 +1499,33 @@
     .md-nav--primary .md-nav--secondary {
       display: none !important;
     }
+    /* Phone drawer margins (Grid and layout, p. 37: the book prescribes
+       20pt mobile margins). Inset every top-level row by 20px on both
+       sides: the row divider then starts 20px from the edge instead of
+       running full-bleed, and all text shares one left edge. Values are
+       in px on purpose: the theme root font is 20px here, so rem would
+       double them and rows would come out uneven. The active-row padding
+       bump is neutralized too: on a full-width drawer the selection
+       signal stays in color/weight, and no row changes height when
+       selected - every top-level row is one identical 48px-tall band. */
+    .md-nav--primary > .md-nav__list > li {
+      margin-inline: 20px;
+    }
+    .md-nav--primary > .md-nav__list > li > .md-nav__link,
+    .md-nav--primary > .md-nav__list > li > .md-nav__container > .md-nav__link {
+      padding: 13px 0;
+      min-height: 48px;
+    }
+    /* the container wrapper must not add its own padding on top of the
+       inner link/label padding, or category rows end up double-height */
+    .md-nav--primary > .md-nav__list > li > .md-nav__container {
+      padding: 0;
+    }
+    .md-nav--primary > ul.md-nav__list > li:first-child .md-nav__link--active,
+    .md-nav--primary .md-nav__item--section.md-nav__item--active > .md-nav__link,
+    .md-nav--primary .md-nav__item--section.md-nav__item--active > .md-nav__container {
+      padding: 13px 0;
+    }
   }
 
   /* 17. phone-only disclosure (On this page / Follow & support). Paper-styled
