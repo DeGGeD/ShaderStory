@@ -15,6 +15,7 @@ __pycache__/
 # Dev tooling not needed by the deploy (kept local, never pushed)
 /tools/
 /site/preview.sh
+/site/tests/
 
 # NOTE: Resources/Images/Chapters/**/*.svg are NOT ignored - chapters reference
 # the SVG schematics directly, so they must be committed.

@@ -44,6 +44,16 @@ Same motion, two time sources. The direct-time version runs on unbounded `_Time.
 
 ---
 
+### Try it live
+
+> A live traveling wave with a toggle between the two time sources. At low speeds both modes agree, which is exactly the point of the page.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/TimeWrapping.js"></script>
+
+---
+
 ### Unity URP Shader Code
 One traveling wave with a live toggle between the two time sources, plus an optional height mask so the mesh doesn't move as a rigid block.
 

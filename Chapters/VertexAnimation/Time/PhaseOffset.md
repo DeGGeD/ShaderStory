@@ -39,6 +39,16 @@ The same setup from one asset to a field of them. Each object runs the same wave
 
 ---
 
+### Try it live
+
+> A live traveling wave where three phase sources sum into one pulse. The vertex phase scale spreads the pulse across the surface.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/PhaseOffset.js"></script>
+
+---
+
 ### Unity URP Shader Code
 Three levels of offset in one shader: a constant property, a per-vertex spatial spread, and a stable per-instance hash, so you can see exactly which scope each one affects.
 
