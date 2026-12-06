@@ -51,6 +51,16 @@ The shader draws two waves from the same motion, one from raw time and one from 
 
 ---
 
+### Try it live
+
+> The overflow experiment runs live here. Push the simulated session slider toward the right edge and watch the raw time line stutter while the wrapped line keeps its shape.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/TimeOverflow.js"></script>
+
+---
+
 ### Unity URP Shader Code
 
 Two scanline waves, one session slider, and the precision difference made visible.
