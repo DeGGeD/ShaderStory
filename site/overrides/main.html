@@ -2001,6 +2001,14 @@
     function focusBranch() {
       var nav = document.querySelector(".md-nav--primary");
       if (!nav) return;
+      // In drawer mode (<= Material's 76.23em breakpoint) Material ships a
+      // native drill-down: one tap slides the sub-list in as an overlay,
+      // with its own animated transition and a back button. Our collapse
+      // system fought that native behaviour (first tap got cancelled by
+      // the competing toggle handlers, so users needed two taps). Hand
+      // mobile over to Material; keep the focused-branch collapse for the
+      // desktop sidebar where Material shows everything at once.
+      if (window.matchMedia("(max-width: 76.234375em)").matches) return;
       var active = nav.querySelector(".md-nav__item--active .md-nav__link--active, .md-nav__link--active");
       if (!active) return;
       var top = nav.querySelector("ul.md-nav__list");
@@ -2018,8 +2026,13 @@
         var label = li.querySelector(":scope > label.md-nav__link, :scope > .md-nav__container > label.md-nav__link");
         if (label && !label.hasAttribute("data-ss-click")) {
           label.setAttribute("data-ss-click", "1");
-          label.addEventListener("click", function () {
+          label.addEventListener("click", function (e) {
             if (li.classList.contains("ss-collapsed")) {
+              // This handler is the single authority for the expansion:
+              // preventDefault stops the native label activation from
+              // toggling the checkbox a second time (which used to cancel
+              // our checked=true and force a second tap to open the list).
+              e.preventDefault();
               li.classList.remove("ss-collapsed");
               if (!input.checked) {
                 input.checked = true;
@@ -2253,17 +2266,42 @@
   </script>
 
   <style>
-  /* visibility is driven by the `ss-collapsed` class, not by the toggle's
-     checked state, so Material's own re-checking can never un-collapse a
-     branch. Mirrors Material's own collapse animation values (grid 0fr +
-     visibility collapse). */
-  .md-nav--primary li.ss-collapsed > nav.md-nav {
-    display: grid !important;
-    grid-template-rows: minmax(.4rem, 0fr) !important;
-    visibility: collapse !important;
-    opacity: 0 !important;
-    transform: none !important;
-    transition: none !important;
+  /* Desktop sidebar only (>= 76.24em): branch reveal is driven by the
+     `ss-collapsed` class, not by the toggle's checked state, so Material's
+     own re-checking can never un-collapse a branch. Both states share a
+     transition list, so removing/adding the class animates: the row
+     collapses 1fr -> 0fr (grid), the list fades and slides. Visibility
+     flips instantly on expand and is delayed on collapse so the fade-out
+     is visible before the list disappears.
+     In drawer mode (<= 76.23em) Material's native drill-down owns the
+     animation instead (translateX slide + its own easing), so these rules
+     are scoped to the desktop range. */
+  @media screen and (min-width: 76.234375em) {
+    .md-nav--primary > .md-nav__list > li > nav.md-nav {
+      transition:
+        grid-template-rows .24s var(--ss-ease),
+        opacity .2s ease,
+        transform .24s var(--ss-ease),
+        visibility 0s;
+    }
+    .md-nav--primary li.ss-collapsed > nav.md-nav {
+      display: grid !important;
+      grid-template-rows: 0fr !important;
+      visibility: collapse !important;
+      opacity: 0 !important;
+      transform: translateY(-.4rem);
+      transition:
+        grid-template-rows .24s var(--ss-ease),
+        opacity .2s ease,
+        transform .24s var(--ss-ease),
+        visibility 0s linear .24s;
+    }
+    /* the grid item must be allowed to shrink below its content for the
+       0fr collapse to clip it */
+    .md-nav--primary li.ss-collapsed > nav.md-nav > .md-nav__list {
+      min-height: 0;
+      overflow: hidden;
+    }
   }
   </style>
 {% endblock %}
