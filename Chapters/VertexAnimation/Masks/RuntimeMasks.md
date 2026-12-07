@@ -7,7 +7,7 @@
 ```hlsl
 float dist = distance(positionWS, _MaskCenterWS);
 float mask = 1.0 - smoothstep(_MaskRadius, _MaskRadius + _MaskSoftness, dist);
-positionWS += _DisplaceDirectionWS * _Amplitude * mask;
+positionWS += displaceDirectionWS * mask * _DisplaceStrength;
 ```
 
 ---
@@ -186,7 +186,7 @@ void Update()
     block.SetVector("_MaskCenterWS", center);
     block.SetFloat("_MaskRadius", 2.0f);
     block.SetFloat("_MaskSoftness", 0.6f);
-    renderer.ShaderProperties = block;
+    renderer.SetPropertyBlock(block);  // no material instance, batching survives
 }
 ```
 

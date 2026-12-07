@@ -7,8 +7,13 @@
 > **The gradient gives structure, the noise adds variation.** Multiply them, and you get structure *with* variation.
 
 ```hlsl
-half gradientMask = smoothstep(_MaskMin, _MaskMax, positionOS.y);
-half noiseMask = SimpleNoise(positionOS.xz * _NoiseScale + scroll);
+half rawGradient = positionOS.y * _GradientScale + _GradientOffset;  // or uv.y
+half gradientMask = smoothstep(_MaskMin, _MaskMax, rawGradient);
+
+half2 noiseUV = positionOS.xz * _NoiseScale;
+noiseUV.x += frac(_Time.y * _NoiseSpeed);  // wrapped scroll, never grows
+half noiseMask = GradientNoise2D(noiseUV);
+
 half mask = gradientMask * noiseMask;  // structure × breakup
 ```
 
@@ -136,9 +141,10 @@ Shader "DecompiledArt/VertexAnimation/Masks/ProceduralMasks/ProceduralMasks"
             // Helpers
             // ------------------------------------------------------------
 
+            // Cheap cubic fade for gradient-noise interpolation.
             inline half Fade(half t) { return t * t * (3.0h - 2.0h * t); }
 
-            // Cheap cubic fade for gradient-noise interpolation.
+            // Approximate pow, for mask shaping / contrast.
             inline half ApproxPowPositive(half x, half p)
             {
                 return exp2(p * log2(max(x, 1e-4h)));

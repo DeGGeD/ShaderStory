@@ -7,8 +7,9 @@
 > **Packed channels only work if everyone agrees what each channel means. Write that convention down.**
 
 ```hlsl
-half mask = IN.color.r;  // painted influence
-mask = pow(mask, _MaskPower) * (1.0 - _MaskInvert > 0.5 ? 1.0 : 0.0);  // shape it
+half mask = IN.color.r;                        // painted influence
+mask = _MaskInvert > 0.5 ? 1.0h - mask : mask;  // optional invert
+mask = pow(mask, _MaskPower);                  // shape it
 ```
 
 ---
@@ -158,7 +159,7 @@ Once the data is verified, consuming it is the trivial half: remap, shape, and h
 // The motion function stays generic; the *asset* decides where motion is allowed.
 half mask = IN.color.r;  // or a UV gradient, or a texture tap
 mask = pow(saturate(mask), _MaskPower);
-positionWS += _MoveAxisWS * wave * mask;
+positionWS += normalWS * wave * mask;
 ```
 
 ---
