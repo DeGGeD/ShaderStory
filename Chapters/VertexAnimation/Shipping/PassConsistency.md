@@ -65,7 +65,7 @@ Shader "DecompiledArt/VertexAnimation/Shipping/PassConsistency/PassConsistency"
     {
         _Color("Main Color", Color) = (0.6, 0.9, 0.5, 1)
 
-        [Header(Wind - the shared inputs)]
+        [Header(Shared wind inputs)]
         _WindDir("Wind Direction OS", Vector) = (1, 0.2, 0, 0)
         _WindAmplitude("Wind Amplitude", Float) = 0.4
         _WindFrequency("Wind Frequency", Float) = 1.2

@@ -70,17 +70,17 @@ Shader "DecompiledArt/VertexAnimation/DataSources/DataSources"
     {
         [MainColor] _BaseColor("Base Color", Color) = (0.7, 0.85, 1.0, 1.0)
 
-        [Header(Material scope - tuned for the whole material)]
+        [Header(Material scope)]
         _Speed("Speed", Float) = 1.0
         _Amplitude("Amplitude", Float) = 0.15
 
-        [Header(Vertex scope - painted or baked per vertex)]
+        [Header(Vertex scope)]
         _ColorInfluenceScale("Vertex Color A Influence", Range(0.0, 2.0)) = 1.0
 
-        [Header(Instance scope - different for each placed object)]
+        [Header(Instance scope)]
         [PerRendererData] _InstanceOffset("Instance Phase Offset", Range(0.0, 1.0)) = 0.0
 
-        [Header(Global scope - shared system, set from C#)]
+        [Header(Global scope)]
         _GlobalWindX("Global Wind X (set from C#)", Range(-1.0, 1.0)) = 0.0
     }
 
@@ -121,7 +121,6 @@ Shader "DecompiledArt/VertexAnimation/DataSources/DataSources"
                 half _Speed;
                 half _Amplitude;
                 half _ColorInfluenceScale;
-                half _InstanceOffset;
                 half _GlobalWindX;
             CBUFFER_END
 
