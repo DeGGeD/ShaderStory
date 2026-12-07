@@ -233,6 +233,57 @@ def replace_asset_tokens(text: str, page_docs_path: str) -> str:
     base = os.path.relpath("assets", from_out).replace(os.sep, "/")
     return text.replace("__DEMO_ASSETS__", base)
 
+
+# --------------------------------------------------------------------------- #
+# Demo container placeholder
+# --------------------------------------------------------------------------- #
+DEMO_MOUNT_RE = re.compile(
+    r'<div class="(?P<cls>(?:wgpu|wgl)-demo)" id="(?P<id>[^"]+)">[^<]*</div>\n'
+    r'(?P<scripts>(?:<script\b[^>]*>[^<]*</script>[ \t]*\n?)*)'
+)
+
+
+def transform_demo_mount(text: str) -> str:
+    """Give every demo container a JS-free placeholder plus a load-failure hook.
+
+    On a cold first visit the demo JS has to download before the card
+    appears, so until then the container sits there as an invisible, 
+    zero-height div - on a slow connection that reads as a broken page. 
+    Injecting a visible placeholder (loading / no-JS / load-failed messages) 
+    inside the container, and a load-failure hook on the demo script tags, 
+    means the card never sits on an endless "Loading..." pulse: it degrades 
+    to a readable terminal state instead.
+
+    The backend's replaceChildren() removes the placeholder on mount, so the 
+    page hands over to the live demo with no layout jump."""
+    def repl(m: re.Match) -> str:
+        ident = m.group("id")
+        scripts = m.group("scripts")
+        hook = (
+            f"var d=document.getElementById('{ident}');"
+            "if(d)d.classList.add('ss-demo-error')"
+        )
+        # every demo script tag gets the failure hook: whichever file fails
+        # to load, the container flips to its terminal state
+        scripts = re.sub(
+            r'(<script\b[^>]*?)(>)',
+            lambda sm: sm.group(1) + f' onerror="{hook}"' + sm.group(2),
+            scripts,
+        )
+        placeholder = (
+            '  <noscript><style>.ss-demo-loading,.ss-demo-failed{display:none}'
+            '.ss-demo-noscript{display:flex}</style></noscript>\n'
+            '  <span class="ss-demo-loading">Loading interactive demo\u2026</span>\n'
+            '  <span class="ss-demo-failed">This interactive demo could not load.</span>\n'
+            '  <span class="ss-demo-noscript">This interactive demo requires '
+            'JavaScript.</span>'
+        )
+        return (
+            f'<div class="{m.group("cls")}" id="{ident}">\n{placeholder}\n</div>\n'
+            f'{scripts}'
+        )
+    return DEMO_MOUNT_RE.sub(repl, text)
+
 # --------------------------------------------------------------------------- #
 # Article transformation
 # --------------------------------------------------------------------------- #
@@ -378,6 +429,7 @@ def process_md(src: Path) -> str:
 
     body = rewrite_urls(body, page_docs_path)
     body = replace_asset_tokens(body, page_docs_path)
+    body = transform_demo_mount(body)
     body = transform_shader_code_sections(body)
     return front + body.rstrip() + "\n"
 

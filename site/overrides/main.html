@@ -88,6 +88,76 @@
     border: 0;
   }
   /* ==========================================================================
+     Demo card placeholder (first-visit state).
+
+     The interactive demo backends mount at runtime, and their styles are
+     injected by the same script. On a cold first visit the demo JS has to
+     download first, so the container used to sit there as an invisible,
+     zero-height div and the whole card appeared only once the scripts had
+     run. On a slow mobile connection that gap is long enough to read as a
+     broken page.
+
+     The container chrome (background, border, radius, shadow) is keyed on the
+     class and always applies, so the card has the right identity and size
+     before the demo JS runs, and neither collapses nor jumps when the demo
+     takes over. The messages live in marker elements that the backend removes
+     on mount (replaceChildren), so the states need no bookkeeping beyond the
+     one class the load-failure hook toggles. The border value mirrors the
+     mounted card exactly (rgba(16,24,35,.16)) so nothing shifts hue on mount.
+     ========================================================================== */
+  .wgpu-demo,
+  .wgl-demo {
+    margin: 1.4rem 0 1.8rem;
+    border: 1px solid rgba(16, 24, 35, .16);
+    border-radius: 14px;
+    background: #0d1320;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .35), 0 18px 48px rgba(0, 0, 0, .45);
+    overflow: hidden;
+  }
+  .ss-demo-loading,
+  .ss-demo-failed,
+  .ss-demo-noscript {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 340px;
+    padding: 0 1.4rem;
+    text-align: center;
+    font-size: .8rem;
+    letter-spacing: .02em;
+    color: rgba(228, 236, 245, .68);
+  }
+  .ss-demo-failed,
+  .ss-demo-noscript {
+    display: none;
+  }
+  .ss-demo-loading {
+    animation: ss-demo-pulse 1.6s ease-in-out infinite;
+  }
+  /* a script that failed to load flips the container to its terminal state */
+  .ss-demo-error .ss-demo-loading {
+    display: none;
+  }
+  .ss-demo-error .ss-demo-failed {
+    display: flex;
+  }
+  @keyframes ss-demo-pulse {
+    0%, 100% { opacity: .45; }
+    50%      { opacity: .9; }
+  }
+  @media (max-width: 760px) {
+    .ss-demo-loading,
+    .ss-demo-failed,
+    .ss-demo-noscript {
+      min-height: 300px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ss-demo-loading {
+      animation: none;
+    }
+  }
+  /* ==========================================================================
      The Glacius desk, refined.
 
      A dark rework of the nereu.co layout, re-inked in the ShaderStory splash
