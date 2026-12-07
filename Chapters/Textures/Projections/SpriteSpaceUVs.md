@@ -61,28 +61,53 @@ Local position normalized to the sprite size, with an optional frame rectangle f
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// Sprite space UVs: mapping a texture by local position instead of mesh UVs.
+//
+// When a quad is stretched at runtime, its mesh UVs still say 0..1 and the
+// texture stretches with it. Deriving UVs from local vertex position divided by
+// the sprite size keeps one texel ratio regardless of stretch, which matters
+// for health bars, UI panels, and any sprite resized in code. The atlas frame
+// mode then remaps that normalized coordinate into a sub rectangle of a packed
+// texture.
+//
+// Unity 6 / URP notes for real projects:
+// - _SpriteSize must match the quad's local bounds (a 2x1 unit quad by default
+//   in Unity). If you change mesh size at runtime, update it from C# or the
+//   mapping drifts.
+// - The atlas frame rect is set per sprite sheet layout; drive it through a
+//   MaterialPropertyBlock so one material serves every frame without spawning
+//   material instances (each instance breaks batching).
+// - Premultiply blend state here matches URP's default sprite behavior. If your
+//   art pipeline uses straight alpha, switch to Blend SrcAlpha OneMinusSrcAlpha
+//   and drop the premultiply in Frag.
+
 Shader "DecompiledArt/Textures/Projections/SpriteSpaceUVs/SpriteSpaceUVs"
 {
     Properties
     {
+        // Full texture or a packed atlas; the mode decides how it is read.
         _MainTex("Texture or Atlas", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        // Local space size of the quad: a standard Unity quad is 2x1 units
+        // centered on the origin, which is why this defaults to (2, 1).
         _SpriteSize("Sprite Size (local units)", Vector) = (2, 1, 0, 0)
         [Enum(MeshUVs,0,SpriteSpace,1,AtlasFrame,2)] _Mode("Mode", Float) = 1
+        // Atlas sub rectangle: x and y are the min corner in 0..1 texture
+        // space, z and w are width and height. Set per frame from C#.
         _FrameRect("Frame Rect (minU, minV, w, h)", Vector) = (0, 0, 0.25, 0.5)
     }
 
     SubShader
     {
         Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent" }
-        Cull Off
+        Cull Off   // sprites are frequently seen from behind in world space UI
 
         Pass
         {
             Name "ForwardOnly"
             Tags { "LightMode" = "UniversalForward" }
-            Blend One OneMinusSrcAlpha
-            ZWrite Off
+            Blend One OneMinusSrcAlpha   // premultiplied alpha, matches URP sprite defaults
+            ZWrite Off                   // transparent queue convention
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -95,18 +120,20 @@ Shader "DecompiledArt/Textures/Projections/SpriteSpaceUVs/SpriteSpaceUVs"
             struct Attributes
             {
                 float4 positionOS : POSITION;
-                float2 uv         : TEXCOORD0;
+                float2 uv         : TEXCOORD0;   // kept for MeshUVs mode comparison
             };
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float2 uv         : TEXCOORD0;
-                float2 uvSprite   : TEXCOORD1;
+                float2 uv         : TEXCOORD0;   // mesh UVs
+                float2 uvSprite   : TEXCOORD1;   // position derived, normalized to the quad
             };
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
+                // Sprite size and frame rect stay float: they divide positions
+                // and scale atlas coordinates where rounding is visible.
                 float2 _SpriteSize;
                 half  _Mode;
                 float4 _FrameRect;
@@ -117,20 +144,26 @@ Shader "DecompiledArt/Textures/Projections/SpriteSpaceUVs/SpriteSpaceUVs"
                 Varyings OUT;
                 OUT.positionCS = TransformObjectToHClip(IN.positionOS.xyz);
                 OUT.uv        = IN.uv;
+                // Position derived UV: local xy over the quad size gives 0..1
+                // across the sprite no matter how it is stretched later.
                 OUT.uvSprite  = IN.positionOS.xy / _SpriteSize;
                 return OUT;
             }
 
             half4 Frag(Varyings IN) : SV_Target
             {
-                float2 uv = IN.uv;
+                float2 uv = IN.uv;   // default: plain mesh UVs
                 if (_Mode > 0.5h && _Mode < 1.5h)
-                    uv = IN.uvSprite;
+                    uv = IN.uvSprite;                       // stretch invariant mapping
                 else if (_Mode >= 1.5h)
+                    // Remap the normalized sprite coordinate into one atlas frame:
+                    // offset to the frame corner, then scale by the frame size.
                     uv = _FrameRect.xy + IN.uvSprite * _FrameRect.zw;
 
                 half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
-                return half4(_BaseColor.rgb * tex.rgb, _BaseColor.a * tex.a);
+                // Premultiply for the blend state above: rgb carries alpha too.
+                float a = tex.a * _BaseColor.a;
+                return half4(_BaseColor.rgb * tex.rgb * a, a);
             }
 
             ENDHLSL

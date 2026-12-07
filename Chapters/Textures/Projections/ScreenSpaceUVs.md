@@ -55,12 +55,36 @@ Clip position to screen UV, one division, and a ripple that bends the sample poi
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// Screen space UVs: sampling a texture by where the pixel lands on screen.
+//
+// Instead of asking "which texel of the mesh am I", screen space projection
+// asks "where is this pixel in the viewport" and samples with that. The result
+// sticks to the glass: camera motion slides the pattern across the surface,
+// which is how scanlines, CRT effects, projected UI, and cheap fake reflections
+// are built.
+//
+// Unity 6 / URP notes for real projects:
+// - Use GetNormalizedScreenSpaceUV(positionCS), not positionCS.xy divided by
+//   _ScreenParams. At fragment time positionCS holds interpolated NDC values in
+//   -1..1, so the naive division lands near zero and the sample never moves.
+//   The helper does the perspective divide and the 0..1 remap for you.
+// - Screen space UVs break under TAA and dynamic resolution: the pattern jitters
+//   with subpixel camera motion. That is inherent to the technique, not a bug
+//   to fix in shader code.
+// - This samples a texture, it does not read the backbuffer. True screen effects
+//   need a copy of the previous frame's color target (URP's _CameraOpaqueTexture
+//   or a custom pass), which is a different conversation with your render graph.
+
 Shader "DecompiledArt/Textures/Projections/ScreenSpaceUVs/ScreenSpaceUVs"
 {
     Properties
     {
+        // The texture projected onto surfaces by screen position. Repeat wrap
+        // recommended if you add ripple offsets that push UVs past the edges.
         _MainTex("Screen Texture", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        // Amplitude of the demo ripple in UV units. Keep it small; large values
+        // sample far outside the intended region and look broken.
         _RippleStrength("Ripple Strength", Range(0, 0.05)) = 0
         _RippleSpeed("Ripple Speed", Range(0, 4)) = 1
     }
@@ -84,11 +108,14 @@ Shader "DecompiledArt/Textures/Projections/ScreenSpaceUVs/ScreenSpaceUVs"
 
             struct Attributes
             {
+                // No UV attribute needed: the screen position is the coordinate.
                 float4 positionOS : POSITION;
             };
 
             struct Varyings
             {
+                // Clip space position interpolates to NDC across the triangle,
+                // which is exactly what the screen UV helper expects.
                 float4 positionCS : SV_POSITION;
             };
 
@@ -107,10 +134,13 @@ Shader "DecompiledArt/Textures/Projections/ScreenSpaceUVs/ScreenSpaceUVs"
 
             half4 Frag(Varyings IN) : SV_Target
             {
-                float2 uv = IN.positionCS.xy / _ScreenParams.xy;
-                uv.y = 1.0 - uv.y;   // images read top down, clip y points up
+                // Correct screen UV: perspective divide plus remap to 0..1, with
+                // the y axis already flipped for texture space. Do not hand roll
+                // this from positionCS.xy; see the header notes.
+                float2 uv = GetNormalizedScreenSpaceUV(IN.positionCS);
 
-                // A gentle screen space ripple, centered on the screen.
+                // A gentle ripple centered on the screen, purely to show that
+                // the coordinate is live and view dependent.
                 float2 c = uv - 0.5;
                 float d = length(c);
                 uv += c * _RippleStrength * sin(d * 40.0 - _Time.y * _RippleSpeed * 4.0);
