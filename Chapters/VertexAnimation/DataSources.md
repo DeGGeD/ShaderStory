@@ -201,7 +201,7 @@ void Update()
 {
     Vector3 wind = Vector3.right * Mathf.Sin(Time.time * 0.4f) * 0.8f;
     block.SetFloat("_GlobalWindX", wind.x);
-    renderer.ShaderProperties = block;  // no material instance, batching survives
+    renderer.SetPropertyBlock(block);  // no material instance, batching survives
 }
 ```
 
