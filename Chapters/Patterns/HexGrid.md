@@ -34,6 +34,16 @@ This shader manipulates UVs into a distorted space that maps them into hex tiles
 </p>
 
 ---
+### Try it live
+
+> A live hex grid with both tints and the border width exposed as knobs.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/HexGrid.js"></script>
+
+---
+
 ### Unity URP Shader Code
 
 ```hlsl
