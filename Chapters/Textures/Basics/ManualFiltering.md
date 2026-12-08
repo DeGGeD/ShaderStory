@@ -64,13 +64,34 @@ Sharp and manual blur, blended by a mask. Nine taps at one texel apart, radius a
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// Manual filtering: a hand made 3x3 box blur with a mask.
+//
+// Hardware bilinear filtering is free and should be your default. This shader
+// exists to show what happens when you do the averaging yourself: nine taps,
+// one divide, and a texel size that must match the imported texture or the
+// kernel drifts across mip levels. Useful for stylized soft edges, custom
+// blur kernels, and understanding why SAMPLE_TEXTURE2D costs what it costs.
+//
+// Unity 6 / URP notes for real projects:
+// - _TexSize is a material property here on purpose. In a real project prefer
+//   the built in _MainTex_TexelSize when using the standard naming, or pass
+//   the size from C#. A wrong texel size shows up as an off center blur.
+// - Nine texture reads per pixel is heavy on mobile. If this ships, consider
+//   doing the blur once into a render texture instead of per fragment.
+// - The loop unrolls at compile time because the bounds are constant, so the
+//   branch cost you might fear from "for" loops does not apply here.
+
 Shader "DecompiledArt/Textures/Basics/ManualFiltering/ManualFiltering"
 {
     Properties
     {
         _MainTex("Texture", 2D) = "white" {}
+        // White blurs everywhere, black keeps everything sharp. Paint the
+        // mask to control where the blur is allowed to show through.
         _MaskTex("Blur Mask", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        // Must match the imported texture resolution in pixels, not meters
+        // or UV units. Update it if you swap in a different size texture.
         _TexSize("Texture Size", Vector) = (256, 256, 0, 0)
         _Strength("Blur Strength", Range(0, 1)) = 1
     }
@@ -107,6 +128,8 @@ Shader "DecompiledArt/Textures/Basics/ManualFiltering/ManualFiltering"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
+                // Texel size stays float: it feeds UV offsets, and half
+                // precision on small offsets causes visible pixel snapping.
                 float2 _TexSize;
                 half  _Strength;
             CBUFFER_END
@@ -119,14 +142,16 @@ Shader "DecompiledArt/Textures/Basics/ManualFiltering/ManualFiltering"
                 return OUT;
             }
 
+            // One texel is one pixel of the source texture expressed in UV.
+            // Offsetting by it moves exactly one tap per loop step.
             half3 ManualBlur(float2 uv)
             {
-                float2 step = 1.0 / _TexSize;
+                float2 stepSize = 1.0 / _TexSize;
                 half3 sum = 0;
                 for (int y = -1; y <= 1; y++)
                     for (int x = -1; x <= 1; x++)
-                        sum += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + step * float2(x, y)).rgb;
-                return sum / 9.0;
+                        sum += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + stepSize * float2(x, y)).rgb;
+                return sum / 9.0;   // box average: equal weight on all nine taps
             }
 
             half4 Frag(Varyings IN) : SV_Target
@@ -134,6 +159,7 @@ Shader "DecompiledArt/Textures/Basics/ManualFiltering/ManualFiltering"
                 half  mask    = SAMPLE_TEXTURE2D(_MaskTex, sampler_MaskTex, IN.uv).r;
                 half3 sharp   = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uv).rgb;
                 half3 blurred = ManualBlur(IN.uv);
+                // The mask gates the blend so artists can localize the effect.
                 half3 color   = lerp(sharp, blurred, mask * _Strength);
                 return half4(_BaseColor.rgb * color, _BaseColor.a);
             }

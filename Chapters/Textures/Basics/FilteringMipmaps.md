@@ -56,13 +56,35 @@ The filtering behavior lives on the sampler, which the pipeline builds from the 
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// Filtering and mipmaps: which level of detail a sample comes from.
+//
+// The shader picks the sampling rule, the texture importer defines what each
+// rule can do. Standard mode lets the hardware choose a mip from screen space
+// derivatives; fixed LOD mode overrides that choice with an explicit level,
+// which is how you debug "why is my texture blurry up close" and how stylized
+// looks (flat colors, pixel art) are often achieved on purpose.
+//
+// Unity 6 / URP notes for real projects:
+// - SAMPLE_TEXTURE2D_LOD skips derivative computation. Use it when sampling
+//   outside the normal flow (projection textures, custom layouts) where the
+//   hardware derivatives would be meaningless.
+// - If Fixed Mip Level shows banding or aliasing, check the importer's mip
+//   chain settings first: Non Power of Texture assets without mipmaps clamp
+//   every LOD request to level 0.
+// - The mode branch is uniform per draw call and cheap; keep it as a property
+//   for tooling shaders, promote to shader_feature for gameplay materials.
+
 Shader "DecompiledArt/Textures/Basics/FilteringMipmaps/FilteringMipmaps"
 {
     Properties
     {
         _MainTex("Texture", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
-        _MipLevel("Fixed Mip Level", Range(0, 8)) = 0
+        // Only meaningful in FixedLOD mode. The slider is float backed so the
+        // inspector shows a proper 0 to 8 slider; Frag rounds it to a whole
+        // number before it reaches the sampler. Values above the texture's mip
+        // count clamp to the smallest available level.
+        [Range(0, 8)] _MipLevel("Fixed Mip Level", Float) = 0
         [Enum(Standard,0,FixedLOD,1)] _Mode("Mode", Float) = 0
     }
 
@@ -97,7 +119,7 @@ Shader "DecompiledArt/Textures/Basics/FilteringMipmaps/FilteringMipmaps"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
-                half  _MipLevel;
+                float _MipLevel;   // slider value, rounded to an int in Frag
                 half  _Mode;
             CBUFFER_END
 
@@ -113,9 +135,16 @@ Shader "DecompiledArt/Textures/Basics/FilteringMipmaps/FilteringMipmaps"
             {
                 half4 tex;
                 if (_Mode < 0.5h)
+                    // Standard path: hardware derivatives pick the mip level
+                    // from how fast UVs change across the screen.
                     tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uv);
                 else
-                    tex = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, IN.uv, _MipLevel);
+                {
+                    // Explicit level: no derivative math happens at all. The
+                    // slider arrives as a float, so round it to a whole number
+                    // before handing it over as the integer LOD argument.
+                    tex = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, IN.uv, (int)round(_MipLevel));
+                }
                 return half4(_BaseColor.rgb * tex.rgb, _BaseColor.a);
             }
 
