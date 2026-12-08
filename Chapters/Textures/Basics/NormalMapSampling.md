@@ -60,12 +60,36 @@ Sample, unpack, and display. One toggle compares the two import interpretations 
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// Normal map sampling: packed normals, unpacking, and color space traps.
+//
+// Normal maps store a direction in the -1..1 range inside an 8 bit texture
+// that can only hold 0..1, so every normal is packed by doubling and shifting.
+// Unpacking reverses it: multiply by two, subtract one, renormalize. This
+// shader visualizes each stage of that pipeline so you can see what the
+// importer's settings actually do to your data.
+//
+// Unity 6 / URP notes for real projects:
+// - Normal maps must be imported as Texture (Normal map) type. That flag makes
+//   Unity skip sRGB decoding and set up the right compression. Sampling a
+//   normal map marked as color data is the classic "my lighting looks wrong"
+//   bug, and no shader code can fully fix it after the fact.
+// - UnpackNormal in URP handles both DXT5nm and the generic packed layout via
+//   platform defines. Prefer it over hand rolled unpacking in shipping code;
+//   the manual version below is for teaching and debugging only.
+// - The green channel convention (DirectX vs OpenGL) is a per project choice.
+//   Unity expects DirectX style by default; flip the green channel in the
+//   importer or with a swizzle if your source assets are OpenGL.
+
 Shader "DecompiledArt/Textures/Basics/NormalMapSampling/NormalMapSampling"
 {
     Properties
     {
+        // The "bump" default is Unity's flat normal placeholder: (0.5, 0.5, 1).
         _NormalMap("Normal Map", 2D) = "bump" {}
         [MainColor] _BaseColor("Base Color", Color) = (0.5, 0.5, 0.6, 1)
+        // Visualization modes: raw packed values, properly unpacked normals
+        // remapped back to 0..1 for display, and the sRGB decoded variant so
+        // you can compare against a wrongly imported texture.
         [Enum(Packed,0,Unpacked,1,LinearVsSrgb,2)] _View("View", Float) = 1
     }
 
@@ -113,15 +137,22 @@ Shader "DecompiledArt/Textures/Basics/NormalMapSampling/NormalMapSampling"
 
             half4 Frag(Varyings IN) : SV_Target
             {
+                // Raw sample: components live in 0..1 even though they encode
+                // a direction that ranges over -1..1.
                 half3 packed = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, IN.uv).rgb;
 
-                half3 out = packed;                       // packed 0..1
+                half3 outCol = packed;   // Packed mode: show the storage format as is
                 if (_View > 0.5h && _View < 1.5h)
-                    out = UnpackNormal(half4(packed, 1.0h)).xyz * 0.5h + 0.5h;
+                    // UnpackNormal does double minus one plus renormalize, then
+                    // we remap back to 0..1 so the result is displayable.
+                    outCol = UnpackNormal(half4(packed, 1.0h)).xyz * 0.5h + 0.5h;
                 else if (_View >= 1.5h)
-                    out = pow(packed, half3(2.2, 2.2, 2.2)) * 0.5h + 0.5h;   // sRGB decoded
+                    // What the data looks like after a wrong sRGB decode:
+                    // midtones crush and the normals tilt. Compare against
+                    // Unpacked mode to see why import settings matter.
+                    outCol = pow(packed, half3(2.2, 2.2, 2.2)) * 0.5h + 0.5h;
 
-                return half4(out * _BaseColor.rgb, _BaseColor.a);
+                return half4(outCol * _BaseColor.rgb, _BaseColor.a);
             }
 
             ENDHLSL

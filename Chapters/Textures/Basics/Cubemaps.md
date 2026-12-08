@@ -59,13 +59,34 @@ View direction, reflect, sample, and a Fresnel edge so the sky appears where it 
 // This shader comes from Shader Story, an open educational shader library by
 // Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
 // CC BY-NC 4.0. The code is adapted for Unity 6 and URP 17.0.
+// Cubemaps: sampling the environment along a reflected direction.
+//
+// A cube map stores six faces around an origin, and SAMPLE_TEXTURECUBE takes a
+// world space direction instead of UVs. The whole effect is one reflect() plus
+// one sample; everything else here exists to build those two inputs correctly.
+//
+// Unity 6 / URP notes for real projects:
+// - Directions must be normalized world space vectors. Feeding object space or
+//   unnormalized data produces seams and wrong faces.
+// - The default "_Skybox" cube property binds the active skybox, which is a
+//   quick way to preview reflections before wiring up a real probe. For
+//   shipping work sample an actual reflection probe instead (unity_SpecCube0
+//   through GlossyEnvironment in Lighting.hlsl).
+// - GetWorldSpaceViewDir returns the direction from the surface toward the
+//   camera, so the reflect() input is its negation. Mixing that sign up is the
+//   most common cubemap bug: reflections appear to move away from the camera.
+
 Shader "DecompiledArt/Textures/Basics/Cubemaps/Cubemaps"
 {
     Properties
     {
+        // Cube properties accept a cube map asset or the built in skybox name.
         _CubeMap("Cube Map", Cube) = "_Skybox" {}
         [MainColor] _BaseColor("Base Color", Color) = (0.2, 0.3, 0.4, 1)
+        // Keeps the effect subtle on surfaces that should barely reflect.
         _ReflectStrength("Reflection Strength", Range(0, 1)) = 1
+        // Higher power concentrates reflections at grazing angles, the fake
+        // Fresnel term. 3 to 5 reads as plastic or painted metal.
         _Power("Fresnel Power", Range(1, 8)) = 3
     }
 
@@ -95,6 +116,10 @@ Shader "DecompiledArt/Textures/Basics/Cubemaps/Cubemaps"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
+                // Reflections need world space data, so both the position and
+                // the normal are interpolated in world space rather than clip
+                // space. Positions stay float: half precision visibly wobbles
+                // on large worlds.
                 float3 positionWS : TEXCOORD0;
                 half3  normalWS   : TEXCOORD1;
             };
@@ -110,6 +135,8 @@ Shader "DecompiledArt/Textures/Basics/Cubemaps/Cubemaps"
                 Varyings OUT;
                 OUT.positionCS = TransformObjectToHClip(IN.positionOS.xyz);
                 OUT.positionWS = TransformObjectToWorld(IN.positionOS.xyz);
+                // World normal transform: the inverse transpose is handled
+                // inside this helper, so non uniform scale will not skew it.
                 OUT.normalWS   = TransformObjectToWorldNormal(IN.normalOS);
                 return OUT;
             }
@@ -117,12 +144,22 @@ Shader "DecompiledArt/Textures/Basics/Cubemaps/Cubemaps"
             half4 Frag(Varyings IN) : SV_Target
             {
                 half3 n     = normalize(IN.normalWS);
+                // Direction from the surface toward the camera.
                 half3 view  = normalize(GetWorldSpaceViewDir(IN.positionWS));
+                // Mirror the view direction around the normal: this is the
+                // ray that samples the environment.
                 half3 refl  = reflect(-view, n);
 
                 half3 sky = SAMPLE_TEXTURECUBE(_CubeMap, sampler_CubeMap, refl).rgb;
 
-                half fresnel = pow(1.0h - saturate(dot(n, -view)), _Power);
+                // Fake Fresnel: reflections strengthen at grazing angles.
+                // The dot uses view (toward the camera), not -view: on facing
+                // surfaces dot(n, view) is near 1 and fresnel falls to 0, while
+                // at grazing angles it drops toward 0 and fresnel rises to 1.
+                // Flipping that sign pins the term at full strength everywhere,
+                // which reads as a uniformly mirrored surface. saturate guards
+                // against backfacing interpolation artifacts.
+                half fresnel = pow(1.0h - saturate(dot(n, view)), _Power);
                 half3 color = _BaseColor.rgb + sky * fresnel * _ReflectStrength;
                 return half4(color, _BaseColor.a);
             }
