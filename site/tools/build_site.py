@@ -13,6 +13,9 @@ What this derived tool does:
        - rewrites `github.com/.../blob/...` URLs to *relative* site paths
          (images + internal chapter links)
        - normalises malformed nested links `[A]([B](C))` -> `[A](C)`
+       - expands the hidden demo mount (HTML comment) back into a container +
+         script tags, and strips the GitHub-only demo note (a self-link on the
+         site would be meaningless)
   2. copies only the images that are actually referenced, so every Unity
      project asset (`.meta`, `.mat`, `.unity`, `.fbx`, `Workshops/`, ...)
      stays OUT of the site, and stages the shared interactive-demo assets
@@ -218,6 +221,30 @@ def rewrite_urls(text: str, page_docs_path: str) -> str:
     text = re.sub(r"\[([^\]]+)\]\(\[[^\]]*\]\(([^)]+)\)\)", r"[\1](\2)", text)
     return text
 
+
+
+# --------------------------------------------------------------------------- #
+# Demo source comments (GitHub-only note + hidden mount config)
+# --------------------------------------------------------------------------- #
+# The source markdown keeps the demo mount (container + script tags) inside an
+# HTML comment, so the GitHub render shows the note and the link to the site
+# page, never raw <script> text. On the site the comment is expanded back into
+# the mount and the note is removed: the live demo is right there, so a
+# "this runs on the site" link would be a self-link.
+SS_NOTE_RE = re.compile(
+    r"<!--\s*ss-note\s*-->.*?<!--\s*/ss-note\s*-->\n{0,2}",
+    re.S,
+)
+SS_DEMO_RE = re.compile(
+    r"<!--\s*ss-demo[ \t]*\n(?P<body>.*?)[ \t]*-->[ \t]*\n?",
+    re.S,
+)
+
+
+def transform_demo_source(text: str) -> str:
+    """Expand the hidden demo mount and strip the GitHub-only note."""
+    text = SS_NOTE_RE.sub("", text)
+    return SS_DEMO_RE.sub(lambda m: m.group("body"), text)
 
 
 def replace_asset_tokens(text: str, page_docs_path: str) -> str:
@@ -427,6 +454,7 @@ def process_md(src: Path) -> str:
         front += f"description: {yq(desc)}\n"
     front += "---\n\n"
 
+    body = transform_demo_source(body)
     body = rewrite_urls(body, page_docs_path)
     body = replace_asset_tokens(body, page_docs_path)
     body = transform_demo_mount(body)
