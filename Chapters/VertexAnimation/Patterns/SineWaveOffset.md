@@ -45,9 +45,15 @@ A wave whose phase spreads across the surface and advances over time, so it trav
 
 > The plane below is displaced by the **same pattern** in real time: amplitude, frequency, speed, direction, phase and the normal-reconstruction toggle are all live knobs. Drag to orbit, scroll to zoom.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/VertexAnimation/Patterns/SineWaveOffset/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/SineWaveOffset.js"></script>
+-->
 
 ---
 

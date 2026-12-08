@@ -43,9 +43,15 @@ The same setup from one asset to a field of them. Each object runs the same wave
 
 > A live traveling wave where three phase sources sum into one pulse. The vertex phase scale spreads the pulse across the surface.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/VertexAnimation/Time/PhaseOffset/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/PhaseOffset.js"></script>
+-->
 
 ---
 

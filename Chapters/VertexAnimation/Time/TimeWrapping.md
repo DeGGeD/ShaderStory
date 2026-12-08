@@ -48,9 +48,15 @@ Same motion, two time sources. The direct-time version runs on unbounded `_Time.
 
 > A live traveling wave with a toggle between the two time sources. At low speeds both modes agree, which is exactly the point of the page.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/VertexAnimation/Time/TimeWrapping/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/TimeWrapping.js"></script>
+-->
 
 ---
 
