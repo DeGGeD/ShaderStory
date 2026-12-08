@@ -32,9 +32,15 @@ This shader uses frac() to wrap the UV coordinates repeatedly based on a tiling 
 
 > The same fractional part, live: drag the tiling.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Frac/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Frac.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

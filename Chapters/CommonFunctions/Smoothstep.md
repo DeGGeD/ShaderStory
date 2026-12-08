@@ -29,9 +29,15 @@ This example uses smoothstep() across the horizontal UV axis, producing a smooth
 
 > The same smooth transition, live: drag both edges of the band.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Smoothstep/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Smoothstep.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

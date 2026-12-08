@@ -32,9 +32,15 @@ Use the toggle to switch between them and observe how glow behavior changes base
 
 > The same clamp and saturate, live: toggle between them and drag the glow and range.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/ClampSaturate/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/ClampSaturate.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

@@ -30,9 +30,15 @@ This shader visualizes how distance() calculates the separation between world-sp
 
 > The same point-distance falloff, live: drag the center and the contrast.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Distance/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Distance.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

@@ -30,9 +30,15 @@ This shader demonstrates a color blend using lerp() across the horizontal UV (x)
 
 > The same blend, live: pick both tints and watch the ramp change.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Lerp/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Lerp.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

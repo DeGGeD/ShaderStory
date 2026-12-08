@@ -30,9 +30,15 @@ This shader visualizes how length() measures the magnitude of an object-space po
 
 > The same length field, live: drag the direction vector.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Length/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Length.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

@@ -34,9 +34,15 @@ The result: a stepped grid-like mask that increases or decreases in size based o
 
 > The same quantization, live: toggle floor or ceil and drag the tile and remap factors.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/FloorCeil/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/FloorCeil.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

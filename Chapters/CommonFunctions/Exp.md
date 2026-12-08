@@ -33,9 +33,15 @@ Toggling between exp() and exp2() helps compare their rate of change.
 
 > The same exponential response, live: toggle exp or exp2 and drag the factor.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Exp/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Exp.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

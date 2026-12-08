@@ -29,9 +29,15 @@ This shader uses fmod to generate animated, scrolling vertical stripes.
 
 > The same remainder, live: drag the speed and the line width.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Fmod/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Fmod.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

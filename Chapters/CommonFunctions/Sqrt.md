@@ -36,9 +36,15 @@ You can toggle between the two functions to observe their curve shapes:
 
 > The same square-root curve, live: toggle sqrt or rsqrt and watch the curve.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Sqrt/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Sqrt.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

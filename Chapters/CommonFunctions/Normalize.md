@@ -31,9 +31,15 @@ You’ll see the difference between raw interpolated colors vs. normalized vecto
 
 > The same normalized color, live: toggle normalize and watch the brightness change.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Normalize/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Normalize.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

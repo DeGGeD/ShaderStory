@@ -32,9 +32,15 @@ The result is shaped spatially using UV distance, allowing the wave to pulse or 
 
 > The same pulse, live: toggle sin or cos and drag the frequency.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/SineCosine/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/SineCosine.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code

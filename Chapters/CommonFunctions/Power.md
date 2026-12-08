@@ -32,9 +32,15 @@ The power exponent reshapes the curve: values below 1 bend it upward (fast rise)
 
 > The same power reshape, live: drag the exponent and toggle the graph line.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Power/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Power.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code
