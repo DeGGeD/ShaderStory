@@ -56,9 +56,15 @@ The shader dissolves a texture from a noise mask, with a progress property, an e
 
 > Push the progress and watch the noise threshold eat the texture; the frontier glows.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Time/Dissolve/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Dissolve.js"></script>
+-->
 
 ---
 

@@ -54,9 +54,15 @@ The shader scrolls a texture by a flow vector (direction times speed), with a mo
 
 > Flow direction and speed are just two sliders; counter drift blends a second scrolling texture.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Time/ScrollingUVs/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/ScrollingUVs.js"></script>
+-->
 
 ---
 

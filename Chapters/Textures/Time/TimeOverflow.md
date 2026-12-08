@@ -55,9 +55,15 @@ The shader draws two waves from the same motion, one from raw time and one from 
 
 > The overflow experiment runs live here. Push the simulated session slider toward the right edge and watch the raw time line stutter while the wrapped line keeps its shape.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Time/TimeOverflow/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/TimeOverflow.js"></script>
+-->
 
 ---
 

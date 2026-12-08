@@ -58,9 +58,15 @@ The shader blends two textures on a surface, with a duration property and a mode
 
 > Set the cycle duration and flip between one-way and ping pong blending.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Time/TimeBlending/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/TimeBlending.js"></script>
+-->
 
 ---
 
