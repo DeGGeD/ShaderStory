@@ -34,9 +34,15 @@ A toggle allows you to compare the behavior with and without the absolute value.
 
 > The same mirror, live: toggle the abs and drag the tiling.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/CommonFunctions/Abs/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/Abs.js"></script>
+-->
 
 ---
 ### Unity URP Shader Code
