@@ -27,10 +27,13 @@
      properties: [                      // drives panel + uniform buffer
        { id: 'amplitude',               // valid WGSL identifier
          label: 'Amplitude',
-         type: 'slider' | 'checkbox' | 'color',
+         type: 'slider' | 'checkbox' | 'color' | 'select',
          min: 0, max: 1, step: 0.01,   // slider only
-         default: 0.2 },               // color: '#rrggbb'
+         options: ['Red', 'Green'],    // select only: labels, numeric value = index
+         default: 0.2 },               // slider/number, checkbox/bool, color '#rrggbb', select/option value
      ],
+     // A 'select' property stores the selected option's numeric value (its index,
+     // or the explicit value of an {label, value} entry) in one f32 uniform slot.
      // A 'color' property occupies three f32 uniform slots and is exposed in
      // WGSL as uniforms.<id>R / <id>G / <id>B (each 0..1).
      shaders: {
@@ -53,7 +56,9 @@
        { id: 'mainTex',                 // valid WGSL identifier
          size: 256,                      // square texture edge in texels (default 256)
          wrap: 'repeat' | 'clamp',        // default 'repeat'
-         filter: 'linear' | 'nearest',   // default 'linear'
+         filter: 'linear' | 'nearest',   // within a level, default 'linear'
+         mipmapFilter: 'linear' | 'nearest', // between levels, default 'linear'
+         mipmaps: true,                  // build a box-downsampled chain from level 0
          generate(u, v) { return [r, g, b, a]; }, // u,v in [0,1), returns floats 0..1
        },
      ],
@@ -265,6 +270,8 @@ fn main(
 .wgpu-demo .wgpu-prop input[type="checkbox"]:checked + .wgpu-checkbox-box::after {content:"";width:.4rem;height:.4rem;background:#fff;border-radius:.1rem}
 .wgpu-demo .wgpu-prop input[type="checkbox"]:focus-visible + .wgpu-checkbox-box {outline:2px solid var(--wgpu-accent-deep);outline-offset:3px}
 .wgpu-demo .wgpu-checkbox-text {font-size:.76rem;font-weight:600;color:var(--wgpu-ink);letter-spacing:.01em}
+.wgpu-demo .wgpu-prop select.wgpu-prop-select {appearance:none;-webkit-appearance:none;width:100%;font-family:inherit;font-size:.74rem;font-weight:600;color:var(--wgpu-ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%230a6b47'/%3E%3C/svg%3E") no-repeat right .55rem center/8px 5px;border:1px solid rgba(var(--wgpu-ink-rgb),.28);border-radius:.45rem;padding:.3rem 1.5rem .3rem .55rem;cursor:pointer}
+.wgpu-demo .wgpu-prop select.wgpu-prop-select:focus-visible {outline:2px solid var(--wgpu-accent-deep);outline-offset:2px}
 .wgpu-demo .wgpu-prop input[type="color"] {-webkit-appearance:none;appearance:none;width:100%;height:1.45rem;padding:0;border:1px solid rgba(var(--wgpu-ink-rgb),.28);border-radius:.45rem;background:#fff;cursor:pointer}
 .wgpu-demo .wgpu-prop input[type="color"]::-webkit-color-swatch-wrapper {padding:2px}
 .wgpu-demo .wgpu-prop input[type="color"]::-webkit-color-swatch {border:none;border-radius:.3rem}
@@ -461,6 +468,25 @@ fn main(
         input.addEventListener('change', () => {
           values[p.id] = input.checked ? 1 : 0;
         });
+        ui[p.id] = { input };
+      } else if (p.type === 'select') {
+        const label = el('span', 'wgpu-prop-label');
+        label.appendChild(el('span', null, p.label));
+        const input = document.createElement('select');
+        input.className = 'wgpu-prop-select';
+        (Array.isArray(p.options) ? p.options : []).forEach((opt, i) => {
+          const o = typeof opt === 'string' ? { label: opt, value: i } : opt;
+          const node = el('option', null, o.label);
+          node.value = String(o.value);
+          input.appendChild(node);
+        });
+        input.value = String(values[p.id]);
+        input.setAttribute('aria-label', p.label);
+        input.addEventListener('change', () => {
+          values[p.id] = parseFloat(input.value);
+        });
+        row.appendChild(label);
+        row.appendChild(input);
         ui[p.id] = { input };
       } else if (p.type === 'color') {
         const label = el('span', 'wgpu-prop-label');
@@ -707,6 +733,8 @@ fn main(
           u.input.checked = Boolean(values[p.id]);
         } else if (p.type === 'color') {
           u.input.value = /^#[0-9a-f]{6}$/i.test(String(p.default)) ? p.default : '#ffffff';
+        } else if (p.type === 'select') {
+          u.input.value = String(values[p.id]);
         } else {
           u.input.value = String(values[p.id]);
           u.output.textContent = formatValue(values[p.id], p.step);
@@ -837,25 +865,56 @@ fn main(
           const samplers = [];
           for (const t of textures) {
             const size = Math.max(1, t.size || 256);
-            const data = new Uint8Array(size * size * 4);
-            for (let y = 0; y < size; y++) {
-              for (let x = 0; x < size; x++) {
-                // Sample at texel centers, the way a real texture sampler would.
-                const rgba = t.generate((x + 0.5) / size, (y + 0.5) / size) || [0, 0, 0, 1];
-                const o = (y * size + x) * 4;
-                for (let c = 0; c < 4; c++) {
-                  const v = rgba[c] === undefined ? (c === 3 ? 1 : 0) : rgba[c];
-                  data[o + c] = Math.round(Math.min(1, Math.max(0, v)) * 255);
+            // Level 0 comes from the page's generate callback, sampled at texel
+            // centers. Optional higher levels are box averages of the level above.
+            const levels = [];
+            {
+              const data = new Uint8Array(size * size * 4);
+              for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                  const rgba = t.generate((x + 0.5) / size, (y + 0.5) / size) || [0, 0, 0, 1];
+                  const o = (y * size + x) * 4;
+                  for (let c = 0; c < 4; c++) {
+                    const v = rgba[c] === undefined ? (c === 3 ? 1 : 0) : rgba[c];
+                    data[o + c] = Math.round(Math.min(1, Math.max(0, v)) * 255);
+                  }
                 }
               }
+              levels.push({ w: size, h: size, data });
             }
-            gpuTextures.push(device.createTexture({
+            if (t.mipmaps) {
+              const want = Math.floor(Math.log2(size)) + 1;
+              while (levels.length < want) {
+                const prev = levels[levels.length - 1];
+                const w = Math.max(1, prev.w >> 1);
+                const h = Math.max(1, prev.h >> 1);
+                const data = new Uint8Array(w * h * 4);
+                for (let y = 0; y < h; y++) {
+                  for (let x = 0; x < w; x++) {
+                    for (let c = 0; c < 4; c++) {
+                      const a = prev.data[((y * 2) * prev.w + x * 2) * 4 + c];
+                      const b = prev.data[((y * 2) * prev.w + x * 2 + 1) * 4 + c];
+                      const cc = prev.data[((y * 2 + 1) * prev.w + x * 2) * 4 + c];
+                      const d = prev.data[((y * 2 + 1) * prev.w + x * 2 + 1) * 4 + c];
+                      data[(y * w + x) * 4 + c] = (a + b + cc + d + 2) >> 2;
+                    }
+                  }
+                }
+                levels.push({ w, h, data });
+              }
+            }
+            const gpuTexture = device.createTexture({
               size: [size, size],
+              mipLevelCount: levels.length,
               format: 'rgba8unorm',
               usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
-            }));
-            device.queue.writeTexture({ texture: gpuTextures[gpuTextures.length - 1] }, data,
-              { offset: 0, bytesPerRow: size * 4 }, [size, size]);
+            });
+            for (let L = 0; L < levels.length; L++) {
+              const lv = levels[L];
+              device.queue.writeTexture({ texture: gpuTexture, mipLevel: L, origin: [0, 0, 0] },
+                lv.data, { offset: 0, bytesPerRow: lv.w * 4, rowsPerImage: lv.h }, [lv.w, lv.h]);
+            }
+            gpuTextures.push(gpuTexture);
             const wrap = t.wrap === 'clamp' ? 'clamp-to-edge' : 'repeat';
             const filter = t.filter === 'nearest' ? 'nearest' : 'linear';
             samplers.push(device.createSampler({
@@ -863,6 +922,7 @@ fn main(
               addressModeV: wrap,
               magFilter: filter,
               minFilter: filter,
+              mipmapFilter: t.mipmapFilter === 'nearest' ? 'nearest' : 'linear',
             }));
           }
           const textureLayout = device.createBindGroupLayout({

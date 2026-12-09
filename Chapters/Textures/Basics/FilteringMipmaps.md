@@ -48,6 +48,16 @@ The shader samples the same fine texture with a point, bilinear, trilinear or an
 
 ---
 
+### Try it live
+
+> Zoom out or raise the fixed level and watch the stripes blur. The standard path lets the hardware pick the level instead.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/FilteringMipmaps.js"></script>
+
+---
+
 ### Unity URP Shader Code
 
 The filtering behavior lives on the sampler, which the pipeline builds from the import settings, so the shader side is just a sample. To make the effect explicit, this pass also gives a fixed level of detail through `SAMPLE_TEXTURE2D_LOD`, which samples a chosen mip directly, handy for previews and for effects that want a specific amount of blur.

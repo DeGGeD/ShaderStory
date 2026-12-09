@@ -52,6 +52,16 @@ The shader samples and unpacks a normal map the standard way. A toggle switches 
 
 ---
 
+### Try it live
+
+> Switch between the stored bytes and the interpreted normal, or expose the data to a wrong sRGB decode and compare.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/NormalMapSampling.js"></script>
+
+---
+
 ### Unity URP Shader Code
 
 Sample, unpack, and display. One toggle compares the two import interpretations on the same map.

@@ -56,6 +56,16 @@ The shader applies a manual blur masked by a painted mask: the masked region get
 
 ---
 
+### Try it live
+
+> The blur runs by hand on every pixel: nine taps, one average, and the mask decides where it shows.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/ManualFiltering.js"></script>
+
+---
+
 ### Unity URP Shader Code
 
 Sharp and manual blur, blended by a mask. Nine taps at one texel apart, radius and strength on the material.

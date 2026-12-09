@@ -46,6 +46,16 @@ The shader multiplies a texture by a base color: the texture provides the patter
 
 ---
 
+### Try it live
+
+> The same two lines as the shader below, live in the browser. Pick a tint and watch the multiply happen across the whole surface.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/SamplingTinting.js"></script>
+
+---
+
 ### Unity URP Shader Code
 
 The canonical first texture material. One sample, one multiply, and an alpha pass through from the base color.

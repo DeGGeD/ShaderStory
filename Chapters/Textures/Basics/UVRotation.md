@@ -57,9 +57,15 @@ The shader rotates a circular texture on a quad through a rotation property, wit
 
 > Rotate the UVs around their center, manually or with spin mode.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Basics/UVRotation/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/UVRotation.js"></script>
+-->
 
 ---
 
