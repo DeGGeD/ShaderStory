@@ -43,6 +43,16 @@ The shader samples a color texture and shows its four channels one at a time. A 
 
 ---
 
+### Try it live
+
+> Pick a channel to inspect one number at a time, or force the manual gamma branch and compare against what the importer would give you.
+
+<div class="wgpu-demo" id="wgpu-demo"></div>
+<script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
+<script src="__DEMO_ASSETS__/pages/ColorData.js"></script>
+
+---
+
 ### Unity URP Shader Code
 
 One texture, four views. The enum isolates a single channel of the sample into the output, and a second toggle picks the decode so you can compare the two interpretations on the same surface.
