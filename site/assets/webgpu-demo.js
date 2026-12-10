@@ -314,6 +314,10 @@ fn main(
   }
 
   function renderFallback(root, title, body) {
+    // Styles must exist before the card is built: the early-exit path below
+    // (no WebGPU) reaches this before the mount path injects them, and an
+    // unstyled fallback is dark ink on a near-black card.
+    injectStyles();
     root.classList.add('wgpu-demo');
     root.replaceChildren();
     const fallback = el('div', 'wgpu-fallback');
@@ -397,7 +401,7 @@ fn main(
       renderFallback(
         root,
         'WebGPU is not available in this browser',
-        'Interactive demo needs a recent browser with WebGPU enabled (Chrome, Edge or Firefox 113+). The shader code and properties are still shown below.'
+        'This browser does not expose WebGPU, so the live demo cannot run here. It works in a current desktop browser (Chrome, Edge, Firefox or Safari on macOS). The full shader code and property list are still shown below.'
       );
       return;
     }

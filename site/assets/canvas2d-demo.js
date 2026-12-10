@@ -127,6 +127,8 @@
   }
 
   function renderFallback(root, title, body) {
+    // Styles must exist before the card is built, whatever path we arrive from.
+    injectStyles();
     root.classList.add('wgl-demo');
     root.replaceChildren();
     const fallback = el('div', 'wgl-fallback');
