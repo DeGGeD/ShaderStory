@@ -95,6 +95,7 @@ CATEGORY_ORDER = {
     ],
     "Foundations": [
         "MeshData.md",
+        "Interpolation.md",
         "RenderPipeline.md",
         "ForwardDeferred.md",
         "NormalMaps.md",
