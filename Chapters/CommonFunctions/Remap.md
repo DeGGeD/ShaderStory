@@ -128,23 +128,45 @@ Shader "DecompiledArt/CommonFunctions/Remap/Remap"
 }
 
 ```
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (canvas_item).
+
+shader_type canvas_item;
+
+uniform sampler2D base_map : source_color;
+uniform vec4 remap_values = vec4(0.0, 1.0, 0.0, 1.0);
+
+float inverse_lerp(float value, float min_value, float max_value) {
+    return (value - min_value) / (max_value - min_value);
+}
+
+float remap(float value, float from_min, float from_max, float to_min, float to_max) {
+    return mix(to_min, to_max, inverse_lerp(value, from_min, from_max));
+}
+
+void fragment() {
+    vec4 col_base_map = texture(base_map, UV);
+    float col_remap = remap(col_base_map.r, remap_values.x, remap_values.y, remap_values.z, remap_values.w);
+    COLOR = vec4(col_remap, col_remap, col_remap, 1.0);
+}
+```
+
 ## 🔗 Related Functions
 
 [Step]([../Step.md](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Step.md)) • [Smoothstep]([../Smoothstep.md](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Smoothstep.md))
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access and a vote on the next topic. A coffee works too.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

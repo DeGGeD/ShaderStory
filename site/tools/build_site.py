@@ -600,26 +600,27 @@ def build_index(changelog_html: str = "") -> str:
     L: list = []
     L += [
         "---",
-        "title: Unity URP Shader Tutorials",
-        "description: Unity URP shader tutorials and technical-art reference - HLSL functions, "
-        "lighting models, patterns, vertex animation and VFX shaders with live demos.",
+        "title: Shader Story",
+        "description: Free Unity URP and Godot shader tutorials and technical-art reference - "
+        "HLSL functions, lighting models, patterns, noise, UV techniques, vertex animation and "
+        "VFX shaders with live demos.",
         "hide_title: true",
         "ss_landing: true",
         "---",
         "",
-        '<h1 class="ss-visually-hidden">Shader Story - Unity URP shader tutorials and technical-art reference</h1>',
+        '<h1 class="ss-visually-hidden">Shader Story - Unity URP and Godot shader tutorials and technical-art reference</h1>',
         '<div class="ss-hero">',
         '<img src="Resources/Images/Github/ShaderStory_Github_Splash.jpg" alt="Shader Story">',
         "</div>",
         "",
         '> <span class="ss-quote">“When love and skill work together, expect a masterpiece.” - <em>John Ruskin</em></span>',
         "",
-        "**Shader Story** is a free library of **Unity URP shader tutorials** and "
-        "**technical-art** techniques in **HLSL**: lighting models, texture and UV "
-        "projections, procedural patterns, vertex animation and VFX shaders, each paired "
-        "with a **live visual demo** and ready-to-use **URP shader code** (Unity 6.0+ / "
-        "URP 17.0+). It is a side project of "
-        "[Decompiled Art](https://www.patreon.com/decompiled_art) - bringing deep-dive "
+        "**Shader Story** is a free library of **Unity URP** and **Godot** shader tutorials and "
+        "**technical-art** techniques: lighting models, texture and UV projections, "
+        "procedural patterns, noise, vertex animation and VFX shaders, each paired with a "
+        "**live visual demo** and ready-to-use shader code (Unity 6.0+ / URP 17.0+, "
+        "Godot 4.x). It is a side project of "
+        "[Decompiled Art](https://www.patreon.com/decompiled_art), bringing in-depth "
         "rendering insight into an accessible format, built for **learning**, **reference** "
         "and **hands-on experimentation**.",
         "",
@@ -635,9 +636,10 @@ def build_index(changelog_html: str = "") -> str:
         # Same support component as the chapter pages: one card, one style.
         '<div class="ss-support">',
         '  <p class="ss-support__title">Support Shader Story</p>',
-        '  <p class="ss-support__text">If these tutorials help you, consider supporting the '
-        'project: supporters get access to the related source files and reference '
-        'cheat-sheets.</p>',
+        '  <p class="ss-support__text">Everything here is free to read. If it helps you, '
+        'support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets '
+        'the ready-to-run Unity projects and demo scenes for each library drop, early access '
+        'and a vote on the next topic. A coffee works too.</p>',
         '  <p class="ss-support__actions">',
         '    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" '
         'target="_blank" rel="noopener">Support on Patreon</a>',
