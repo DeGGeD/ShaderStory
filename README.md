@@ -9,9 +9,7 @@
 > “When love and skill work together, expect a masterpiece.”  
 > - *John Ruskin*
 
-**Shader Story** is an open educational resource exploring **real-time graphics**, **shader programming**, and **technical art techniques**.
-
-This is a **side project of [Decompiled Art](https://www.patreon.com/decompiled_art)**, a broader initiative focused on in-depth tutorials, rendering pipelines and graphics programming tools. Shader Story brings those same insights into an **accessible format**, built for **learning**, **reference** and **hands-on experimentation**. The main goal is to inspire and empower developers, artists and technical creators.
+This is a **side project of [Decompiled Art](https://www.patreon.com/decompiled_art)**, a broader initiative focused on in-depth tutorials, rendering pipelines and graphics programming tools. Shader Story brings those same insights into an **accessible format**, built for **learning**, **reference** and **hands-on experimentation**, and aims to inspire developers, artists and technical creators.
 
 ---
 
