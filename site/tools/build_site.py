@@ -638,7 +638,7 @@ def build_index(changelog_html: str = "") -> str:
         '  <p class="ss-support__title">Support Shader Story</p>',
         '  <p class="ss-support__text">Everything here is free to read. If it helps you, '
         'support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets '
-        'the ready-to-run Unity projects and demo scenes for each library drop, early access '
+        'the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access '
         'and a vote on the next topic. A coffee works too.</p>',
         '  <p class="ss-support__actions">',
         '    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" '

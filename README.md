@@ -1,22 +1,24 @@
 # Shader Story: A Journey into Shaders and Graphics Programming
 
-![ShaderStory](https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Splash.jpg)
+![Shader Story: free Unity and Godot shader tutorials and technical art library](https://raw.githubusercontent.com/DeGGeD/ShaderStory/main/Resources/Images/Github/ShaderStory_Github_Splash.jpg)
 
+**Free Unity URP shader tutorials (HLSL, Shader Graph) and Godot shader code, with a technical art library covering lighting models, toon, noise, UV techniques and vertex animation.**
 
-
+📖 **Read on the website:** [degged.github.io/ShaderStory](https://degged.github.io/ShaderStory/)
 
 > “When love and skill work together, expect a masterpiece.”  
 > - *John Ruskin*
 
 **Shader Story** is an open educational resource exploring **real-time graphics**, **shader programming**, and **technical art techniques**.
 
-This is a **side project of [Decompiled Art](https://www.patreon.com/decompiled_art)** - a broader initiative focused on deep-dive tutorials, rendering pipelines and graphics programming tools. Shader Story brings those same insights into an **accessible format**, built for **learning**, **reference**, and **hands-on experimentation**. Main goal is to inspire and empower developers, artists, and technical creators.
+This is a **side project of [Decompiled Art](https://www.patreon.com/decompiled_art)**, a broader initiative focused on in-depth tutorials, rendering pipelines and graphics programming tools. Shader Story brings those same insights into an **accessible format**, built for **learning**, **reference** and **hands-on experimentation**. The main goal is to inspire and empower developers, artists and technical creators.
 
 ---
 
 ## Quick Links
 
 - 📘 [About Shader Story](#shader-story-a-journey-into-shaders-and-graphics-programming)
+- 🌐 [Website](https://degged.github.io/ShaderStory/)
 - 📚 [Library Contents](#library-contents)
   - [Foundations](#foundations)
   - [Textures](#textures)
@@ -34,6 +36,8 @@ This is a **side project of [Decompiled Art](https://www.patreon.com/decompiled_
 
 ## Library Contents
 > More articles and categories are in development, stay tuned and ⭐ star the repo!
+>
+> **Engines:** Foundations is engine-agnostic. The other chapters cover **Unity URP (HLSL)** and **Godot 4.x**.
 
 ### Foundations
 > The engine-agnostic core. Start here: what lives on a mesh, how a frame is rendered, and the surfaces and shadows that make it read.
@@ -195,24 +199,26 @@ Shipping & Production:
 
 ## Usage & Requirements
 
-Published resources are compatible and designed to be used with:
+Published resources are designed to be used with:
 
-- **Unity: 6.0+**
-- **Universal Render Pipeline: 17.0+**
+| Engine | Version |
+|---|---|
+| Unity | 6.0+ with Universal Render Pipeline 17.0+ |
+| Godot | 4.x |
 
 ---
 
 ## Support the Project
 
-If you find **Shader Story** helpful or inspiring, consider supporting it through:
+Everything in this library is free to read. If you find **Shader Story** helpful or inspiring, you can support it through Patreon, where the **Decompiled Explorer** tier gets the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access and a vote on the next topic. Tier downloads carry the same **CC BY-NC 4.0** terms as the library: non-commercial use only. A coffee works too:
 
 <br>
 <p align="center">
   <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
+    <img src="https://raw.githubusercontent.com/DeGGeD/ShaderStory/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="Support Shader Story on Patreon (Decompiled Art)">
   </a>
   <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
+    <img src="https://raw.githubusercontent.com/DeGGeD/ShaderStory/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="Support Shader Story on Buy Me a Coffee">
   </a>
 </p>
 
@@ -222,15 +228,19 @@ If you find **Shader Story** helpful or inspiring, consider supporting it throug
 
 Licensed under **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**.
 
+This license covers everything in this repository: the articles, the shader code (Unity HLSL/Shader Graph and Godot), the images and GIFs.
+
 You are free to:
-- ✅ **Use**, **modify**, and **share** for **non-commercial educational** purposes.
+- ✅ **Use**, **modify**, and **share** the material for any **non-commercial** purpose.
 - ✅ Learn from and study all resources provided.
 
 But:
-- ❌ **Commercial use is not allowed** - including in games, products, asset stores, tools, or monetized media.
+- ❌ **Commercial use is not allowed**. Under the license, "NonCommercial" means not primarily intended for or directed towards commercial advantage or monetary compensation.
 - ✅ **Attribution required**, please link back to this repository and credit the author.
   
 [Full License Info](https://creativecommons.org/licenses/by-nc/4.0/)
+
+**Using Shader Story in a commercial project?** Commercial licensing is available, contact [decompiledart@gmail.com](mailto:decompiledart@gmail.com).
 
 ---
 
