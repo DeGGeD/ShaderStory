@@ -152,7 +152,7 @@ void fragment() {
 
 <div class="ss-support">
   <p class="ss-support__title">Support Shader Story</p>
-  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__text">If this article helped you, support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access and a vote on the next topic. A coffee works too.</p>
   <p class="ss-support__actions">
     <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
     <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
