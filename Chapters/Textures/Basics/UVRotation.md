@@ -182,6 +182,39 @@ Shader "DecompiledArt/Textures/Basics/UVRotation/UVRotation"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (canvas_item).
+
+shader_type canvas_item;
+
+uniform sampler2D main_tex : source_color;
+uniform vec4 base_color : source_color = vec4(1.0);
+// Radians, 0 to two pi. Manual mode reads this value directly.
+uniform float angle = 0.0;
+// Spin mode only: full turns per second.
+uniform float speed = 1.0;
+// 0 = Manual, 1 = Spin.
+uniform bool spin = false;
+
+void fragment() {
+    float a = spin ? fract(TIME * speed) * 6.2831853 : angle;
+    float s = sin(a);
+    float c = cos(a);
+    vec2 pivot = vec2(0.5);
+    vec2 d = UV - pivot;
+    // The standard 2D rotation, written as two dots so no matrix constructor
+    // is needed (Godot has no mat2(float, float, float, float) form).
+    vec2 rotated = vec2(dot(vec2(c, s), d), dot(vec2(-s, c), d));
+    vec2 uv = pivot + rotated;
+    vec4 tex = texture(main_tex, uv);
+    COLOR = vec4(base_color.rgb * tex.rgb, base_color.a);
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -192,17 +225,12 @@ Shader "DecompiledArt/Textures/Basics/UVRotation/UVRotation"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access and a vote on the next topic. A coffee works too.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

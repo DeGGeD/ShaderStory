@@ -216,6 +216,75 @@ Shader "DecompiledArt/Textures/Projections/ParallaxMapping/ParallaxMapping"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform sampler2D main_tex : source_color;
+uniform sampler2D height_map : hint_normal;
+uniform vec4 base_color : source_color = vec4(1.0);
+// Depth of the fake relief in UV-shifted units.
+uniform float parallax = 0.1;
+// 0 = Single step, 1 = Stepped (march).
+uniform int mode = 0;
+// March iterations for Stepped mode.
+uniform int steps = 8;
+
+varying vec3 v_position_ws;
+varying vec3 v_tangent_ws;
+varying vec3 v_bitangent_ws;
+varying vec3 v_normal_ws;
+varying vec2 v_uv;
+
+void vertex() {
+    v_position_ws = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    // The tangent frame is built from the object's local axes pushed to world
+    // space; for a flat quad this is the sprite's own x/y axes.
+    v_tangent_ws = normalize((MODEL_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
+    v_bitangent_ws = normalize((MODEL_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+    v_uv = UV;
+}
+
+void fragment() {
+    vec3 view_dir = normalize(CAMERA_POSITION_WORLD - v_position_ws);
+    // View direction in the surface's tangent frame: xy slide across the
+    // surface, z measures how head-on we are looking.
+    vec3 view_dir_t = vec3(dot(view_dir, v_tangent_ws), dot(view_dir, v_bitangent_ws), dot(view_dir, v_normal_ws));
+
+    vec2 uv = v_uv;
+    if (mode == 0) {
+        // Single step: read height once and shift the sample by a fraction of
+        // it along the view.
+        float h = texture(height_map, uv).r;
+        uv += (view_dir_t.xy / max(view_dir_t.z, 0.1)) * h * parallax;
+    } else {
+        // Stepped mode marches from the surface toward the eye and keeps the
+        // last candidate that still sits above the height ramp.
+        float step_size = parallax / float(steps);
+        float h = texture(height_map, uv).r;
+        for (int i = 1; i <= steps; i++) {
+            vec2 candidate = uv - (view_dir_t.xy / max(view_dir_t.z, 0.1)) * step_size * float(i);
+            float h_next = texture(height_map, candidate).r;
+            if (h_next < h * (1.0 - float(i) / float(steps)) * 0.5) {
+                uv = candidate;
+            }
+        }
+    }
+
+    uv = clamp(uv, 0.0, 1.0);
+    vec4 color = texture(main_tex, uv);
+    ALBEDO = base_color.rgb * color.rgb;
+    ALPHA = base_color.a;
+}
+```
+
 The clamp at the end is the guard against the one failure the eye catches first, the sample sliding off the edge of the texture at a hard angle.
 
 ---
@@ -228,17 +297,12 @@ The clamp at the end is the guard against the one failure the eye catches first,
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access and a vote on the next topic. A coffee works too.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

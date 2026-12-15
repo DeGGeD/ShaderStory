@@ -174,6 +174,41 @@ Shader "DecompiledArt/Textures/Projections/SpriteSpaceUVs/SpriteSpaceUVs"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (canvas_item).
+
+shader_type canvas_item;
+
+uniform sampler2D main_tex : source_color;
+uniform vec4 base_color : source_color = vec4(1.0);
+// Local space size of the quad: the mesh is 2x1 units centered on the origin.
+uniform vec2 sprite_size = vec2(2.0, 1.0);
+// 0 = MeshUVs, 1 = SpriteSpace, 2 = AtlasFrame.
+uniform int mode = 1;
+// Atlas sub rectangle: x and y are the min corner, z and w the size.
+uniform vec4 frame_rect = vec4(0.0, 0.0, 0.25, 0.5);
+
+void fragment() {
+    vec2 uv = UV;
+    if (mode == 1) {
+        // Stretch invariant mapping: local position over the quad size.
+        uv = VERTEX.xy / sprite_size * 0.5 + 0.5;
+    } else if (mode == 2) {
+        // Remap the normalized sprite coordinate into one atlas frame.
+        uv = frame_rect.xy + VERTEX.xy / sprite_size * frame_rect.zw;
+    }
+
+    vec4 tex = texture(main_tex, uv);
+    // Premultiply for the blend state: rgb carries alpha too.
+    float a = tex.a * base_color.a;
+    COLOR = vec4(base_color.rgb * tex.rgb * a, a);
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -184,17 +219,12 @@ Shader "DecompiledArt/Textures/Projections/SpriteSpaceUVs/SpriteSpaceUVs"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access and a vote on the next topic. A coffee works too.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

@@ -150,6 +150,48 @@ Shader "DecompiledArt/Textures/Projections/TriPlanar/TriPlanar"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform sampler2D main_tex : source_color;
+uniform vec4 base_color : source_color = vec4(1.0);
+uniform float scale = 1.0;
+// Blend power: how sharply the three projections are blended.
+uniform float blend_power = 2.0;
+
+varying vec3 v_pos_ws;
+varying vec3 v_normal_ws;
+
+void vertex() {
+    v_pos_ws = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+    vec3 p = v_pos_ws * scale;
+    vec3 n = normalize(v_normal_ws);
+
+    // Weight each projection by how much the face points at its plane.
+    vec3 w = pow(abs(n), vec3(blend_power));
+    w /= (w.x + w.y + w.z);
+
+    vec3 top = texture(main_tex, p.xz).rgb;
+    vec3 side = texture(main_tex, p.zy).rgb;
+    vec3 front = texture(main_tex, p.xy).rgb;
+
+    vec3 color = top * w.y + side * w.x + front * w.z;
+    ALBEDO = base_color.rgb * color;
+    ALPHA = base_color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -160,17 +202,12 @@ Shader "DecompiledArt/Textures/Projections/TriPlanar/TriPlanar"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access and a vote on the next topic. A coffee works too.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

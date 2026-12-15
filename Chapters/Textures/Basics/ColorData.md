@@ -169,6 +169,44 @@ Shader "DecompiledArt/Textures/Basics/ColorData/ColorData"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (canvas_item).
+
+shader_type canvas_item;
+
+uniform sampler2D main_tex : source_color;
+uniform vec4 base_color : source_color = vec4(1.0);
+// Which channel to show: 0=Red, 1=Green, 2=Blue, 3=Alpha, 4=RGB.
+uniform int channel = 4;
+// Manual sRGB decode toggle for comparison with the importer's sRGB flag.
+uniform bool decode = false;
+
+void fragment() {
+    vec4 tex = texture(main_tex, UV);
+
+    if (decode) {
+        tex.rgb = pow(tex.rgb, vec3(2.2));
+    }
+
+    vec3 v = tex.rgb;
+    if (channel == 0) {
+        v = tex.rrr;
+    } else if (channel == 1) {
+        v = tex.ggg;
+    } else if (channel == 2) {
+        v = tex.bbb;
+    } else if (channel == 3) {
+        v = tex.aaa;
+    }
+
+    COLOR = vec4(base_color.rgb * v, base_color.a);
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -179,17 +217,12 @@ Shader "DecompiledArt/Textures/Basics/ColorData/ColorData"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access and a vote on the next topic. A coffee works too.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

@@ -193,6 +193,57 @@ Shader "DecompiledArt/Textures/Projections/Billboarding/Billboarding"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform sampler2D main_tex : source_color;
+uniform vec4 base_color : source_color = vec4(1.0);
+// 0 = Off, 1 = Full, 2 = Cylindrical.
+uniform int mode = 1;
+
+varying vec2 v_uv;
+
+void vertex() {
+    v_uv = UV;
+
+    vec3 center_ws = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+
+    if (mode == 1) {
+        // Full billboard: rebuild the quad in the view frame so its local x and
+        // y always land in the screen plane while its depth stays put.
+        vec3 cam_right = vec3(VIEW_MATRIX[0][0], VIEW_MATRIX[1][0], VIEW_MATRIX[2][0]);
+        vec3 cam_up = vec3(VIEW_MATRIX[0][1], VIEW_MATRIX[1][1], VIEW_MATRIX[2][1]);
+        vec3 pos_ws = center_ws + cam_right * VERTEX.x + cam_up * VERTEX.y;
+        VERTEX = (inverse(MODEL_MATRIX) * vec4(pos_ws, 1.0)).xyz;
+    } else if (mode == 2) {
+        // Cylindrical: rotate around world up only, so tall objects do not tip
+        // over when the camera rises.
+        vec3 toCam = vec3(CAMERA_POSITION_WORLD.x, 0.0, CAMERA_POSITION_WORLD.z) - vec3(center_ws.x, 0.0, center_ws.z);
+        float angle = atan(toCam.x, toCam.z);
+        float c = cos(angle);
+        float s = sin(angle);
+        vec3 rotated = vec3(VERTEX.x * c - VERTEX.z * s, VERTEX.y, VERTEX.x * s + VERTEX.z * c);
+        VERTEX = (MODEL_MATRIX * vec4(rotated, 1.0)).xyz;
+    }
+    // mode == 0 (Off): the plain transform, useful as a reference mode.
+}
+
+void fragment() {
+    vec4 tex = texture(main_tex, v_uv);
+    // Premultiply: the blend state expects rgb already scaled by a.
+    vec3 color = base_color.rgb * tex.rgb * (tex.a * base_color.a);
+    ALBEDO = color;
+    ALPHA = tex.a * base_color.a;
+}
+```
+
 The cylindrical branch rotates the vertex's local offset around the world up axis by the angle from the object to the camera, which is the shortest path to "face you, but stay upright".
 
 ---
@@ -205,17 +256,12 @@ The cylindrical branch rotates the vertex's local offset around the world up axi
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, support the project on Patreon: the <strong>Decompiled Explorer</strong> tier gets the ready-to-run projects and demo scenes for Unity and Godot at each library drop, early access and a vote on the next topic. A coffee works too.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>
