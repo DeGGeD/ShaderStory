@@ -190,6 +190,81 @@ Shader "DecompiledArt/VertexAnimation/DataSources/DataSources"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.7, 0.85, 1.0, 1.0);
+
+// Material scope:
+uniform float speed = 1.0;
+uniform float amplitude = 0.15;
+
+// Vertex scope: how strongly the painted vertex-color alpha drives the mask.
+uniform float color_influence_scale = 1.0;
+
+// Instance scope: explicit per-renderer phase offset. Godot has no instanced
+// property buffers; the override arrives as a plain material parameter set
+// per renderer from the game code.
+uniform float instance_phase_offset = 0.0;
+
+// Global scope: a shared wind vector, set from the game code.
+uniform float global_wind_x = 0.0;
+
+const float TWO_PI = 6.28318530718;
+
+varying vec3 v_normal_ws;
+varying float v_influence;
+
+// Stable hash fallback: objects without an explicit override still
+// get a deterministic per-object phase from where they were placed.
+// The hash is pure math on a parameter, so no built-in access is needed.
+float hash13(vec3 value) {
+    value = fract(value * 0.1031);
+    value += dot(value, value.yzx + 33.33);
+    return fract((value.x + value.y) * value.z);
+}
+
+void vertex() {
+    // One bounded phase, one shared clock:
+    float phase = fract(TIME * speed) * TWO_PI;
+
+    // Instance scope: stable random from object position,
+    // plus any explicit per-renderer override.
+    vec3 object_pivot_ws = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    float seed = hash13(object_pivot_ws);
+    phase += (seed + instance_phase_offset) * TWO_PI;
+
+    // Vertex scope: painted influence, e.g. 0 at the root, 1 at the tip.
+    float influence = clamp(COLOR.a * color_influence_scale, 0.0, 1.0);
+    v_influence = influence;
+
+    // Global scope: a shared wind vector agreed on by every object.
+    vec3 wind_dir_os = normalize(vec3(global_wind_x, 0.0, 0.0) + vec3(1.0, 0.0, 0.0));
+    float wave = sin(phase + VERTEX.x * 4.0);
+    VERTEX += wind_dir_os * (wave * amplitude * influence);
+
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    float ndl = clamp(dot(normal_ws, normalize(vec3(0.35, 0.8, 0.2))), 0.0, 1.0);
+    float lit = 0.25 + 0.75 * ndl;
+
+    // A thin rim shows the painted influence so the data is visible.
+    vec3 color = base_color.rgb * lit * (0.8 + 0.6 * v_influence);
+    ALBEDO = color;
+    ALPHA = base_color.a;
+}
+```
+
 And the other half of the contract, setting the global from C#:
 
 ```csharp
@@ -216,17 +291,12 @@ void Update()
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

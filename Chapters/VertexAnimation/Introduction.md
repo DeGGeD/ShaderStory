@@ -169,6 +169,67 @@ Shader "DecompiledArt/VertexAnimation/Introduction/Introduction"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.6, 0.85, 1.0, 1.0);
+// 0 = DirectTime, 1 = WrappedPhase.
+uniform int time_mode = 1;
+uniform float speed = 1.0;
+uniform float amplitude = 0.25;
+uniform float frequency = 1.0;
+uniform vec3 motion_axis = vec3(0.0, 1.0, 0.0);
+uniform float mask_by_height = 0.0;
+uniform float height_min = -0.5;
+uniform float height_max = 0.5;
+
+const float TWO_PI = 6.28318530718;
+
+varying vec3 v_normal_ws;
+
+// Wrapped 0..1 phase, then back to radians.
+// Bounded time keeps sin() inputs small in long sessions.
+// TIME and the uniforms are global, so this helper may read them directly.
+float get_angular_time() {
+    float wrapped = fract(TIME * speed) * TWO_PI;
+    float direct = TIME * speed * TWO_PI;
+    return mix(direct, wrapped, step(0.5, float(time_mode)));
+}
+
+// Positional weighting so the mesh does not move as one rigid block.
+// The position is a parameter, because per-vertex built-ins are not
+// visible inside a helper function.
+float get_height_mask(float pos_y) {
+    float t = clamp((pos_y - height_min) / max(1e-4, height_max - height_min), 0.0, 1.0);
+    return mix(1.0, t * t * (3.0 - 2.0 * t), clamp(mask_by_height, 0.0, 1.0));
+}
+
+void vertex() {
+    vec3 axis = normalize(motion_axis);
+    float hm = get_height_mask(VERTEX.y);
+    float angle = get_angular_time() + VERTEX.x * frequency;
+    float wave = sin(angle);
+    VERTEX += axis * (wave * amplitude * hm);
+
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    float ndl = clamp(dot(normal_ws, normalize(vec3(0.35, 0.8, 0.2))), 0.0, 1.0);
+    float lit = 0.25 + 0.75 * ndl;
+    ALBEDO = base_color.rgb * lit;
+    ALPHA = base_color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -177,17 +238,12 @@ Shader "DecompiledArt/VertexAnimation/Introduction/Introduction"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

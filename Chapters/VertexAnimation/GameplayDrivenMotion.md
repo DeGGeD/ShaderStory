@@ -291,6 +291,164 @@ Shader "DecompiledArt/VertexAnimation/GameplayDrivenMotion/GameplayDrivenMotion"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+// 0 = None, 1 = TimeOnly, 2 = WorldAxis, 3 = VertexMask, 4 = Velocity.
+uniform int demo_state = 0;
+// 0 = VertexColor, 1 = UVGradient.
+uniform int mask_source = 0;
+uniform float mask_power = 1.0;
+uniform float mask_invert = 0.0;
+
+uniform float amplitude = 0.08;
+uniform float frequency = 3.0;
+uniform float speed = 1.5;
+
+// Gameplay inputs: smoothed on the CPU before they get here.
+uniform float idle_amplitude = 0.02;
+uniform float velocity_strength = 1.2;
+uniform float velocity_clamp = 2.0;
+uniform float angular_strength = 0.8;
+
+uniform vec3 character_velocity_ws = vec3(0.0);
+uniform vec3 character_forward_ws = vec3(0.0, 0.0, 1.0);
+uniform vec3 angular_velocity_ws = vec3(0.0);
+uniform float smoothed_speed = 0.0;
+
+uniform bool debug_mask = false;
+
+const float TWO_PI = 6.28318530718;
+
+varying float v_mask;
+
+// Bounded temporal phase: keep sin() inputs small in long sessions.
+// TIME and the uniforms are global, so this helper may read them directly.
+float get_wrapped_temporal_phase() {
+    float phase = TIME * speed * frequency;
+    return fract(phase / TWO_PI) * TWO_PI;
+}
+
+// Safe normalize: a direction may arrive as zero, so fall back to a default.
+// The vector is a parameter, so no built-in access is needed here.
+vec3 safe_normalize(vec3 v, vec3 fallback) {
+    float len_sq = dot(v, v);
+    return len_sq > 1e-6 ? v * (1.0 / sqrt(len_sq)) : fallback;
+}
+
+// Step 3: the asset decides where motion is allowed.
+// The painted color and the UV are passed in, because per-vertex built-ins
+// are not visible inside a helper function.
+float get_mask(float color_r, float uv_y) {
+    float mask = 1.0;
+
+    if (demo_state >= 3) {
+        if (mask_source == 0) {
+            mask = color_r; // painted influence
+        } else {
+            mask = clamp(uv_y, 0.0, 1.0); // UV gradient, remapped
+        }
+
+        if (mask_invert > 0.5) {
+            mask = 1.0 - mask;
+        }
+
+        mask = pow(mask, mask_power);
+    }
+
+    return mask;
+}
+
+void vertex() {
+    vec3 normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    vec3 pos_ws = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+
+    float mask = get_mask(COLOR.r, UV.y);
+    v_mask = mask;
+    vec3 final_move = vec3(0.0);
+
+    // =================================================
+    // Steps 1-3: the loop, gaining one ingredient at a time
+    // =================================================
+    if (demo_state < 4) {
+        if (demo_state > 0) {
+            float phase = get_wrapped_temporal_phase();
+
+            // Step 2: position projects onto the axis -> the wave travels.
+            if (demo_state >= 2) {
+                vec3 axis = safe_normalize(character_forward_ws, vec3(0.0, 0.0, 1.0));
+                phase += dot(pos_ws, axis) * frequency;
+            }
+
+            float wave = sin(phase);
+
+            // Steps 2-3 displace along the surface normal;
+            // step 3 scales it by the mask so the base stays planted.
+            final_move = normal_ws * (wave * amplitude * mask);
+        }
+    }
+    // =================================================
+    // Step 4: live gameplay data modulates the loop
+    // =================================================
+    else {
+        vec3 vel = character_velocity_ws;
+
+        // Filtered speed: clamped, then shaped into a smooth activation.
+        float move_speed = min(smoothed_speed, velocity_clamp);
+        float speed01 = clamp(move_speed / max(velocity_clamp, 1e-4), 0.0, 1.0);
+        float activation = smoothstep(0.05, 0.5, speed01);
+
+        vec3 forward_axis = safe_normalize(character_forward_ws, vec3(0.0, 0.0, 1.0));
+        vec3 velocity_axis = safe_normalize(vel, forward_axis);
+        vec3 side_axis = safe_normalize(cross(vec3(0.0, 1.0, 0.0), forward_axis), vec3(1.0, 0.0, 0.0));
+
+        // Small masked flutter at rest: a fully static idle reads as dead.
+        float idle_phase = TIME * speed * 0.5
+                          + dot(pos_ws, forward_axis) * frequency * 0.5;
+        float idle_wave = sin(idle_phase) * cos(idle_phase * 0.7 + pos_ws.y * 0.45);
+
+        vec3 tip_bias = vec3(mask * mask * mask);
+
+        // Idle: subtle side sway. Moving: the wave streams with travel.
+        vec3 idle_move = side_axis * (idle_wave * idle_amplitude * tip_bias.x);
+
+        vec3 travel_axis = safe_normalize(mix(forward_axis, velocity_axis, activation), forward_axis);
+        float temporal_phase = get_wrapped_temporal_phase();
+        float spatial_phase = dot(pos_ws, travel_axis) * frequency;
+        float wave = sin(temporal_phase + spatial_phase);
+
+        float motion_boost = mix(0.25, 1.0, speed01) * velocity_strength;
+        vec3 animated_move = normal_ws * (wave * amplitude * mask * motion_boost);
+
+        // Signed turn rate: turning drags the free edge sideways.
+        float turn_rate = dot(angular_velocity_ws, vec3(0.0, 1.0, 0.0));
+        float turn_amount = clamp(abs(turn_rate) * angular_strength, 0.0, 1.0);
+        vec3 turn_trail = (-sign(turn_rate) * side_axis) * (0.08 * turn_amount * tip_bias.x);
+
+        final_move = mix(idle_move, animated_move, activation) + turn_trail;
+    }
+
+    // World-space displacement, transformed back into object space.
+    VERTEX += (inverse(MODEL_MATRIX) * vec4(final_move, 0.0)).xyz;
+}
+
+void fragment() {
+    if (debug_mask) {
+        ALBEDO = vec3(v_mask); // look at the mask first
+    } else {
+        ALBEDO = vec3(1.0, 0.85, 0.2);
+    }
+    ALPHA = 1.0;
+}
+```
+
 And the smoothing that makes step 4 feel physical, asymmetric response times on the CPU:
 
 ```csharp
@@ -315,17 +473,12 @@ targetRenderer.material.SetVector("_AngularVelocityWS", Vector3.up * smoothedYaw
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

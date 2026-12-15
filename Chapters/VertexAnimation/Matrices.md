@@ -223,6 +223,113 @@ Shader "DecompiledArt/VertexAnimation/Matrices/Matrices"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec3 translate = vec3(0.0);
+uniform vec3 scale = vec3(1.0);
+uniform vec3 rotation_degrees = vec3(0.0);
+
+// 0 = TRS, 1 = TSR, 2 = RTS, 3 = RST, 4 = STR, 5 = SRT.
+uniform int transform_order = 0;
+
+// Godot builds matrices from column vectors. Translation lives in the last
+// column, exactly where Unity's row-major text puts it.
+mat4 make_translation(vec3 t) {
+    return mat4(
+        vec4(1.0, 0.0, 0.0, 0.0),
+        vec4(0.0, 1.0, 0.0, 0.0),
+        vec4(0.0, 0.0, 1.0, 0.0),
+        vec4(t.x, t.y, t.z, 1.0)
+    );
+}
+
+// Scale on the diagonal.
+mat4 make_scale(vec3 s) {
+    return mat4(
+        vec4(s.x, 0.0, 0.0, 0.0),
+        vec4(0.0, s.y, 0.0, 0.0),
+        vec4(0.0, 0.0, s.z, 0.0),
+        vec4(0.0, 0.0, 0.0, 1.0)
+    );
+}
+
+// Rotation: off-diagonal mixing of the axes. Each matrix is built from its
+// columns, matching the HLSL row-major text transposed into column form.
+mat4 make_rotation(vec3 deg) {
+    float rx = radians(deg.x);
+    float ry = radians(deg.y);
+    float rz = radians(deg.z);
+
+    float cx = cos(rx); float sx = sin(rx);
+    float cy = cos(ry); float sy = sin(ry);
+    float cz = cos(rz); float sz = sin(rz);
+
+    mat4 Rx = mat4(
+        vec4(1.0, 0.0, 0.0, 0.0),
+        vec4(0.0, cx, sx, 0.0),
+        vec4(0.0, -sx, cx, 0.0),
+        vec4(0.0, 0.0, 0.0, 1.0)
+    );
+    mat4 Ry = mat4(
+        vec4(cy, 0.0, -sy, 0.0),
+        vec4(0.0, 1.0, 0.0, 0.0),
+        vec4(sy, 0.0, cy, 0.0),
+        vec4(0.0, 0.0, 0.0, 1.0)
+    );
+    mat4 Rz = mat4(
+        vec4(cz, sz, 0.0, 0.0),
+        vec4(-sz, cz, 0.0, 0.0),
+        vec4(0.0, 0.0, 1.0, 0.0),
+        vec4(0.0, 0.0, 0.0, 1.0)
+    );
+
+    return Rz * Ry * Rx;
+}
+
+void vertex() {
+    mat4 T = make_translation(translate);
+    mat4 S = make_scale(scale);
+    mat4 R = make_rotation(rotation_degrees);
+
+    // Use w = 1 because this is a position.
+    // Transforming a direction would use w = 0 so translation never applies.
+    vec4 pos = vec4(VERTEX, 1.0);
+
+    // Order matters: T * R * S executes S, then R, then T.
+    if (transform_order == 0) {
+        pos = T * R * S * pos;
+    } else if (transform_order == 1) {
+        pos = T * S * R * pos;
+    } else if (transform_order == 2) {
+        pos = R * T * S * pos;
+    } else if (transform_order == 3) {
+        pos = R * S * T * pos;
+    } else if (transform_order == 4) {
+        pos = S * T * R * pos;
+    } else {
+        pos = S * R * T * pos;
+    }
+
+    // The custom TRS logic stays in object space.
+    // Godot then applies the regular object-to-world and world-to-clip
+    // transforms for rasterization.
+    VERTEX = pos.xyz;
+}
+
+void fragment() {
+    ALBEDO = vec3(1.0);
+    ALPHA = 1.0;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -233,17 +340,12 @@ Shader "DecompiledArt/VertexAnimation/Matrices/Matrices"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

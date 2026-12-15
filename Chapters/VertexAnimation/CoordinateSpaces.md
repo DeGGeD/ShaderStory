@@ -187,6 +187,74 @@ Shader "DecompiledArt/VertexAnimation/CoordinateSpaces/CoordinateSpaces"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.4, 0.8, 1.0, 1.0);
+// 0 = Object, 1 = World, 2 = View.
+uniform int motion_space = 0;
+uniform float amplitude = 0.08;
+uniform float frequency = 6.0;
+uniform float speed = 1.0;
+uniform float ambient = 0.2;
+
+const float TWO_PI = 6.28318530718;
+
+varying vec3 v_normal_ws;
+
+// Keep the animated phase bounded to avoid ever-growing time inputs.
+// TIME is a global built-in, so this helper may read it directly.
+float get_animated_phase() {
+    return fract(TIME * speed) * TWO_PI;
+}
+
+void vertex() {
+    vec3 normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+
+    float time_phase = get_animated_phase();
+
+    if (motion_space == 0) {
+        // Object space: motion belongs to the mesh.
+        float wave = sin(VERTEX.y * frequency + time_phase) * amplitude;
+        VERTEX += normal_ws * wave;
+    } else if (motion_space == 1) {
+        // World space: motion belongs to the environment.
+        vec3 pos_ws = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        float wave = sin(pos_ws.y * frequency + time_phase) * amplitude;
+        vec3 disp_ws = normal_ws * wave;
+        // World-space displacement, transformed back into object space.
+        VERTEX += (inverse(MODEL_MATRIX) * vec4(disp_ws, 0.0)).xyz;
+    } else {
+        // View space: motion belongs to the camera.
+        vec3 pos_vs = (VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        vec3 normal_vs = normalize((VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+        float wave = sin(pos_vs.x * frequency + time_phase) * amplitude;
+        vec3 disp_vs = normal_vs * wave;
+        VERTEX += (inverse(VIEW_MATRIX) * vec4(disp_vs, 0.0)).xyz;
+    }
+
+    v_normal_ws = normal_ws;
+}
+
+void fragment() {
+    // The Unity version samples the main light here; this port keeps the
+    // chapter's fixed-direction stylized light so the motion stays the
+    // focus, matching the rest of the library's Godot ports.
+    vec3 normal_ws = normalize(v_normal_ws);
+    float ndl = clamp(dot(normal_ws, normalize(vec3(0.35, 0.8, 0.2))), 0.0, 1.0);
+    vec3 lit = base_color.rgb * (ambient + ndl);
+    ALBEDO = lit;
+    ALPHA = base_color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -197,17 +265,12 @@ Shader "DecompiledArt/VertexAnimation/CoordinateSpaces/CoordinateSpaces"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>
