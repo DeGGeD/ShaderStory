@@ -56,10 +56,15 @@ The shader samples and unpacks a normal map the standard way. A toggle switches 
 
 > Switch between the stored bytes and the interpreted normal, or expose the data to a wrong sRGB decode and compare.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Basics/NormalMapSampling/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/NormalMapSampling.js"></script>
-
+-->
 ---
 
 ### Unity URP Shader Code

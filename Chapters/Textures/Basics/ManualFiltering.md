@@ -60,10 +60,15 @@ The shader applies a manual blur masked by a painted mask: the masked region get
 
 > The blur runs by hand on every pixel: nine taps, one average, and the mask decides where it shows.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Basics/ManualFiltering/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/ManualFiltering.js"></script>
-
+-->
 ---
 
 ### Unity URP Shader Code

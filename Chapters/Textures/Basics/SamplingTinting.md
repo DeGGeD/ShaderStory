@@ -50,10 +50,15 @@ The shader multiplies a texture by a base color: the texture provides the patter
 
 > The same two lines as the shader below, live in the browser. Pick a tint and watch the multiply happen across the whole surface.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Basics/SamplingTinting/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/SamplingTinting.js"></script>
-
+-->
 ---
 
 ### Unity URP Shader Code

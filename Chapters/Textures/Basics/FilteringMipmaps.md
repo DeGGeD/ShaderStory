@@ -52,10 +52,15 @@ The shader samples the same fine texture with a point, bilinear, trilinear or an
 
 > Zoom out or raise the fixed level and watch the stripes blur. The standard path lets the hardware pick the level instead.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Basics/FilteringMipmaps/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/FilteringMipmaps.js"></script>
-
+-->
 ---
 
 ### Unity URP Shader Code

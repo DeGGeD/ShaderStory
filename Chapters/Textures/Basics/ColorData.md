@@ -47,10 +47,15 @@ The shader samples a color texture and shows its four channels one at a time. A 
 
 > Pick a channel to inspect one number at a time, or force the manual gamma branch and compare against what the importer would give you.
 
+<!-- ss-note -->
+**Live demo.** The interactive version runs on the site only: [open the live demo](https://DeGGeD.github.io/ShaderStory/Textures/Basics/ColorData/)
+<!-- /ss-note -->
+
+<!-- ss-demo
 <div class="wgpu-demo" id="wgpu-demo"></div>
 <script src="__DEMO_ASSETS__/webgpu-demo.js"></script>
 <script src="__DEMO_ASSETS__/pages/ColorData.js"></script>
-
+-->
 ---
 
 ### Unity URP Shader Code
