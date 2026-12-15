@@ -103,23 +103,51 @@ Shader "DecompiledArt/Derivatives/SlopeDetect/SlopeDetect"
 }
 
 ```
+
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 tint_flat : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform vec4 tint_steep : source_color = vec4(0.2, 0.8, 1.0, 1.0);
+uniform float slope_threshold : hint_range(0.0, 0.005) = 0.004;
+uniform float slope_blend : hint_range(0.0, 0.005) = 0.002;
+
+varying vec3 v_position_ws;
+
+void vertex() {
+    v_position_ws = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+    float dy_dx = dFdx(v_position_ws.y);
+    float dy_dy = dFdy(v_position_ws.y);
+    float slope_magnitude = length(vec2(dy_dx, dy_dy));
+    float slope_mask = smoothstep(slope_threshold - slope_blend, slope_threshold + slope_blend, slope_magnitude);
+    vec3 col_output = mix(tint_flat.rgb, tint_steep.rgb, slope_mask);
+    ALBEDO = col_output;
+    ALPHA = 1.0;
+}
+```
+
 ## 🔗 Related Functions
 
 [Length](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Length.md) • [Lerp](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Lerp.md) • [Smoothstep](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/CommonFunctions/Smoothstep.md)
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>
