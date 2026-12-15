@@ -269,6 +269,145 @@ Shader "DecompiledArt/VertexAnimation/Time/EasingFunctions/EasingFunctions"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(1.0, 0.9, 0.7, 1.0);
+
+// 0 = Linear, 1 = InSine, 2 = InOutSine, 3 = InQuad,
+// 4 = OutBounce, 5 = InOutBack, 6 = OutElastic.
+uniform int ease_mode = 0;
+uniform float duration = 1.5;
+uniform float distance = 0.75;
+uniform vec3 move_direction = vec3(0.0, 1.0, 0.0);
+
+// 0 = one-way looping motion 0->1, 1 = ping-pong motion 0->1->0.
+uniform bool ping_pong = false;
+
+// Lets you compare shaped time vs raw linear time.
+uniform bool use_raw_phase = false;
+
+// Presentation: move 0->Distance, or -Distance->+Distance around rest pose.
+uniform bool center_around_origin = false;
+
+varying vec3 v_normal_ws;
+varying float v_debug_phase;
+
+// -----------------------------------------------------------------
+// Reusable easing library.
+// Input: t in [0..1]. Output: usually [0..1] (back/elastic overshoot).
+// Centralize these, one definition, every shader, every pass.
+// -----------------------------------------------------------------
+
+float ease_linear(float t) { return t; }
+float ease_in_sine(float t) { return 1.0 - cos(0.5 * PI * t); }
+float ease_in_out_sine(float t) { return 0.5 - 0.5 * cos(PI * t); }
+float ease_in_quad(float t) { return t * t; }
+
+float ease_out_bounce(float t) {
+    const float n1 = 7.5625;
+    const float d1 = 2.75;
+
+    if (t < 1.0 / d1) {
+        return n1 * t * t;
+    } else if (t < 2.0 / d1) {
+        t -= 1.5 / d1;
+        return n1 * t * t + 0.75;
+    } else if (t < 2.5 / d1) {
+        t -= 2.25 / d1;
+        return n1 * t * t + 0.9375;
+    } else {
+        t -= 2.625 / d1;
+        return n1 * t * t + 0.984375;
+    }
+}
+
+float ease_in_out_back(float t) {
+    const float c1 = 1.70158;
+    const float c2 = c1 * 1.525;
+
+    if (t < 0.5) {
+        float x = 2.0 * t;
+        return 0.5 * (x * x * ((c2 + 1.0) * x - c2));
+    } else {
+        float x = 2.0 * t - 2.0;
+        return 0.5 * (x * x * ((c2 + 1.0) * x + c2) + 2.0);
+    }
+}
+
+float ease_out_elastic(float t) {
+    const float c4 = (2.0 * PI) / 3.0;
+
+    if (t == 0.0) return 0.0;
+    if (t == 1.0) return 1.0;
+
+    return pow(2.0, -10.0 * t) * sin((t * 10.0 - 0.75) * c4) + 1.0;
+}
+
+float apply_ease_by_enum(float t, int mode) {
+    if (mode == 0) return ease_linear(t);
+    if (mode == 1) return ease_in_sine(t);
+    if (mode == 2) return ease_in_out_sine(t);
+    if (mode == 3) return ease_in_quad(t);
+    if (mode == 4) return ease_out_bounce(t);
+    if (mode == 5) return ease_in_out_back(t);
+    if (mode == 6) return ease_out_elastic(t);
+    return t;
+}
+
+float get_loop_phase01() {
+    float inv_duration = 1.0 / max(duration, 1e-4);
+    return fract(TIME * inv_duration);
+}
+
+// 0..1 sawtooth -> 0..1..0 triangle wave.
+float to_ping_pong01(float t) {
+    return 1.0 - abs(2.0 * t - 1.0);
+}
+
+vec3 safe_normalize(vec3 v) {
+    float len_sq = dot(v, v);
+    return len_sq > 1e-6 ? v * (1.0 / sqrt(len_sq)) : vec3(0.0, 1.0, 0.0);
+}
+
+void vertex() {
+    // Whole-object translation: every vertex receives the same time value.
+    float base_t = get_loop_phase01();
+    float loop_t = mix(base_t, to_ping_pong01(base_t), float(ping_pong));
+
+    float eased_t = apply_ease_by_enum(loop_t, ease_mode);
+    float final_t = mix(eased_t, loop_t, float(use_raw_phase));
+
+    vec3 move_dir = safe_normalize(move_direction);
+
+    // One-way: 0 -> Distance. Centered: -Distance -> +Distance.
+    float displacement_t = mix(final_t, final_t * 2.0 - 1.0, float(center_around_origin));
+    VERTEX += move_dir * (displacement_t * distance);
+
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    v_debug_phase = final_t;
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    float ndl = clamp(dot(normal_ws, normalize(vec3(-0.3, 0.85, 0.25))), 0.0, 1.0);
+    float lighting = 0.2 + 0.8 * ndl;
+
+    // Light feedback so the eased state is visible on the surface.
+    float accent = mix(0.92, 1.08, v_debug_phase);
+
+    ALBEDO = base_color.rgb * lighting * accent;
+    ALPHA = base_color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -279,17 +418,12 @@ Shader "DecompiledArt/VertexAnimation/Time/EasingFunctions/EasingFunctions"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

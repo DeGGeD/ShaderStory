@@ -174,6 +174,76 @@ Shader "DecompiledArt/VertexAnimation/Time/PhaseOffset/PhaseOffset"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.55, 0.9, 0.6, 1.0);
+uniform float speed = 1.2;
+uniform float amplitude = 0.2;
+uniform float frequency = 3.0;
+uniform vec3 motion_axis = vec3(0.0, 1.0, 0.0);
+
+// Phase offset sources:
+// Level 1: constant, artist-tuned for the whole material.
+uniform float phase_offset = 0.0;
+
+// Level 2: per-vertex spread, turns a pulse into a traveling wave.
+uniform float vertex_phase_scale = 2.0;
+
+// Level 3: per-instance stagger from a stable object hash.
+uniform float instance_jitter = 1.0;
+
+const float TWO_PI = 6.28318530718;
+
+varying vec3 v_normal_ws;
+
+// Stable per-object identity: same object, same value, every frame.
+// This is what makes the stagger a *desync* instead of shimmer.
+float hash13(vec3 value) {
+    value = fract(value * 0.1031);
+    value += dot(value, value.yzx + 33.33);
+    return fract((value.x + value.y) * value.z);
+}
+
+void vertex() {
+    vec3 pos = VERTEX;
+
+    // One shared clock, bounded.
+    float base_phase = fract(TIME * speed) * TWO_PI;
+
+    // Level 3: stable per-instance start.
+    vec3 object_pivot_ws = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    float instance_phase = hash13(object_pivot_ws) * instance_jitter * TWO_PI;
+
+    // Level 2: per-vertex spread along the motion axis.
+    float vertex_phase = dot(pos, motion_axis) * vertex_phase_scale;
+
+    // Level 1: constant artist offset.
+    float phase = base_phase + instance_phase + vertex_phase + phase_offset * TWO_PI;
+
+    float wave = sin(phase);
+    vec3 axis = normalize(motion_axis);
+    VERTEX += axis * wave * amplitude;
+
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    float ndl = clamp(dot(normal_ws, normalize(vec3(0.35, 0.8, 0.2))), 0.0, 1.0);
+    float lit = 0.25 + 0.75 * ndl;
+    ALBEDO = base_color.rgb * lit;
+    ALPHA = base_color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -184,17 +254,12 @@ Shader "DecompiledArt/VertexAnimation/Time/PhaseOffset/PhaseOffset"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>
