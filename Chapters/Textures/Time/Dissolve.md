@@ -166,6 +166,44 @@ Shader "DecompiledArt/Textures/Time/Dissolve/Dissolve"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (canvas_item).
+
+shader_type canvas_item;
+
+uniform sampler2D main_tex : source_color;
+uniform sampler2D noise_tex : source_color;
+uniform vec4 base_color : source_color = vec4(0.3, 0.6, 1.0, 1.0);
+uniform vec4 edge_color : source_color = vec4(1.0, 0.45, 0.12, 1.0);
+uniform float progress = 0.55;
+uniform float edge_width = 0.06;
+uniform float edge_glow = 1.5;
+// 0 = Manual, 1 = Auto.
+uniform int mode = 1;
+// Auto mode only: full cycle in seconds.
+uniform float duration = 6.0;
+
+void fragment() {
+    // Auto mode uses the same wrapped time rule as the rest of the Time
+    // library: a bounded phase, so the loop never overflows.
+    float prog = mode == 0 ? progress : fract(TIME / duration);
+
+    // Every pixel owns a threshold; below the progress it is gone.
+    float mask = texture(noise_tex, UV).r;
+    float alive = smoothstep(prog, prog + 0.001, mask);
+    float edge = smoothstep(prog - edge_width, prog, mask) * (1.0 - alive);
+
+    vec3 base = texture(main_tex, UV).rgb;
+    vec3 color = base * alive + edge_color.rgb * edge * edge_glow;
+
+    COLOR = vec4(color * base_color.rgb, alive * base_color.a);
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -176,17 +214,12 @@ Shader "DecompiledArt/Textures/Time/Dissolve/Dissolve"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

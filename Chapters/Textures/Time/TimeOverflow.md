@@ -168,6 +168,54 @@ Shader "DecompiledArt/Textures/Time/TimeOverflow/TimeOverflow"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (canvas_item).
+
+shader_type canvas_item;
+
+uniform vec4 base_color : source_color = vec4(1.0);
+// Cycles per second.
+uniform float speed = 1.0;
+// Wave crests across the quad.
+uniform float wavelengths = 5.0;
+// Wave height, in UV units.
+uniform float amp = 0.18;
+// A time added to the current time, for testing.
+uniform float session_offset = 0.0;
+
+// The line is the wave: bright where the pixel sits on the curve.
+float line_wave(vec2 uv, float center_y, float wave_amount, float wave) {
+    float y = center_y - wave_amount * wave;
+    return 1.0 - smoothstep(0.0, 0.015, abs(uv.y - y));
+}
+
+void fragment() {
+    // The session offset is a time machine: it ages the clock without waiting
+    // a day, so the failure is visible now.
+    float t = TIME + session_offset;
+
+    // Raw time: the argument to sin keeps growing without bound, so its float
+    // steps get coarser as the number grows.
+    float wave_raw = sin((UV.x * wavelengths - t * speed) * 6.2831853);
+
+    // Wrapped: a 0..1 phase. The wave looks identical, because whole extra
+    // turns of the sine are the same sine, but the argument stays small.
+    float phase = fract(t * speed);
+    float wave_wrap = sin((UV.x * wavelengths - phase) * 6.2831853);
+
+    float raw = line_wave(UV, 0.72, amp, wave_raw);
+    float wrap = line_wave(UV, 0.28, amp, wave_wrap);
+
+    vec3 color = vec3(0.95, 0.30, 0.45) * raw + vec3(0.20, 0.83, 0.59) * wrap;
+
+    COLOR = vec4(color * base_color.rgb, base_color.a);
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -178,17 +226,12 @@ Shader "DecompiledArt/Textures/Time/TimeOverflow/TimeOverflow"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

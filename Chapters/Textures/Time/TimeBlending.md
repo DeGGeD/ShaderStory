@@ -154,6 +154,36 @@ Shader "DecompiledArt/Textures/Time/TimeBlending/TimeBlending"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (canvas_item).
+
+shader_type canvas_item;
+
+uniform sampler2D tex_a : source_color;
+uniform sampler2D tex_b : source_color;
+uniform vec4 base_color : source_color = vec4(1.0);
+// Cycle duration in seconds.
+uniform float duration = 6.0;
+// 0 = OneWay, 1 = PingPong.
+uniform int mode = 1;
+
+void fragment() {
+    float phase = fract(TIME / duration);
+    float tri = abs(1.0 - 2.0 * phase);
+    float w = smoothstep(0.0, 1.0, mode == 0 ? phase : tri);
+
+    vec3 a = texture(tex_a, UV).rgb;
+    vec3 b = texture(tex_b, UV).rgb;
+    vec3 color = mix(a, b, w);
+
+    COLOR = vec4(base_color.rgb * color, base_color.a);
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -164,17 +194,12 @@ Shader "DecompiledArt/Textures/Time/TimeBlending/TimeBlending"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>
