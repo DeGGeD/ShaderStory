@@ -741,7 +741,7 @@
   }
 
   /* inline links: deep orange, real underline, soft hover */
-  .md-content__inner :is(a):not(.ss-btn):not(.ss-badges a) {
+  .md-content__inner :is(a):not(.ss-btn) {
     color: var(--ss-accent-deep);
     text-decoration: underline;
     text-decoration-color: rgba(10, 107, 71, .4);
@@ -750,7 +750,7 @@
     transition: color var(--ss-t) var(--ss-ease),
                 text-decoration-color var(--ss-t) var(--ss-ease);
   }
-  .md-content__inner :is(a):not(.ss-btn):not(.ss-badges a):hover {
+  .md-content__inner :is(a):not(.ss-btn):hover {
     color: #085439; /* 7.4:1 on paper */
     text-decoration-color: rgba(8, 84, 57, .85);
   }
@@ -793,29 +793,70 @@
     border-radius: 0;
     box-shadow: none;
   }
-  .md-content__inner .ss-badges img {
-    height: 1.9rem;
-    width: auto;
-    border-radius: 6px;
-  }
-  /* support badges sit in a subtle dark card: muted border, padding matched
-     to the CTA scale (~2.9rem total height), not raw stickers */
-  .md-content__inner .ss-badges a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: .45rem .85rem;
-    background: rgba(var(--ss-ink-rgb), .05);
-    border: 1px solid rgba(var(--ss-ink-rgb), .16);
+  /* support call-to-action: one shared component used on the landing page
+     and at the foot of every chapter, so both render identically. The links
+     are labeled buttons in the site's own button system (Buttons, p. 140:
+     labels describe the action), raised on the tinted card via the lighter
+     paper shade (Shadows, p. 130: elevation = lighter shade, never a sticker) */
+  .md-content__inner .ss-support {
+    margin: 2.2rem 0 1.2rem;
+    padding: 1.3rem 1.4rem;
+    border: 1px solid rgba(var(--ss-ink-rgb), .14);
     border-radius: var(--ss-radius-card);
-    transition: background-color var(--ss-t) var(--ss-ease),
-                border-color var(--ss-t) var(--ss-ease),
-                transform var(--ss-t) var(--ss-ease);
+    background-color: var(--ss-paper-tint);
+    box-shadow: var(--ss-shadow-1);
+    text-align: center;
   }
-  .md-content__inner .ss-badges a:hover {
-    background: rgba(var(--ss-ink-rgb), .09);
-    border-color: rgba(var(--ss-ink-rgb), .32);
-    transform: translateY(-2px);
+  .md-content__inner .ss-support__title {
+    margin: 0 0 .35rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ss-ink);
+  }
+  .md-content__inner .ss-support__text {
+    margin: 0 auto 1.05rem;
+    max-width: 42rem;
+    color: rgba(var(--ss-ink-rgb), .82);
+  }
+  .md-content__inner .ss-support__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .8rem;
+    margin: 0 0 1.05rem;
+  }
+  .md-content__inner .ss-support__note {
+    margin: 0;
+    font-size: .88rem;
+    color: rgba(var(--ss-ink-rgb), .62);
+  }
+  /* buttons on the tinted card use the raised paper shade so they read as
+     one step above the surface */
+  .md-content__inner .ss-support .ss-btn {
+    background: var(--ss-paper);
+    border: 1px solid rgba(var(--ss-ink-rgb), .18);
+    box-shadow: var(--ss-shadow-1);
+    color: var(--ss-ink);
+  }
+  .md-content__inner .ss-support .ss-btn:hover {
+    background: #fff;
+    border-color: rgba(var(--ss-ink-rgb), .38);
+    color: var(--ss-ink);
+    transform: translateY(-1px);
+  }
+  /* narrow screens: stack the two buttons as equal full-width targets,
+     the standard mobile CTA pattern; tighten padding + type so the labels
+     stay on one line inside the narrow paper */
+  @media screen and (max-width: 44.984375em) {
+    .md-content__inner .ss-support__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .md-content__inner .ss-support .ss-btn {
+      justify-content: center;
+      padding: .6em 1em;
+      font-size: .8rem; /* the theme sets a 20px base; labels must fit one line */
+    }
   }
 
   /* --------------------------------------------------------------- 10. tables */
@@ -1042,13 +1083,6 @@
     color: rgba(var(--ss-ink-rgb), .78);
     font-style: italic;
     font-size: 1.05em;
-  }
-  .ss-badges {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .75rem;
-    margin: 1.1rem 0 .4rem;
   }
 
   /* --------------------------------------------- 13b. landing right rail */
