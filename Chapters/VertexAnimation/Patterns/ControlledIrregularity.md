@@ -199,6 +199,111 @@ Shader "DecompiledArt/VertexAnimation/Patterns/ControlledIrregularity/Controlled
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.5, 0.85, 0.55, 1.0);
+
+// Shared motion:
+uniform float amplitude = 0.2;
+uniform float frequency = 2.0;
+uniform float speed = 1.2;
+uniform vec3 motion_axis = vec3(0.0, 1.0, 0.0);
+
+// Levers of irregularity:
+// 1 - Per-vertex noise jitter on the phase.
+uniform float phase_jitter = 0.5;
+uniform float noise_scale = 2.0;
+
+// 2 - Per-instance speed band: same motion, narrow spread of tempos.
+uniform float speed_jitter = 0.4;
+
+// 3 - Masked secondary flutter on the free end.
+uniform float flutter_strength = 0.3;
+uniform float flutter_frequency = 6.0;
+uniform float flutter_mask_power = 3.0;
+
+const float TWO_PI = 6.28318530718;
+
+varying vec3 v_normal_ws;
+
+// Cheap 2D gradient noise, same construction as the procedural masks.
+float fade(float t) {
+    return t * t * (3.0 - 2.0 * t);
+}
+
+vec2 hash2(vec2 p) {
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return fract(sin(p) * 43758.5453) * 2.0 - 1.0;
+}
+
+float gradient_noise_2d(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 f = fract(p);
+
+    float n00 = dot(hash2(cell), f);
+    float n10 = dot(hash2(cell + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
+    float n01 = dot(hash2(cell + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
+    float n11 = dot(hash2(cell + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
+
+    vec2 u = vec2(fade(f.x), fade(f.y));
+    return mix(mix(n00, n10, u.x), mix(n01, n11, u.x), u.y) * 0.5 + 0.5;
+}
+
+// Stable per-object identity for the speed band.
+float hash13(vec3 value) {
+    value = fract(value * 0.1031);
+    value += dot(value, value.yzx + 33.33);
+    return fract((value.x + value.y) * value.z);
+}
+
+void vertex() {
+    vec3 axis = normalize(motion_axis);
+
+    // A stable per-object seed: the same value every frame,
+    // which is what keeps this variation from reading as shimmer.
+    vec3 object_pivot_ws = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    float seed = hash13(object_pivot_ws);
+
+    // Lever 2: a narrow band of tempos per object.
+    float spd = mix(speed * (1.0 - speed_jitter), speed, seed);
+
+    // Lever 1: per-vertex phase jitter from noise.
+    float vertex_noise = gradient_noise_2d(VERTEX.xz * noise_scale);
+    float phase = seed * TWO_PI + (vertex_noise - 0.5) * phase_jitter * TWO_PI;
+
+    // The shared broad motion.
+    float wave = sin(dot(VERTEX, axis) * frequency
+                  + fract(TIME * spd / TWO_PI) * TWO_PI + phase);
+    vec3 broad = axis * (wave * amplitude);
+
+    // Lever 3: a fast, small, masked secondary flutter, a hierarchy,
+    // not one uniform wave. The painted channel decides where it lands.
+    float flutter_mask = pow(clamp(COLOR.a, 0.0, 1.0), flutter_mask_power);
+    float flutter = sin(VERTEX.y * flutter_frequency + TIME * (spd * 3.0) + phase * 2.0);
+    vec3 flutter_move = axis * (flutter * amplitude * 0.25 * flutter_strength * flutter_mask);
+
+    VERTEX += broad + flutter_move;
+
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    float ndl = clamp(dot(normal_ws, normalize(vec3(0.35, 0.8, 0.2))), 0.0, 1.0);
+    float lit = 0.25 + 0.75 * ndl;
+    ALBEDO = base_color.rgb * lit;
+    ALPHA = base_color.a;
+}
+```
+
 > Population-scale variation with *instanced* data instead of per-vertex data is the next step up; see [Instancing](https://github.com/DeGGeD/ShaderStory/blob/main/Chapters/VertexAnimation/Shipping/Instancing.md). The rule: **variation should break sync, not batching.**
 
 ---
@@ -211,17 +316,12 @@ Shader "DecompiledArt/VertexAnimation/Patterns/ControlledIrregularity/Controlled
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

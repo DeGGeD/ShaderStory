@@ -233,6 +233,121 @@ Shader "DecompiledArt/VertexAnimation/Shipping/Instancing/Instancing"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform vec4 color : source_color = vec4(0.6, 0.9, 0.5, 1.0);
+
+// Wind:
+uniform vec3 wind_direction = vec3(1.0, 0.2, 0.0);
+uniform float wind_amplitude = 0.4;
+uniform float wind_frequency = 1.2;
+uniform float height_mask = 0.0;
+
+// Instance variation:
+// Narrow band, not chaos: 0 = all identical, 1 = full spread.
+uniform float instance_phase_jitter = 1.0;
+uniform float instance_amplitude_jitter = 0.25;
+
+// Explicit per-renderer overrides. Godot has no instanced property
+// buffers; these arrive as plain material parameters set per renderer
+// from the game code (Material.gdshader / set_shader_parameter).
+uniform float instance_phase_offset = 0.0;
+uniform float instance_amplitude_scale = 1.0;
+
+const float TWO_PI = 6.28318530718;
+
+varying vec3 v_normal_ws;
+varying vec3 v_world_pos;
+
+// Stable per-object identity: same object, same value, every frame.
+// This stability is what makes the variation a *desync*, not shimmer.
+// The object pivot is a parameter, because MODEL_MATRIX is not visible
+// inside a helper function.
+float hash13(vec3 value) {
+    value = fract(value * 0.1031);
+    value += dot(value, value.yzx + 33.33);
+    return fract((value.x + value.y) * value.z);
+}
+
+// Seeded jitter + any explicit per-renderer override.
+float get_instance_phase_offset_radians(float seed) {
+    float seeded_phase01 = seed * instance_phase_jitter;
+
+    return (seeded_phase01 + instance_phase_offset) * TWO_PI;
+}
+
+// A narrow band around 1.0: 0.75..1.0 at full jitter, not 0..1 chaos.
+float get_instance_amplitude_scale(float seed) {
+    float seeded_amplitude =
+        mix(1.0 - instance_amplitude_jitter, 1.0, seed);
+
+    return seeded_amplitude * instance_amplitude_scale;
+}
+
+// Bounded time for long sessions. TIME is a global built-in.
+float wrapped_time() {
+    const float k_wrap_period = 1024.0;
+    return fract(TIME / k_wrap_period) * k_wrap_period;
+}
+
+// The shared wind, with per-instance variation folded in.
+// Every pass that renders this geometry must apply the same thing.
+// The seed-derived values are parameters, so no built-in access is needed.
+vec3 apply_wind_offset(vec3 pos, vec3 world_pos, float time,
+                      float phase_offset_rad, float amplitude_scale) {
+    float mask = clamp(pos.y + height_mask, 0.0, 1.0);
+
+    float phase =
+        time * wind_frequency
+        + world_pos.x * 0.5
+        + phase_offset_rad;
+
+    float amplitude = wind_amplitude * amplitude_scale;
+
+    vec3 bend_dir = normalize(wind_direction);
+    return bend_dir * (sin(phase) * amplitude) * mask;
+}
+
+void vertex() {
+    vec3 pos = VERTEX;
+    vec3 world_pos = (MODEL_MATRIX * vec4(pos, 1.0)).xyz;
+
+    // Stable per-object identity: the object pivot in world space.
+    vec3 object_pivot_ws = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    float seed = hash13(object_pivot_ws);
+
+    vec3 displaced = pos + apply_wind_offset(
+        pos, world_pos, wrapped_time(),
+        get_instance_phase_offset_radians(seed),
+        get_instance_amplitude_scale(seed));
+
+    v_world_pos = (MODEL_MATRIX * vec4(displaced, 1.0)).xyz;
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+
+    VERTEX = displaced;
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    vec3 light_dir = normalize(vec3(0.35, 0.8, 0.2));
+    vec3 light_color = vec3(1.0);
+
+    float ndotl = clamp(dot(normal_ws, light_dir), 0.0, 1.0);
+    vec3 col = color.rgb * (0.25 + ndotl) * light_color;
+
+    ALBEDO = col;
+    ALPHA = color.a;
+}
+```
+
 And the override side, per-object values through a `MaterialPropertyBlock`, one shared material, one batch:
 
 ```csharp
@@ -255,17 +370,12 @@ renderer.SetPropertyBlock(block);
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

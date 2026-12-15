@@ -221,6 +221,122 @@ Shader "DecompiledArt/VertexAnimation/Shipping/Lods/Lods"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform vec4 color : source_color = vec4(0.6, 0.9, 0.5, 1.0);
+
+// Wind layers:
+uniform float main_amplitude = 0.5;
+uniform float detail_amplitude = 0.15;
+uniform float leaf_amplitude = 0.05;
+uniform float wind_frequency = 1.0;
+uniform float height_mask = 0.0;
+
+// Motion LOD:
+// Distances (meters) for LOD1 / LOD2 / LOD3 steps.
+uniform vec4 motion_lod_distances = vec4(12.0, 25.0, 40.0, 0.0);
+
+// Per-LOD strength for each layer: LOD0 / LOD1 / LOD2 / LOD3.
+uniform vec4 main_lod_scales = vec4(1.0, 0.7, 0.45, 0.0);
+uniform vec4 detail_lod_scales = vec4(1.0, 0.5, 0.0, 0.0);
+uniform vec4 leaf_lod_scales = vec4(1.0, 0.35, 0.0, 0.0);
+
+// 0 = off, 1 = on: color the motion-LOD level so the ladder is visible.
+uniform bool visualize_motion_lod = false;
+
+varying vec3 v_normal_ws;
+varying vec3 v_world_pos;
+varying float v_motion_lod;
+
+float wrapped_time() {
+    const float k_wrap_period = 1024.0;
+    return fract(TIME / k_wrap_period) * k_wrap_period;
+}
+
+// Distance from the camera to the object pivot, stepped into a
+// motion-LOD level 0..3. Computed per vertex; cheap enough.
+// The camera and pivot positions are parameters, because the view and model
+// matrices are not visible inside a helper function.
+float compute_motion_lod_level(vec3 camera_pos, vec3 object_pivot) {
+    vec3 camera_to_pivot = camera_pos - object_pivot;
+    float distance_sq = dot(camera_to_pivot, camera_to_pivot);
+
+    vec3 lod_distance_sq = (motion_lod_distances * motion_lod_distances).xyz;
+
+    float motion_lod_level = step(lod_distance_sq.x, distance_sq);
+    motion_lod_level += step(lod_distance_sq.y, distance_sq);
+    motion_lod_level += step(lod_distance_sq.z, distance_sq);
+
+    return motion_lod_level;
+}
+
+// Pick this LOD's per-layer strengths in one call.
+vec4 get_motion_lod_scales(float lod_level, vec4 main, vec4 detail, vec4 leaf) {
+    if (lod_level < 0.5) return vec4(main.x, detail.x, leaf.x, 0.0);
+    if (lod_level < 1.5) return vec4(main.y, detail.y, leaf.y, 0.0);
+    if (lod_level < 2.5) return vec4(main.z, detail.z, leaf.z, 0.0);
+    return vec4(main.w, detail.w, leaf.w, 0.0); // LOD3: static
+}
+
+void vertex() {
+    vec3 pos = VERTEX;
+
+    // Camera position in world space, derived from the view matrix.
+    vec3 camera_pos = (inverse(VIEW_MATRIX) * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    vec3 object_pivot_ws = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+
+    float lod_level = compute_motion_lod_level(camera_pos, object_pivot_ws);
+    vec4 lod = get_motion_lod_scales(lod_level, main_lod_scales, detail_lod_scales, leaf_lod_scales);
+
+    vec3 world_pos = (MODEL_MATRIX * vec4(pos, 1.0)).xyz;
+    float mask = clamp(pos.y + height_mask, 0.0, 1.0);
+    float phase = wrapped_time() * wind_frequency + world_pos.x * 0.5;
+
+    vec3 displaced = pos;
+
+    // Broad sway: the silhouette layer, kept the longest.
+    displaced += vec3(1.0, 0.0, 0.0) * (sin(phase) * main_amplitude * lod.x) * mask;
+
+    // Detail sway: calmed first.
+    displaced += vec3(0.0, 1.0, 0.0) * (sin(phase * 1.7) * detail_amplitude * lod.y) * mask;
+
+    // Leaf flutter: dropped at mid range.
+    displaced += vec3(0.0, 0.0, 1.0) * (sin(phase * 3.1) * leaf_amplitude * lod.z) * mask;
+
+    v_world_pos = (MODEL_MATRIX * vec4(displaced, 1.0)).xyz;
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    v_motion_lod = lod_level;
+
+    VERTEX = displaced;
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    vec3 light_dir = normalize(vec3(0.35, 0.8, 0.2));
+    vec3 light_color = vec3(1.0);
+
+    float ndotl = clamp(dot(normal_ws, light_dir), 0.0, 1.0);
+    vec3 col = color.rgb * (0.25 + ndotl) * light_color;
+
+    // Debug: color the motion-LOD level so the ladder is visible.
+    if (visualize_motion_lod) {
+        vec3 lod_color = mix(vec3(1.0, 1.0, 1.0), vec3(1.0, 0.0, 0.0), v_motion_lod / 3.0);
+        col *= lod_color;
+    }
+
+    ALBEDO = col;
+    ALPHA = color.a;
+}
+```
+
 > And the cross-fade rule: whatever the far LOD drops, the near LOD in the overlap band must still match it *silhouette-wise*. Tune until the shimmer disappears, not until the layers "look similar".
 
 ---
@@ -233,17 +349,12 @@ Shader "DecompiledArt/VertexAnimation/Shipping/Lods/Lods"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

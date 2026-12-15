@@ -153,6 +153,57 @@ Shader "DecompiledArt/VertexAnimation/Masks/AuthoredMasks/AuthoredMasks"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+// Vertex color debug channels:
+uniform float debug_r = 0.0;
+uniform float debug_g = 0.0;
+uniform float debug_b = 0.0;
+uniform float debug_a = 0.0;
+
+uniform float fallback_full_color = 1.0;
+
+varying vec4 v_color;
+
+void vertex() {
+    v_color = clamp(COLOR, 0.0, 1.0);
+}
+
+void fragment() {
+    vec4 vc = v_color;
+
+    // Any channel selected -> show the selected channels only,
+    // keeping channel identity: R = red, G = green, B = blue,
+    // A = grayscale preview.
+    float any_debug = clamp(debug_r + debug_g + debug_b + debug_a, 0.0, 1.0);
+    vec3 debug_color = vec3(0.0);
+
+    debug_color += vec3(vc.r, 0.0, 0.0) * debug_r;
+    debug_color += vec3(0.0, vc.g, 0.0) * debug_g;
+    debug_color += vec3(0.0, 0.0, vc.b) * debug_b;
+    debug_color += vec3(vc.a, vc.a, vc.a) * debug_a;
+
+    vec3 full_color = vc.rgb;
+
+    vec3 final_color = mix(
+        full_color * fallback_full_color,
+        clamp(debug_color, 0.0, 1.0),
+        any_debug
+    );
+
+    ALBEDO = final_color;
+    ALPHA = 1.0;
+}
+```
+
 Once the data is verified, consuming it is the trivial half: remap, shape, and hand it to the motion function, which stays generic and reusable:
 
 ```hlsl
@@ -172,17 +223,12 @@ positionWS += normalWS * wave * mask;
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

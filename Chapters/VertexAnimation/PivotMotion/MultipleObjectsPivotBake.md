@@ -293,6 +293,166 @@ Shader "DecompiledArt/VertexAnimation/PivotMotion/MultipleObjectsPivotBake/Multi
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform sampler2D base_map : source_color;
+uniform vec4 base_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float cutoff = 0.5;
+
+// Pivot data (object space):
+uniform vec3 pivot_min = vec3(-1.0, -1.0, -1.0);
+uniform vec3 pivot_max = vec3(1.0, 1.0, 1.0);
+uniform float vertex_color_gamma = 1.0;
+
+// Motion:
+uniform float motion_strength = 1.0;
+uniform float wobble_speed = 1.0;
+uniform float wobble_amount_degrees = 25.0;
+uniform vec3 wind_axis = vec3(1.0, 0.0, 0.0);
+uniform float phase_scale = 6.2831853;
+
+// Debug mode:
+// 0 = Off, 1 = Raw_Vertex_Color, 2 = Decoded_Pivot_OS,
+// 3 = Pivot_Distance, 4 = Motion_Delta, 5 = Alpha_Phase,
+// 6 = Signed_Pivot_Delta_OS.
+uniform int debug_mode = 0;
+uniform float pivot_distance_debug_scale = 8.0;
+uniform float motion_delta_debug_scale = 10.0;
+
+varying vec3 v_original_os;
+varying vec3 v_animated_os;
+varying vec3 v_pivot_os;
+varying vec4 v_color;
+varying vec2 v_uv;
+
+// Rotation of v around a normalized axis by angle (radians).
+// The axis and angle are parameters, so no built-in access is needed.
+vec3 rotate_around_axis(vec3 v, vec3 axis, float angle) {
+    float s = sin(angle);
+    float c = cos(angle);
+    // Rodrigues' rotation formula.
+    return v * c + cross(axis, v) * s + axis * dot(axis, v) * (1.0 - c);
+}
+
+// Artist-controlled gamma curve on the raw vertex color.
+// 1.0 = no change (linear workflow, colors already linear)
+// 2.2 = treat sRGB-stored colors as gamma space
+vec3 apply_vertex_color_gamma(vec3 c) {
+    return pow(max(c, vec3(1e-4)), vec3(vertex_color_gamma));
+}
+
+// Reconstruct the per-leaf pivot from vertex color RGB:
+// gamma-correct, then remap [0,1] into the object bounds.
+// The vertex color is a parameter, so no built-in access is needed.
+vec3 decode_pivot_os(vec4 vertex_color) {
+    vec3 corrected = apply_vertex_color_gamma(vertex_color.rgb);
+    return mix(pivot_min, pivot_max, corrected);
+}
+
+void vertex() {
+    vec3 pos = VERTEX;
+    vec3 pivot = decode_pivot_os(COLOR);
+    vec3 axis = normalize(wind_axis);
+
+    // Per-leaf phase from the alpha channel breaks up
+    // synchronized motion across the canopy.
+    float phase = COLOR.a * phase_scale;
+    float angle = sin(TIME * wobble_speed + phase)
+               * radians(wobble_amount_degrees)
+               * motion_strength;
+
+    // Rotate each vertex relative to its decoded pivot, then
+    // translate back: the general pivot pattern, per vertex.
+    vec3 local = pos - pivot;
+    vec3 rotated = rotate_around_axis(local, axis, angle);
+    vec3 animated = pivot + rotated;
+
+    v_original_os = pos;
+    v_animated_os = animated;
+    v_pivot_os = pivot;
+    v_color = COLOR;
+    v_uv = UV;
+
+    VERTEX = animated;
+}
+
+void fragment() {
+    vec4 base_sample = texture(base_map, v_uv) * base_color;
+
+    // Alpha cutout in all modes so debug views respect the silhouette.
+    if (base_sample.a < cutoff) {
+        discard;
+    }
+
+    // Debug visualizations. Godot processor functions cannot early-return,
+    // so the modes are an if/else chain that picks the output color.
+
+    vec3 out_color;
+    float out_alpha;
+
+    // 1 - Raw vertex color: exactly what the DCC tool stored.
+    if (debug_mode == 1) {
+        out_color = v_color.rgb;
+        out_alpha = 1.0;
+    }
+    // 2 - Decoded pivot remapped to [0,1]. Every vertex on the same
+    // leaf must show an identical solid color; variation within
+    // a leaf means a baking or decoding error.
+    else if (debug_mode == 2) {
+        vec3 pivot_norm = clamp(
+            (v_pivot_os - pivot_min) /
+            max(pivot_max - pivot_min, vec3(1e-5)),
+            0.0, 1.0);
+        out_color = pivot_norm;
+        out_alpha = 1.0;
+    }
+    // 3 - Pivot distance: bright at the pivot center, fading toward
+    // the tips. Off-center gradients mean packing or space issues.
+    else if (debug_mode == 3) {
+        vec3 pivot_delta = v_original_os - v_pivot_os;
+        float pivot_mask = 1.0 - clamp(length(pivot_delta) * pivot_distance_debug_scale, 0.0, 1.0);
+        pivot_mask *= pivot_mask;
+        out_color = vec3(pivot_mask);
+        out_alpha = 1.0;
+    }
+    // 4 - Motion delta: how far the vertex moved this frame.
+    // Zero motion = black; tips should glow.
+    else if (debug_mode == 4) {
+        vec3 delta = abs(v_animated_os - v_original_os) * motion_delta_debug_scale;
+        out_color = clamp(delta, 0.0, 1.0);
+        out_alpha = 1.0;
+    }
+    // 5 - Alpha / phase seed: each leaf should show a uniform value.
+    else if (debug_mode == 5) {
+        out_color = vec3(v_color.a);
+        out_alpha = 1.0;
+    }
+    // 6 - Signed pivot delta: 0.5 is the pivot itself; color shifts
+    // show which side of the pivot the geometry lives on.
+    else if (debug_mode == 6) {
+        vec3 pivot_delta = v_original_os - v_pivot_os;
+        vec3 signed_delta = pivot_delta * pivot_distance_debug_scale * 0.5 + 0.5;
+        out_color = clamp(signed_delta, 0.0, 1.0);
+        out_alpha = 1.0;
+    }
+    else {
+        out_color = base_sample.rgb;
+        out_alpha = base_sample.a;
+    }
+
+    ALBEDO = out_color;
+    ALPHA = out_alpha;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -303,17 +463,12 @@ Shader "DecompiledArt/VertexAnimation/PivotMotion/MultipleObjectsPivotBake/Multi
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

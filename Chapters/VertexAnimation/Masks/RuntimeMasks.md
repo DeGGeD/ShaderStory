@@ -169,6 +169,87 @@ Shader "DecompiledArt/VertexAnimation/Masks/RuntimeMasks/RuntimeMasks"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.7, 0.7, 0.7, 1.0);
+uniform vec4 mask_color : source_color = vec4(1.0, 0.0, 0.0, 1.0);
+
+// Final displacement strength applied after the runtime mask is evaluated.
+uniform float displace_strength = 0.5;
+
+// 0 = NormalWS, 1 = CustomWorldDirection.
+// Normal mode is the clearest default for sphere-mask deformation.
+// Custom World mode shows an upward or sideways push instead.
+uniform int displace_mode = 0;
+uniform vec3 displace_direction = vec3(0.0, 1.0, 0.0);
+
+uniform float debug_mask = 1.0;
+
+// The live field: set from the game code every frame (or on events).
+uniform vec3 mask_center = vec3(0.0);
+uniform float mask_radius = 1.0;
+uniform float mask_softness = 0.5;
+
+varying float v_mask;
+
+// Distance test with a smooth falloff beyond the radius.
+float compute_sphere_mask(vec3 pos) {
+    float dist = distance(pos, mask_center);
+
+    return 1.0 - smoothstep(
+        mask_radius,
+        mask_radius + mask_softness,
+        dist
+    );
+}
+
+// Only normalize when the vector is valid.
+vec3 safe_normalize(vec3 v, vec3 fallback_value) {
+    float len_sq = dot(v, v);
+    return len_sq > 1e-6 ? v * (1.0 / sqrt(len_sq)) : fallback_value;
+}
+
+vec3 evaluate_displace_direction(vec3 normal_ws) {
+    float use_custom = step(0.5, float(displace_mode));
+    vec3 custom_direction = safe_normalize(displace_direction, vec3(0.0, 1.0, 0.0));
+    vec3 world_dir = normalize(mix(normal_ws, custom_direction, use_custom));
+    return world_dir;
+}
+
+void vertex() {
+    // The mask center is world-space, so the position for the
+    // distance test must be world-space too.
+    vec3 pos_ws = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    vec3 normal_ws = safe_normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz, vec3(0.0, 1.0, 0.0));
+
+    float mask = compute_sphere_mask(pos_ws);
+
+    vec3 displace_dir_ws = evaluate_displace_direction(normal_ws);
+    float strength = mask * displace_strength;
+    vec3 disp_ws = displace_dir_ws * strength;
+
+    // World-space displacement, transformed back into object space.
+    VERTEX += (inverse(MODEL_MATRIX) * vec4(disp_ws, 0.0)).xyz;
+
+    v_mask = mask;
+}
+
+void fragment() {
+    // Debug visualization: tint by mask strength.
+    vec3 color = mix(base_color.rgb, mask_color.rgb, clamp(v_mask * debug_mask, 0.0, 1.0));
+    ALBEDO = color;
+    ALPHA = 1.0;
+}
+```
+
 And the other half of the system, a live field from C#:
 
 ```csharp
@@ -202,17 +283,12 @@ void Update()
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

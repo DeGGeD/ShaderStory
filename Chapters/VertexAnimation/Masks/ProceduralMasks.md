@@ -295,6 +295,183 @@ Shader "DecompiledArt/VertexAnimation/Masks/ProceduralMasks/ProceduralMasks"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.75, 0.85, 1.0, 1.0);
+
+// Vertex motion:
+uniform float amplitude = 0.15;
+uniform float wave_frequency = 2.0;
+uniform float wave_speed = 1.5;
+uniform vec3 displace_direction = vec3(0.0, 1.0, 0.0);
+uniform vec3 wave_axis = vec3(0.0, 1.0, 0.0);
+
+// Mask mode:
+// 0 = None, 1 = Gradient, 2 = Noise, 3 = GradientNoise.
+uniform int mask_mode = 0;
+
+// Gradient:
+// 0 = UV Y, 1 = Object Y.
+uniform int gradient_source = 0;
+uniform float gradient_scale = 1.0;
+uniform float gradient_offset = 0.0;
+uniform float mask_min = 0.0;
+uniform float mask_max = 1.0;
+
+// Noise:
+// 0 = Object, 1 = World.
+uniform int noise_space = 0;
+uniform float noise_seed = 42.0;
+uniform float noise_scale = 4.0;
+uniform float noise_speed = 0.5;
+uniform float noise_contrast = 1.0;
+
+uniform bool debug_mask = false;
+
+const float TWO_PI = 6.28318530718;
+
+varying float v_mask;
+
+// ------------------------------------------------------------
+// Helpers
+// ------------------------------------------------------------
+
+// Cheap cubic fade for gradient-noise interpolation.
+float fade(float t) {
+    return t * t * (3.0 - 2.0 * t);
+}
+
+// Approximate pow, for mask shaping / contrast.
+float approx_pow_positive(float x, float p) {
+    return exp2(p * log2(max(x, 1e-4)));
+}
+
+// Pseudo-random 2D hash for gradient generation.
+vec2 hash2(vec2 p) {
+    p += vec2(noise_seed);
+    p = vec2(
+        dot(p, vec2(127.1, 311.7)),
+        dot(p, vec2(269.5, 183.3))
+    );
+    return fract(sin(p) * 43758.5453) * 2.0 - 1.0;
+}
+
+// Simple 2D gradient noise, output approx. [-1, 1].
+float gradient_noise_2d(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 f = fract(p);
+
+    vec2 g00 = hash2(cell);
+    vec2 g10 = hash2(cell + vec2(1.0, 0.0));
+    vec2 g01 = hash2(cell + vec2(0.0, 1.0));
+    vec2 g11 = hash2(cell + vec2(1.0, 1.0));
+
+    float n00 = dot(g00, f);
+    float n10 = dot(g10, f - vec2(1.0, 0.0));
+    float n01 = dot(g01, f - vec2(0.0, 1.0));
+    float n11 = dot(g11, f - vec2(1.0, 1.0));
+
+    vec2 u = vec2(fade(f.x), fade(f.y));
+
+    float nx0 = mix(n00, n10, u.x);
+    float nx1 = mix(n01, n11, u.x);
+
+    return mix(nx0, nx1, u.y);
+}
+
+// Wrapped angular time, bounded phase for long sessions.
+float get_wrapped_wave_phase() {
+    return fract(TIME * wave_speed) * TWO_PI;
+}
+
+// ------------------------------------------------------------
+// Mask evaluation
+// ------------------------------------------------------------
+
+float evaluate_gradient_mask(vec3 pos, vec2 uv) {
+    float raw_gradient;
+
+    if (gradient_source == 0) {
+        raw_gradient = uv.y; // authored UV layout
+    } else {
+        raw_gradient = pos.y * gradient_scale + gradient_offset;
+    }
+
+    // smoothstep remap: a soft, art-directable falloff.
+    return smoothstep(mask_min, mask_max, raw_gradient);
+}
+
+float evaluate_noise_mask(vec3 pos, vec3 world_pos) {
+    vec2 noise_uv;
+
+    if (noise_space == 0) {
+        noise_uv = pos.xz; // noise moves with the object
+    } else {
+        noise_uv = world_pos.xz; // noise fixed in the world
+    }
+
+    noise_uv *= noise_scale;
+    noise_uv.x += fract(TIME * noise_speed); // wrapped scroll, never grows
+
+    float n = gradient_noise_2d(noise_uv) * 0.5 + 0.5;
+    n = approx_pow_positive(clamp(n, 0.0, 1.0), noise_contrast);
+    return clamp(n, 0.0, 1.0);
+}
+
+float evaluate_mask(vec3 pos, vec3 world_pos, vec2 uv) {
+    if (mask_mode == 0) {
+        return 1.0;
+    } else if (mask_mode == 1) {
+        return evaluate_gradient_mask(pos, uv);
+    } else if (mask_mode == 2) {
+        return evaluate_noise_mask(pos, world_pos);
+    }
+    // Structure x breakup.
+    return evaluate_gradient_mask(pos, uv) * evaluate_noise_mask(pos, world_pos);
+}
+
+void vertex() {
+    vec3 pos = VERTEX;
+    vec3 original_pos_ws = (MODEL_MATRIX * vec4(pos, 1.0)).xyz;
+
+    // Evaluate the mask before deformation, so it stays stable
+    // relative to the source coordinates.
+    float mask = evaluate_mask(pos, original_pos_ws, UV);
+    v_mask = mask;
+
+    vec3 axis = normalize(wave_axis);
+    vec3 dir = normalize(displace_direction);
+
+    float phase_coord = dot(pos, axis) * wave_frequency + get_wrapped_wave_phase();
+    float wave = sin(phase_coord);
+    float displacement = wave * amplitude * mask;
+
+    VERTEX = pos + dir * displacement;
+}
+
+void fragment() {
+    // Debug: look at the mask itself before trusting the motion.
+    if (debug_mask) {
+        ALBEDO = vec3(v_mask);
+    } else {
+        vec3 normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+        vec3 light_dir = normalize(vec3(0.35, 0.8, 0.2));
+        float lambert = clamp(dot(normal_ws, light_dir), 0.0, 1.0);
+        vec3 lit = base_color.rgb * (0.25 + 0.75 * lambert);
+        ALBEDO = lit;
+    }
+    ALPHA = 1.0;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -305,17 +482,12 @@ Shader "DecompiledArt/VertexAnimation/Masks/ProceduralMasks/ProceduralMasks"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

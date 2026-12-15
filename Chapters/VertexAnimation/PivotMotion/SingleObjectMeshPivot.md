@@ -215,6 +215,101 @@ Shader "DecompiledArt/VertexAnimation/PivotMotion/SingleObjectMeshPivot/SingleOb
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.45, 0.8, 0.35, 1.0);
+
+// 0 = Offset, 1 = RotateAroundPivot.
+uniform int mode = 0;
+uniform float speed = 1.5;
+
+// Offset motion:
+uniform vec3 offset_direction = vec3(1.0, 0.0, 0.0);
+uniform float offset_amplitude = 0.25;
+
+// Pivot rotation:
+uniform vec3 rotation_axis = vec3(0.0, 0.0, 1.0);
+uniform float angle_amplitude = 0.5;
+
+// Debug pivot:
+uniform bool show_pivot_debug = false;
+uniform float pivot_debug_radius = 0.15;
+uniform vec4 pivot_debug_color : source_color = vec4(1.0, 0.75, 0.05, 1.0);
+uniform float pivot_debug_intensity = 1.5;
+
+const float TWO_PI = 6.28318530718;
+const float INV_TWO_PI = 0.15915494;
+
+varying vec3 v_original_os;
+
+// Rodrigues' rotation: rotate v around axis by angle.
+// One sin, one cos, one cross, one dot: the production form of the
+// rotation step in the pivot pattern.
+vec3 rotate_around_axis(vec3 v, vec3 axis, float angle) {
+    axis = normalize(axis);
+
+    float s = sin(angle);
+    float c = cos(angle);
+
+    return v * c
+         + cross(axis, v) * s
+         + axis * dot(axis, v) * (1.0 - c);
+}
+
+void vertex() {
+    vec3 pos = VERTEX;
+    v_original_os = pos;
+
+    // Keep the sine phase bounded so the demo stays numerically stable.
+    float phase = fract(TIME * speed * INV_TWO_PI) * TWO_PI;
+    float wave = sin(phase);
+
+    // Offset motion: the whole mesh slides along one direction.
+    // This is what "translating through space" feels like.
+    vec3 offset_dir = normalize(offset_direction);
+    vec3 offset_pos = pos + offset_dir * wave * offset_amplitude;
+
+    // Mesh-pivot rotation: the object-space origin is the pivot.
+    // Because this mesh is authored around its pivot, the position
+    // is already pivot-local, no subtract / add step needed.
+    vec3 rotated_pos = rotate_around_axis(
+        pos,
+        rotation_axis,
+        wave * angle_amplitude
+    );
+
+    pos = mix(offset_pos, rotated_pos, float(mode));
+
+    VERTEX = pos;
+}
+
+void fragment() {
+    vec3 color = base_color.rgb;
+
+    // A small glow at the pivot so the anchor is visible.
+    if (show_pivot_debug) {
+        float dist = length(v_original_os);
+        float radius = max(pivot_debug_radius, 1e-4);
+
+        float mask = 1.0 - clamp(dist / radius, 0.0, 1.0);
+        mask *= mask;
+
+        color += pivot_debug_color.rgb * mask * pivot_debug_intensity;
+    }
+
+    ALBEDO = color;
+    ALPHA = base_color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -225,17 +320,12 @@ Shader "DecompiledArt/VertexAnimation/PivotMotion/SingleObjectMeshPivot/SingleOb
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

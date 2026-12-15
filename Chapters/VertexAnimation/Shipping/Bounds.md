@@ -201,6 +201,103 @@ Shader "DecompiledArt/VertexAnimation/Shipping/Bounds/Bounds"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform vec4 color : source_color = vec4(0.6, 0.9, 0.5, 1.0);
+
+// Wind:
+uniform vec3 wind_direction = vec3(1.0, 0.2, 0.0);
+uniform float wind_amplitude = 0.4;
+uniform float wind_frequency = 1.2;
+uniform float height_mask = 0.0;
+
+// Bounds debug:
+// 0 = off, 1 = on: paint the vertices that would be culled.
+uniform bool visualize_bounds_risk = false;
+// 0 = off, 1 = on: discard the vertices that the CPU culler
+// would already have thrown away.
+uniform bool simulate_bounds_pop = false;
+uniform vec3 debug_bounds_extents = vec3(0.5, 0.5, 0.5);
+uniform float debug_bounds_padding = 0.0;
+
+varying vec3 v_normal_ws;
+varying vec3 v_world_pos;
+varying float v_bounds_risk;
+
+// Bounded time for long sessions.
+float wrapped_time() {
+    const float k_wrap_period = 1024.0;
+    return fract(TIME / k_wrap_period) * k_wrap_period;
+}
+
+// The shared wind deformation.
+vec3 apply_wind_offset(vec3 pos, vec3 world_pos, float time) {
+    float mask = clamp(pos.y + height_mask, 0.0, 1.0);
+    float phase = time * wind_frequency + world_pos.x * 0.5;
+
+    vec3 bend_dir = normalize(wind_direction);
+    return bend_dir * (sin(phase) * wind_amplitude) * mask;
+}
+
+// Returns 1 when the animated vertex leaves the (padded) bounds box.
+// Teaching approximation: real culling happens on the CPU before
+// this shader runs; this *shows* what would be culled.
+float compute_bounds_risk(vec3 pos) {
+    vec3 padded_extents = debug_bounds_extents + vec3(debug_bounds_padding);
+
+    vec3 overflow = abs(pos) - padded_extents;
+    float max_overflow = max(overflow.x, max(overflow.y, overflow.z));
+
+    return step(0.0, max_overflow);
+}
+
+void vertex() {
+    vec3 pos = VERTEX;
+    vec3 world_pos = (MODEL_MATRIX * vec4(pos, 1.0)).xyz;
+
+    vec3 displaced = pos + apply_wind_offset(pos, world_pos, wrapped_time());
+    vec3 displaced_ws = (MODEL_MATRIX * vec4(displaced, 1.0)).xyz;
+
+    v_world_pos = displaced_ws;
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    v_bounds_risk = compute_bounds_risk(displaced);
+
+    VERTEX = displaced;
+}
+
+void fragment() {
+    // The simulated pop: discard the vertices that the CPU
+    // culler would already have thrown away.
+    if (simulate_bounds_pop && v_bounds_risk > 0.5) {
+        discard;
+    }
+
+    vec3 normal_ws = normalize(v_normal_ws);
+    vec3 light_dir = normalize(vec3(0.35, 0.8, 0.2));
+    vec3 light_color = vec3(1.0);
+
+    float ndotl = clamp(dot(normal_ws, light_dir), 0.0, 1.0);
+    vec3 final_color = color.rgb * (0.25 + ndotl) * light_color;
+
+    // The risk view: escaping vertices paint red.
+    if (visualize_bounds_risk) {
+        vec3 risk_color = vec3(1.0, 0.1, 0.1);
+        final_color = mix(final_color, risk_color, v_bounds_risk);
+    }
+
+    ALBEDO = final_color;
+    ALPHA = color.a;
+}
+```
+
 And the production fix, on the C# side, where bounds actually live:
 
 ```csharp
@@ -231,17 +328,12 @@ public class SafeBounds : MonoBehaviour
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

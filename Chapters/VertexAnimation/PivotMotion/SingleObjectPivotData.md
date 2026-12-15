@@ -206,6 +206,99 @@ Shader "DecompiledArt/VertexAnimation/PivotMotion/SingleObjectPivotData/SingleOb
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.45, 0.8, 0.35, 1.0);
+
+// Pivot motion:
+uniform vec3 pivot_os = vec3(0.0, 0.0, 0.0);
+uniform vec3 rotation_axis = vec3(0.0, 0.0, 1.0);
+uniform float speed = 1.0;
+uniform float angle_amplitude = 0.5;
+uniform float mask_strength = 1.0;
+
+// Debug pivot:
+uniform bool show_pivot_debug = false;
+uniform float pivot_debug_radius = 0.25;
+uniform vec4 pivot_debug_color : source_color = vec4(1.0, 0.75, 0.05, 1.0);
+uniform float pivot_debug_intensity = 1.5;
+
+const float TWO_PI = 6.28318530718;
+const float INV_TWO_PI = 0.15915494;
+
+varying vec3 v_original_os;
+varying vec4 v_color;
+
+// Rotate v around axis by angle (Rodrigues).
+vec3 rotate_around_axis(vec3 v, vec3 axis, float angle) {
+    axis = normalize(axis);
+
+    float s = sin(angle);
+    float c = cos(angle);
+
+    return v * c
+         + cross(axis, v) * s
+         + axis * dot(axis, v) * (1.0 - c);
+}
+
+void vertex() {
+    vec3 pos = VERTEX;
+    vec3 pivot = pivot_os;
+    vec3 axis = normalize(rotation_axis);
+
+    v_original_os = pos;
+
+    // Vertex alpha becomes a stiffness mask:
+    // 0 = pinned to the original pose, 1 = fully rotated.
+    float mask = clamp(COLOR.a * mask_strength, 0.0, 1.0);
+
+    // Keep the phase bounded so this stays numerically stable.
+    float phase = fract(TIME * speed * INV_TWO_PI) * TWO_PI;
+    float angle = sin(phase) * angle_amplitude;
+
+    // The pivot pattern, fully general:
+    // 1. move into pivot-relative space
+    vec3 local = pos - pivot;
+    // 2. rotate around the chosen axis
+    local = rotate_around_axis(local, axis, angle);
+    // 3. move back into object space
+    vec3 rotated_position = pivot + local;
+
+    // Blend back toward the bind pose so the mask drives partial motion.
+    pos = mix(pos, rotated_position, mask);
+
+    v_color = COLOR;
+
+    VERTEX = pos;
+}
+
+void fragment() {
+    vec3 color = base_color.rgb;
+
+    if (show_pivot_debug) {
+        // Distance-to-pivot glow: the anchor made visible.
+        float dist = length(v_original_os - pivot_os);
+        float radius = max(pivot_debug_radius, 1e-4);
+
+        float mask = 1.0 - clamp(dist / radius, 0.0, 1.0);
+        mask *= mask;
+
+        color += pivot_debug_color.rgb * mask * pivot_debug_intensity;
+    }
+
+    ALBEDO = color;
+    ALPHA = base_color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -216,17 +309,12 @@ Shader "DecompiledArt/VertexAnimation/PivotMotion/SingleObjectPivotData/SingleOb
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

@@ -239,6 +239,110 @@ Shader "DecompiledArt/VertexAnimation/Patterns/SineWaveOffset/SineWaveOffset"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.18, 0.42, 0.65, 1.0);
+uniform float ambient_strength = 0.2;
+
+uniform vec4 spec_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float spec_intensity = 1.5;
+uniform float spec_power = 20.0;
+
+// 0 = off, 1 = on: repair the shading normal with the displaced surface.
+uniform bool reconstruct_normals = false;
+uniform float normal_epsilon = 0.05;
+
+uniform float amplitude = 0.2;
+uniform float frequency = 2.0;
+uniform float speed = 1.0;
+uniform float phase_offset = 0.0;
+uniform vec2 wave_direction_xz = vec2(1.0, 0.0);
+
+const float TWO_PI = 6.28318530718;
+
+varying vec3 v_position_ws;
+varying vec3 v_normal_ws;
+
+vec2 safe_normalize_xz(vec2 value) {
+    float len_sq = dot(value, value);
+    return len_sq > 1e-6 ? value * (1.0 / sqrt(len_sq)) : vec2(1.0, 0.0);
+}
+
+// Bounded temporal phase.
+float get_wrapped_phase(float spd) {
+    return fract((TIME * spd) / TWO_PI) * TWO_PI;
+}
+
+// The pattern: position spreads the wave, time advances it.
+vec3 apply_all_waves(vec3 base_ws) {
+    vec2 dir = safe_normalize_xz(wave_direction_xz);
+    float phase = dot(base_ws.xz, dir) * frequency
+                + get_wrapped_phase(speed)
+                + phase_offset;
+
+    vec3 displaced = base_ws;
+    displaced.y += sin(phase) * amplitude;
+    return displaced;
+}
+
+// Finite-difference normal from displaced neighbors.
+// Follows the actual displaced shape, unlike the bind-pose normal.
+vec3 reconstruct_wave_normal_ws(vec3 base_ws, float eps) {
+    vec3 p = apply_all_waves(base_ws);
+    vec3 px = apply_all_waves(base_ws + vec3(eps, 0.0, 0.0));
+    vec3 pz = apply_all_waves(base_ws + vec3(0.0, 0.0, eps));
+
+    return normalize(cross(pz - p, px - p)); // order: up-facing XZ plane
+}
+
+void vertex() {
+    vec3 base_ws = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    vec3 pos_ws = apply_all_waves(base_ws);
+
+    vec3 normal_ws;
+    if (reconstruct_normals) {
+        normal_ws = reconstruct_wave_normal_ws(base_ws, max(normal_epsilon, 1e-4));
+    } else {
+        // Intentionally the original mesh normal: this is what makes
+        // the shading mismatch visible, and the thing to fix.
+        normal_ws = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+    }
+
+    v_position_ws = pos_ws;
+    v_normal_ws = normalize(normal_ws);
+
+    // World-space displacement, transformed back into object space.
+    VERTEX = (inverse(MODEL_MATRIX) * vec4(pos_ws, 1.0)).xyz;
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    vec3 view_dir = normalize(CAMERA_POSITION_WORLD - v_position_ws);
+    vec3 light_dir = normalize(vec3(0.35, 0.8, 0.2));
+    vec3 half_dir = normalize(light_dir + view_dir);
+
+    float ndotl = clamp(dot(normal_ws, light_dir), 0.0, 1.0);
+    float ndoth = clamp(dot(normal_ws, half_dir), 0.0, 1.0);
+
+    vec3 diffuse = base_color.rgb * vec3(1.0) * ndotl;
+    vec3 ambient = base_color.rgb * vec3(0.12) * ambient_strength;
+
+    float spec = pow(ndoth, spec_power) * spec_intensity * ndotl;
+    vec3 specular = spec_color.rgb * vec3(1.0) * spec;
+
+    ALBEDO = diffuse + ambient + specular;
+    ALPHA = base_color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -249,17 +353,12 @@ Shader "DecompiledArt/VertexAnimation/Patterns/SineWaveOffset/SineWaveOffset"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

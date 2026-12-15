@@ -286,6 +286,178 @@ Shader "DecompiledArt/VertexAnimation/Patterns/GerstnerWaves/GerstnerWaves"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded;
+
+uniform vec4 base_color : source_color = vec4(0.18, 0.42, 0.65, 1.0);
+uniform float ambient_strength = 0.2;
+
+uniform vec4 spec_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform float spec_intensity = 1.5;
+uniform float spec_power = 20.0;
+
+// 0 = off, 1 = on: repair the shading normal with the displaced surface.
+uniform bool reconstruct_normals = false;
+uniform float normal_epsilon = 0.05;
+
+uniform sampler2D normal_map : hint_normal;
+uniform float normal_map_strength = 1.0;
+
+uniform int wave_count = 2;
+uniform vec3 dir_a = vec3(1.0, 0.0, 0.0);
+uniform float amp_a = 0.18;
+uniform float freq_a = 2.0;
+uniform float speed_a = 1.0;
+uniform float phase_a = 0.0;
+uniform float steep_a = 0.55;
+
+uniform vec3 dir_b = vec3(0.7, 0.7, 0.0);
+uniform float amp_b = 0.12;
+uniform float freq_b = 3.6;
+uniform float speed_b = 1.4;
+uniform float phase_b = 1.3;
+uniform float steep_b = 0.45;
+
+uniform vec3 dir_c = vec3(-0.3, 1.0, 0.0);
+uniform float amp_c = 0.08;
+uniform float freq_c = 5.2;
+uniform float speed_c = 1.8;
+uniform float phase_c = 2.4;
+uniform float steep_c = 0.35;
+
+uniform vec3 dir_d = vec3(-1.0, 0.2, 0.0);
+uniform float amp_d = 0.05;
+uniform float freq_d = 7.0;
+uniform float speed_d = 2.2;
+uniform float phase_d = 0.7;
+uniform float steep_d = 0.25;
+
+const float TWO_PI = 6.28318530718;
+
+varying vec3 v_position_ws;
+varying vec3 v_normal_ws;
+varying vec3 v_tangent_ws;
+varying vec3 v_bitangent_ws;
+varying vec2 v_uv;
+
+vec2 safe_normalize_xz(vec2 value) {
+    float len_sq = dot(value, value);
+    return len_sq > 1e-6 ? value * (1.0 / sqrt(len_sq)) : vec2(1.0, 0.0);
+}
+
+float get_wrapped_phase(float spd) {
+    return fract((TIME * spd) / TWO_PI) * TWO_PI;
+}
+
+// The Gerstner step: horizontal lean along the direction of travel,
+// vertical crest. Q = 0 collapses this to a plain sine.
+vec3 gerstner_offset(vec3 base_ws, vec2 dir_xz, float amplitude,
+                     float frequency, float spd, float phase_offset, float steepness) {
+    vec2 dir = safe_normalize_xz(dir_xz);
+    float phase = dot(base_ws.xz, dir) * frequency + get_wrapped_phase(spd) + phase_offset;
+
+    float s = sin(phase);
+    float c = cos(phase);
+    float q = clamp(steepness, 0.0, 1.0);
+
+    vec3 offset;
+    offset.xz = dir * (q * amplitude * c);
+    offset.y = amplitude * s;
+    return offset;
+}
+
+// Sample every layer from the same original position so the waves
+// combine as independent surface contributions instead of compounding.
+vec3 apply_all_waves(vec3 base_ws) {
+    vec3 displaced = base_ws;
+    displaced += gerstner_offset(base_ws, dir_a.xz, amp_a, freq_a, speed_a, phase_a, steep_a);
+    if (wave_count > 1) displaced += gerstner_offset(base_ws, dir_b.xz, amp_b, freq_b, speed_b, phase_b, steep_b);
+    if (wave_count > 2) displaced += gerstner_offset(base_ws, dir_c.xz, amp_c, freq_c, speed_c, phase_c, steep_c);
+    if (wave_count > 3) displaced += gerstner_offset(base_ws, dir_d.xz, amp_d, freq_d, speed_d, phase_d, steep_d);
+    return displaced;
+}
+
+// Finite-difference reconstruction follows the actual displaced shape,
+// required because Gerstner moves the surface horizontally as well as
+// vertically.
+vec3 reconstruct_wave_normal_ws(vec3 base_ws, float eps) {
+    vec3 p = apply_all_waves(base_ws);
+    vec3 px = apply_all_waves(base_ws + vec3(eps, 0.0, 0.0));
+    vec3 pz = apply_all_waves(base_ws + vec3(0.0, 0.0, eps));
+
+    vec3 tx = px - p;
+    vec3 tz = pz - p;
+    return normalize(cross(tz, tx)); // order: up-facing XZ plane
+}
+
+void vertex() {
+    vec3 base_ws = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    vec3 pos_ws = apply_all_waves(base_ws);
+
+    if (reconstruct_normals) {
+        v_normal_ws = normalize(reconstruct_wave_normal_ws(base_ws, max(normal_epsilon, 1e-4)));
+    } else {
+        // The bind-pose normal, kept on purpose: this is the
+        // shading mismatch the reconstruction toggle repairs.
+        v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    }
+
+    // The tangent frame is built from the object's local axes pushed to
+    // world space; for a water-plane mesh this is the mesh's own x/z axes.
+    v_tangent_ws = normalize((MODEL_MATRIX * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
+    v_bitangent_ws = normalize((MODEL_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz);
+
+    v_position_ws = pos_ws;
+    v_uv = UV;
+
+    // World-space displacement, transformed back into object space.
+    VERTEX = (inverse(MODEL_MATRIX) * vec4(pos_ws, 1.0)).xyz;
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+
+    if (reconstruct_normals) {
+        // Micro-detail rides on top of the repaired large form only.
+        vec3 tangent_ws = normalize(v_tangent_ws - normal_ws * dot(v_tangent_ws, normal_ws));
+        vec3 bitangent_ws = normalize(cross(normal_ws, tangent_ws));
+
+        vec2 detail = texture(normal_map, v_uv).rg * 2.0 - 1.0;
+        detail *= normal_map_strength;
+
+        vec3 detail_ws =
+            tangent_ws * detail.x +
+            bitangent_ws * detail.y +
+            normal_ws * sqrt(max(1.0 - dot(detail, detail), 0.0));
+
+        normal_ws = normalize(detail_ws);
+    }
+
+    vec3 view_dir = normalize(CAMERA_POSITION_WORLD - v_position_ws);
+    vec3 light_dir = normalize(vec3(0.35, 0.8, 0.2));
+    vec3 half_dir = normalize(light_dir + view_dir);
+
+    float ndotl = clamp(dot(normal_ws, light_dir), 0.0, 1.0);
+    float ndoth = clamp(dot(normal_ws, half_dir), 0.0, 1.0);
+
+    vec3 diffuse = base_color.rgb * vec3(1.0) * ndotl;
+    vec3 ambient = base_color.rgb * vec3(0.12) * ambient_strength;
+
+    float spec = pow(ndoth, spec_power) * spec_intensity * ndotl;
+    vec3 specular = spec_color.rgb * vec3(1.0) * spec;
+
+    ALBEDO = diffuse + ambient + specular;
+    ALPHA = base_color.a;
+}
+```
+
 The shared include the shader pulls in (`Workshop_WaveNormalsReconstruction.hlsl`):
 
 ```hlsl
@@ -348,17 +520,12 @@ float3 ApplyDetailNormalTS_WS(float3 geometricNormalWS, float4 tangentWSAndSign,
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

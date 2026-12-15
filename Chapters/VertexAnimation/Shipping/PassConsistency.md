@@ -289,6 +289,88 @@ Shader "DecompiledArt/VertexAnimation/Shipping/PassConsistency/PassConsistency"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+//
+// The Unity version repeats this deformation in three passes (Forward,
+// ShadowCaster, DepthOnly) and offers toggles to disable it per pass, which
+// is how the passes can drift apart. Godot has no per-pass vertex programs:
+// the single vertex() below feeds every pass that renders this geometry, so
+// the motion contract is structural and cannot drift.
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform vec4 color : source_color = vec4(0.6, 0.9, 0.5, 1.0);
+
+// Shared wind inputs:
+uniform vec3 wind_direction = vec3(1.0, 0.2, 0.0);
+uniform float wind_amplitude = 0.4;
+uniform float wind_frequency = 1.2;
+uniform float height_mask = 0.0;
+
+varying vec3 v_normal_ws;
+varying vec3 v_world_pos;
+
+// ------------------------------------------------------------------
+// Time wrapping: keeps trig inputs bounded in long sessions.
+// ------------------------------------------------------------------
+float wrapped_time() {
+    const float k_wrap_period = 1024.0;
+    return fract(TIME / k_wrap_period) * k_wrap_period;
+}
+
+// ------------------------------------------------------------------
+// THE SHARED DEFORMATION.
+//
+// One function, called by every pass that renders this geometry,
+// with the same inputs. This is the motion contract.
+// ------------------------------------------------------------------
+vec3 apply_wind_offset(vec3 pos, vec3 world_pos, float time) {
+    // Height mask: the base stays planted, the top bends.
+    float mask = clamp(pos.y + height_mask, 0.0, 1.0);
+    float phase = time * wind_frequency + world_pos.x * 0.5;
+
+    vec3 bend_dir = normalize(wind_direction);
+    return bend_dir * (sin(phase) * wind_amplitude) * mask;
+}
+
+// The world position is a parameter, because MODEL_MATRIX is not visible
+// inside a helper function.
+vec3 evaluate_animated_position_os(vec3 pos, vec3 world_pos, float time) {
+    return pos + apply_wind_offset(pos, world_pos, time);
+}
+
+void vertex() {
+    // The same deformation function, same time source, in every pass.
+    vec3 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    vec3 displaced = evaluate_animated_position_os(VERTEX, world_pos, wrapped_time());
+
+    vec3 displaced_ws = (MODEL_MATRIX * vec4(displaced, 1.0)).xyz;
+
+    v_world_pos = displaced_ws;
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+
+    VERTEX = displaced;
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    vec3 light_dir = normalize(vec3(0.35, 0.8, 0.2));
+    vec3 light_color = vec3(1.0);
+
+    float ndotl = clamp(dot(normal_ws, light_dir), 0.0, 1.0);
+    vec3 col = color.rgb * (0.25 + ndotl) * light_color;
+
+    ALBEDO = col;
+    ALPHA = color.a;
+}
+```
+
 > The same rule applies to everything downstream of the geometry: if the passes above agree, motion vectors, LODs, and instancing all have a sane contract to build on; the next pages are the other five checks.
 
 ---
@@ -301,17 +383,12 @@ Shader "DecompiledArt/VertexAnimation/Shipping/PassConsistency/PassConsistency"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

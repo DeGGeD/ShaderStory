@@ -215,6 +215,127 @@ Shader "DecompiledArt/VertexAnimation/Shipping/NormalsShipping/NormalsShipping"
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform vec4 color : source_color = vec4(0.6, 0.9, 0.5, 1.0);
+
+// Wind:
+uniform vec3 wind_direction = vec3(1.0, 0.2, 0.0);
+uniform float wind_amplitude = 0.5;
+uniform float wind_frequency = 1.0;
+uniform float height_mask = 0.0;
+
+// Normal strategy:
+// 0 = Keep, 1 = Bend, 2 = Reconstruct.
+// 0 = keep the imported normal
+// 1 = bend it with the deformation (cheap stylized answer)
+// 2 = reconstruct it from the displaced surface
+uniform int normal_strategy = 1;
+uniform float normal_blend = 0.6;
+
+varying vec3 v_normal_ws;
+varying vec3 v_world_pos;
+
+// Bounded time for long sessions. TIME is a global built-in.
+float wrapped_time() {
+    const float k_wrap_period = 1024.0;
+    return fract(TIME / k_wrap_period) * k_wrap_period;
+}
+
+// The shared wind deformation (positions).
+// The world position is a parameter, because MODEL_MATRIX is not visible
+// inside a helper function.
+vec3 apply_wind_offset(vec3 pos, vec3 world_pos, float time) {
+    float mask = clamp(pos.y + height_mask, 0.0, 1.0);
+    float phase = time * wind_frequency + world_pos.x * 0.5;
+
+    vec3 bend_dir = normalize(wind_direction);
+    return bend_dir * (sin(phase) * wind_amplitude) * mask;
+}
+
+// The bend answer: tilt the normal in the same direction the
+// surface bends, scaled by the same mask. Cheap, stylized,
+// and stable, with no extra evaluations.
+vec3 bend_normal_os(vec3 normal, vec3 pos, vec3 world_pos, float time) {
+    float mask = clamp(pos.y + height_mask, 0.0, 1.0);
+    float phase = time * wind_frequency + world_pos.x * 0.5;
+
+    vec3 bend_dir = normalize(wind_direction);
+    float tilt = sin(phase) * wind_amplitude * 0.5 * mask;
+
+    // Rotate the normal toward the bend direction by the tilt.
+    vec3 bent = normal + bend_dir * tilt;
+    return normalize(bent);
+}
+
+// The reconstruct answer: finite differences on the displaced
+// surface: the general method from the Patterns chapter.
+// The model matrix is a parameter, because MODEL_MATRIX is not visible
+// inside a helper function.
+vec3 reconstruct_normal_os(vec3 pos, mat4 model_matrix, float time) {
+    const float eps = 0.02;
+
+    vec3 p = pos + apply_wind_offset(pos, (model_matrix * vec4(pos, 1.0)).xyz, time);
+
+    vec3 px_os = pos + vec3(eps, 0.0, 0.0);
+    vec3 pz_os = pos + vec3(0.0, 0.0, eps);
+
+    vec3 px = px_os + apply_wind_offset(px_os, (model_matrix * vec4(px_os, 1.0)).xyz, time);
+    vec3 pz = pz_os + apply_wind_offset(pz_os, (model_matrix * vec4(pz_os, 1.0)).xyz, time);
+
+    return normalize(cross(pz - p, px - p));
+}
+
+void vertex() {
+    vec3 pos = VERTEX;
+
+    vec3 world_pos = (MODEL_MATRIX * vec4(pos, 1.0)).xyz;
+    vec3 displaced = pos + apply_wind_offset(pos, world_pos, wrapped_time());
+
+    vec3 original_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+
+    // The decision ladder, per asset.
+    vec3 final_normal_os = NORMAL;
+
+    if (normal_strategy == 1) {
+        final_normal_os = bend_normal_os(NORMAL, pos, world_pos, wrapped_time());
+    } else if (normal_strategy == 2) {
+        final_normal_os = reconstruct_normal_os(pos, MODEL_MATRIX, wrapped_time());
+    }
+
+    vec3 final_normal_ws = normalize((MODEL_MATRIX * vec4(final_normal_os, 0.0)).xyz);
+
+    // The shipped answer: blend the art-directed normal toward
+    // the repaired one. 1.0 = fully trust the reconstruction.
+    v_normal_ws = normalize(mix(original_normal_ws, final_normal_ws, clamp(normal_blend, 0.0, 1.0)));
+
+    v_world_pos = (MODEL_MATRIX * vec4(displaced, 1.0)).xyz;
+
+    VERTEX = displaced;
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    vec3 light_dir = normalize(vec3(0.35, 0.8, 0.2));
+    vec3 light_color = vec3(1.0);
+
+    float ndotl = clamp(dot(normal_ws, light_dir), 0.0, 1.0);
+
+    vec3 col = color.rgb * (0.25 + ndotl) * light_color;
+
+    ALBEDO = col;
+    ALPHA = color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -225,17 +346,12 @@ Shader "DecompiledArt/VertexAnimation/Shipping/NormalsShipping/NormalsShipping"
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>

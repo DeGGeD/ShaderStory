@@ -256,6 +256,127 @@ Shader "DecompiledArt/VertexAnimation/Shipping/MotionVectorsTaa/MotionVectorsTaa
 }
 ```
 
+### Godot Shader Code
+
+```glsl
+// This shader comes from Shader Story, an open educational shader library by
+// Decompiled Art (https://github.com/DeGGeD/ShaderStory), licensed under
+// CC BY-NC 4.0. The code is adapted for Godot 4.7 (spatial).
+//
+// The Unity version feeds the previous-frame time through a dedicated
+// MotionVectors pass. Godot has no per-material motion-vector pass, so the
+// port keeps the same two clock evaluations (current and previous) and the
+// same structural fix: the deformation function, evaluated at both times,
+// decides what a TAA-style compositor would reproject.
+
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+
+uniform vec4 color : source_color = vec4(0.6, 0.9, 0.5, 1.0);
+
+// Wind:
+uniform vec3 wind_direction = vec3(1.0, 0.2, 0.0);
+uniform float wind_amplitude = 0.4;
+uniform float wind_frequency = 1.2;
+uniform float height_mask = 0.0;
+
+// 0 = off, 1 = on: the structural fix for TAA ghosting.
+uniform bool fix_motion_vectors = true;
+
+const float TWO_PI = 6.28318530718;
+
+varying vec3 v_normal_ws;
+varying vec3 v_world_pos;
+varying vec2 v_motion_vector;
+
+// Bounded time, wrapped once. Godot does not expose the frame delta to the
+// shader, so the port uses the same floor Unity applies: 1/60 s.
+float wrapped_time() {
+    const float k_wrap_period = 1024.0;
+    return fract(TIME / k_wrap_period) * k_wrap_period;
+}
+
+float wrapped_time_offset(float offset) {
+    const float k_wrap_period = 1024.0;
+    return fract((TIME + offset) / k_wrap_period + 1.0) * k_wrap_period;
+}
+
+float motion_delta_time() {
+    return 1.0 / 60.0;
+}
+
+// ------------------------------------------------------------------
+// THE SHARED DEFORMATION, same inputs in every pass.
+// ------------------------------------------------------------------
+vec3 apply_wind_offset(vec3 pos, vec3 world_pos, float time) {
+    float mask = clamp(pos.y + height_mask, 0.0, 1.0) * clamp(0.5 + color.a, 0.0, 1.0);
+    float phase = time * wind_frequency + world_pos.x * 0.5;
+
+    vec3 bend_dir = normalize(wind_direction);
+    return bend_dir * (sin(phase) * wind_amplitude) * mask;
+}
+
+// The world position is a parameter, because MODEL_MATRIX is not visible
+// inside a helper function.
+vec3 evaluate_animated_position_os(vec3 pos, vec3 world_pos, float time) {
+    return pos + apply_wind_offset(pos, world_pos, time);
+}
+
+// Motion vector = current NDC minus previous NDC.
+// The object-to-clip matrix is a parameter, because the matrices are not
+// visible inside a helper function. MODELVIEW_PROJECTION_MATRIX is the
+// direct equivalent of Unity's TransformWorldToHClip.
+vec2 compute_clip_motion_delta(vec3 current_pos, vec3 previous_pos, mat4 object_to_clip) {
+    vec4 current_clip = object_to_clip * vec4(current_pos, 1.0);
+    vec4 previous_clip = object_to_clip * vec4(previous_pos, 1.0);
+
+    vec2 current_ndc = current_clip.xy / max(current_clip.w, 1e-5);
+    vec2 previous_ndc = previous_clip.xy / max(previous_clip.w, 1e-5);
+
+    return current_ndc - previous_ndc;
+}
+
+void vertex() {
+    vec3 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    vec3 current_os = evaluate_animated_position_os(VERTEX, world_pos, wrapped_time());
+    vec3 previous_os;
+
+    if (fix_motion_vectors) {
+        // The fix: the same deformation function, evaluated at the
+        // current and the previous frame, deterministically.
+        previous_os = evaluate_animated_position_os(VERTEX, world_pos,
+            wrapped_time_offset(-motion_delta_time()));
+    } else {
+        // The broken case, on purpose: zero motion, i.e. the rest
+        // position, so a TAA compositor reprojects history from rest.
+        previous_os = VERTEX;
+    }
+
+    // Object-to-clip chain, the direct equivalent of Unity's
+    // TransformWorldToHClip composed with TransformObjectToWorld.
+    mat4 object_to_clip = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX;
+    v_motion_vector = compute_clip_motion_delta(current_os, previous_os, object_to_clip);
+
+    vec3 displaced_ws = (MODEL_MATRIX * vec4(current_os, 1.0)).xyz;
+    v_world_pos = displaced_ws;
+    v_normal_ws = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+
+    VERTEX = current_os;
+}
+
+void fragment() {
+    vec3 normal_ws = normalize(v_normal_ws);
+    vec3 light_dir = normalize(vec3(0.35, 0.8, 0.2));
+    vec3 light_color = vec3(1.0);
+
+    float ndotl = clamp(dot(normal_ws, light_dir), 0.0, 1.0);
+    vec3 col = color.rgb * (0.25 + ndotl) * light_color;
+
+    ALBEDO = col;
+    ALPHA = color.a;
+}
+```
+
 ---
 
 ## 🔗 Related Chapters
@@ -266,17 +387,12 @@ Shader "DecompiledArt/VertexAnimation/Shipping/MotionVectorsTaa/MotionVectorsTaa
 
 ---
 
-## ❤️ Support Shader Story
-
-If this article helped you, consider supporting the project on Patreon: you'll get access to the related source files and reference cheat-sheets.
-
-<p align="center">
-  <a href="https://www.patreon.com/decompiled_art" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_Patreon.jpg" alt="DecompiledArt on Patreon">
-  </a>
-  <a href="https://www.buymeacoffee.com/shaderstory" target="_blank">
-    <img src="https://github.com/DeGGeD/ShaderStory/blob/main/Resources/Images/Github/ShaderStory_Github_BuyMeACoffee.png" alt="DecompiledArt on Buy Me a Coffee">
-  </a>
-</p>
-
-Your support helps keep this library open and free for everyone.
+<div class="ss-support">
+  <p class="ss-support__title">Support Shader Story</p>
+  <p class="ss-support__text">If this article helped you, consider supporting the project: supporters get access to the related source files and reference cheat-sheets.</p>
+  <p class="ss-support__actions">
+    <a class="ss-btn" href="https://www.patreon.com/decompiled_art" target="_blank" rel="noopener">Support on Patreon</a>
+    <a class="ss-btn" href="https://www.buymeacoffee.com/shaderstory" target="_blank" rel="noopener">Buy me a Coffee</a>
+  </p>
+  <p class="ss-support__note">Your support helps keep this library open and free for everyone.</p>
+</div>
