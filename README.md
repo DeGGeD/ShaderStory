@@ -1,10 +1,10 @@
-# Shader Story: A Journey into Shaders and Graphics Programming
+# Shader Story: a journey into shaders and graphics programming
 
 ![Shader Story: free Unity and Godot shader tutorials and technical art library](https://raw.githubusercontent.com/DeGGeD/ShaderStory/main/Resources/Images/Github/ShaderStory_Github_Splash.jpg)
 
 **Free Unity URP shader tutorials (HLSL, Shader Graph) and Godot shader code, with a technical art library covering lighting models, toon, noise, UV techniques and vertex animation.**
 
-📖 **Read on the website:** [degged.github.io/ShaderStory](https://degged.github.io/ShaderStory/)
+📖 **Read on the website:** every tutorial in the library is published at [degged.github.io/ShaderStory](https://degged.github.io/ShaderStory/)
 
 > “When love and skill work together, expect a masterpiece.”  
 > - *John Ruskin*
@@ -245,7 +245,7 @@ But:
 ## Credits & Contact
 
 Created by [Decompiled Art](https://www.patreon.com/decompiled_art)  
-For commercial licensing, questions or partnership inquiries: **decompiledart@gmail.com**
+For commercial licensing, questions or partnership inquiries, write to **decompiledart@gmail.com**
 
 ---
 
